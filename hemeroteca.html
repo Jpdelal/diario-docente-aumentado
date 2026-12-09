@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hemeroteca | El Diario del Docente Aumentado</title>
+  <meta name="description" content="Archivo histórico de ediciones diarias de El Diario del Docente Aumentado.">
+  <link rel="alternate" type="application/rss+xml" title="El Diario del Docente Aumentado (RSS)" href="feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --color-navy: #061829;
+      --color-blue: #1E4A72;
+      --color-blue-dark: #163757;
+      --color-cyan: #00B8E6;
+      --color-cyan-dark: #0091B5;
+      --color-cyan-light: #CCF0FB;
+      --color-surface: #F9FAFB;
+      --color-surface-alt: #F0F6FA;
+      --color-white: #FFFFFF;
+      --color-text: #374151;
+      --color-text-secondary: #6B7280;
+      --color-border-light: #DDE3E9;
+      --shadow-card: 0 4px 12px rgba(30, 74, 114, 0.12);
+      --radius-card: 6px;
+      --radius-badge: 3px;
+      --font-heading: 'Montserrat', Arial, sans-serif;
+      --font-body: 'Open Sans', Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-text);
+      background-color: var(--color-surface);
+    }
+
+    a {
+      color: var(--color-blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--color-cyan-dark);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .topbar {
+      background-color: var(--color-navy);
+      color: var(--color-white);
+      border-bottom: 2px solid var(--color-cyan);
+      font-size: 13px;
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .topbar-date {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      color: var(--color-cyan-light);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-blue);
+      color: var(--color-white);
+      font-family: var(--font-heading);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .topbar-link:hover {
+      background-color: var(--color-blue);
+      border-color: var(--color-cyan);
+      color: var(--color-white);
+    }
+
+    .masthead {
+      background-color: var(--color-white);
+      border-bottom: 1px solid var(--color-border-light);
+      padding: 28px 0 24px;
+    }
+
+    .masthead-kicker {
+      display: inline-block;
+      font-family: var(--font-heading);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-cyan-dark);
+      margin-bottom: 6px;
+    }
+
+    .masthead-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(26px, 3.4vw, 36px);
+      font-weight: 800;
+      color: var(--color-blue);
+      line-height: 1.15;
+    }
+
+    .masthead-subtitle {
+      margin: 6px 0 0;
+      color: var(--color-text-secondary);
+      font-size: 15px;
+    }
+
+    main {
+      padding: 36px 0 56px;
+    }
+
+    .archive-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--color-blue);
+    }
+
+    .archive-heading {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-blue);
+    }
+
+    .archive-count {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-text-secondary);
+    }
+
+    .editions-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .edition-card {
+      background-color: var(--color-white);
+      border: 1px solid var(--color-border-light);
+      border-top: 3px solid var(--color-cyan);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .edition-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: var(--radius-badge);
+      font-family: var(--font-heading);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge-date {
+      background-color: var(--color-blue);
+      color: var(--color-white);
+    }
+
+    .badge-section {
+      background-color: var(--color-cyan-light);
+      color: var(--color-cyan-dark);
+    }
+
+    .edition-title {
+      margin: 0 0 10px;
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--color-blue);
+    }
+
+    .edition-summary {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--color-text);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .edition-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--color-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .edition-date-human {
+      color: var(--color-text-secondary);
+      font-weight: 600;
+    }
+
+    .btn-read {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-card);
+      background-color: var(--color-blue);
+      color: var(--color-white);
+      font-family: var(--font-heading);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-read:hover {
+      background-color: var(--color-blue-dark);
+      color: var(--color-white);
+    }
+
+    .empty-state {
+      background-color: var(--color-white);
+      border: 1px solid var(--color-border-light);
+      border-top: 3px solid var(--color-blue);
+      border-radius: var(--radius-card);
+      padding: 32px;
+      text-align: center;
+      color: var(--color-text-secondary);
+    }
+
+    .site-footer {
+      background-color: var(--color-navy);
+      color: var(--color-white);
+      border-top: 3px solid var(--color-cyan);
+      padding: 24px 0;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      font-family: var(--font-heading);
+      font-weight: 600;
+    }
+
+    .footer-links a {
+      color: var(--color-cyan-light);
+    }
+
+    @media (max-width: 780px) {
+      .editions-list {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 0 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span class="topbar-date">Actualizado: Miércoles, 9 de diciembre de 2026</span>
+      <div class="topbar-actions">
+        <a class="topbar-link" href="index.html">Edición de hoy</a>
+        <a class="topbar-link" href="feed.xml" type="application/rss+xml">RSS (feed.xml)</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="container">
+      <span class="masthead-kicker">Archivo editorial</span>
+      <h1 class="masthead-title">Hemeroteca de El Diario del Docente Aumentado</h1>
+      <p class="masthead-subtitle">
+        Todas las ediciones publicadas ordenadas de la más reciente a la más antigua.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="archive-header">
+      <h2 class="archive-heading">Ediciones publicadas</h2>
+      <span class="archive-count">1 edición archivada</span>
+    </div>
+
+    
+    <div class="editions-list">
+      
+      <article class="edition-card">
+        <div class="edition-meta">
+          <span class="badge badge-date">2026-12-09</span>
+          <span class="badge badge-section">Política educativa</span>
+        </div>
+        <h3 class="edition-title">
+          <a href="ediciones/2026-12-09.html">Marco de competencias en inteligencia artificial para docentes de la unesco</a>
+        </h3>
+        
+        <p class="edition-summary">La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual.</p>
+        
+        <div class="edition-footer">
+          <span class="edition-date-human">Miércoles, 9 de diciembre de 2026 · 4 piezas</span>
+          <a class="btn-read" href="ediciones/2026-12-09.html">Leer edición</a>
+        </div>
+      </article>
+      
+    </div>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>El Diario del Docente Aumentado · Hemeroteca 2026</span>
+      <div class="footer-links">
+        <a href="index.html">Portada</a>
+        <a href="feed.xml">Feed RSS</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

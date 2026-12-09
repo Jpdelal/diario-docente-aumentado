@@ -1,1 +1,58 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>El Diario del Docente Aumentado</title><link>https://jpdelal.github.io/diario-docente-aumentado/</link><description>IA, pedagogía y futuros de la educación para docentes</description><language>es</language><item><title>Bienvenida al Diario del Docente Aumentado</title><link>https://jpdelal.github.io/diario-docente-aumentado/</link><guid>https://jpdelal.github.io/diario-docente-aumentado/#bienvenida</guid><pubDate>Wed, 09 Dec 2026 08:00:00 -0500</pubDate><description>Primera edición del diario. Desde mañana recibirás cada día lo esencial sobre IA, pedagogía y futuros de la educación.</description></item></channel></rss>
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>El Diario del Docente Aumentado</title>
+    <link>https://jpdelal.github.io/diario-docente-aumentado/</link>
+    <description>IA, pedagogía y futuros de la educación para docentes universitarios y escolares en Iberoamérica.</description>
+    <language>es</language>
+    <lastBuildDate>Wed, 09 Dec 2026 09:29:06 -0500</lastBuildDate>
+    <atom:link href="https://jpdelal.github.io/diario-docente-aumentado/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Edición 2026-12-09: Marco de competencias en inteligencia artificial para docentes de la unesco</title>
+      <link>https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-09.html</link>
+      <guid isPermaLink="false">edicion-2026-12-09</guid>
+      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
+      <description>Apertura: Marco de competencias en inteligencia artificial para docentes de la unesco. La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual. En el aula: Analice con sus alumnos los límites éticos y el impacto de la inteligencia artificial.
+
+· Estrategias docentes para la integración de la inteligencia artificial (Stanford CTL (AIMES)): Las instituciones universitarias exploran diversas metodologías pedagógicas para asignar, limitar o prohibir el uso de herramientas tecnológicas avanzadas, buscando fomentar habilidades críticas de verificación en los estudiantes mientras se desarrollan cuerpos de evidencia disciplinaria más estables y rigurosos.
+
+· Documentar y evaluar el aprendizaje visible en comunidades escolares (Harvard Project Zero): Esta iniciativa internacional fomenta la documentación detallada del trabajo colaborativo entre estudiantes de diversos contextos culturales, transformando la actividad intelectual en un proceso compartido que fortalece tanto la identidad individual como la cohesión grupal dentro del aula.
+
+· Herramientas institucionales y diseño curricular impulsado por tecnología (ASU Provost AI): Nuevas plataformas seguras permiten al personal académico desarrollar proyectos pedagógicos innovadores que optimizan la planificación de asignaturas y la evaluación formativa, garantizando la privacidad de los datos institucionales y fomentando un compromiso ético con la comunidad estudiantil.
+
+Prompt del día (Evaluación): Diseño de consignas para evaluación auténtica resistente a la automatización · Actúa como experto en pedagogía universitaria. Diseña una consigna de examen basada en un dilema práctico local y contextualizado, que requiera que los estudiantes integren la reflexión crítica personal y la argumentación basada en experiencias humanas reales, impidiendo que una respuesta automatizada genérica sea suficiente para aprobar la actividad.</description>
+    </item>
+    <item>
+      <title>Marco de competencias en inteligencia artificial para docentes de la unesco</title>
+      <link>https://www.unesco.org/en/articles/ai-competency-framework-teachers</link>
+      <guid isPermaLink="false">edicion-2026-12-09-pieza-1</guid>
+      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
+      <category>Política educativa</category>
+      <description>La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual. En el aula: Analice con sus alumnos los límites éticos y el impacto de la inteligencia artificial. (Fuente: UNESCO AI in Education)</description>
+    </item>
+    <item>
+      <title>Estrategias docentes para la integración de la inteligencia artificial</title>
+      <link>https://ctl.stanford.edu/aimes/ai-teaching-strategies</link>
+      <guid isPermaLink="false">edicion-2026-12-09-pieza-2</guid>
+      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
+      <category>Estrategia docente</category>
+      <description>Las instituciones universitarias exploran diversas metodologías pedagógicas para asignar, limitar o prohibir el uso de herramientas tecnológicas avanzadas, buscando fomentar habilidades críticas de verificación en los estudiantes mientras se desarrollan cuerpos de evidencia disciplinaria más estables y rigurosos. En el aula: Diseñe una actividad corta para que los estudiantes verifiquen argumentos generados por sistemas automáticos. (Fuente: Stanford CTL (AIMES))</description>
+    </item>
+    <item>
+      <title>Documentar y evaluar el aprendizaje visible en comunidades escolares</title>
+      <link>https://pz.harvard.edu/projects/making-learning-visible</link>
+      <guid isPermaLink="false">edicion-2026-12-09-pieza-3</guid>
+      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
+      <category>Didáctica</category>
+      <description>Esta iniciativa internacional fomenta la documentación detallada del trabajo colaborativo entre estudiantes de diversos contextos culturales, transformando la actividad intelectual en un proceso compartido que fortalece tanto la identidad individual como la cohesión grupal dentro del aula. En el aula: Utilice paneles visuales para registrar las distintas fases del trabajo colaborativo en equipo. (Fuente: Harvard Project Zero)</description>
+    </item>
+    <item>
+      <title>Herramientas institucionales y diseño curricular impulsado por tecnología</title>
+      <link>https://provost.asu.edu/generative-ai</link>
+      <guid isPermaLink="false">edicion-2026-12-09-pieza-4</guid>
+      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
+      <category>Evaluación</category>
+      <description>Nuevas plataformas seguras permiten al personal académico desarrollar proyectos pedagógicos innovadores que optimizan la planificación de asignaturas y la evaluación formativa, garantizando la privacidad de los datos institucionales y fomentando un compromiso ético con la comunidad estudiantil. En el aula: Cree cuestionarios formativos revisando previamente la precisión de cada pregunta propuesta. (Fuente: ASU Provost AI)</description>
+    </item>
+  </channel>
+</rss>
