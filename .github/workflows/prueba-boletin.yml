@@ -1,0 +1,38 @@
+name: Prueba del boletín (envío inmediato)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lista:
+        description: "Lista de Doppler que recibe la prueba"
+        required: false
+        default: "Comunidad Docentes Aumentados"
+      fecha:
+        description: "Fecha de la edición (AAAA-MM-DD). Vacío = la más reciente"
+        required: false
+        default: ""
+
+jobs:
+  enviar-prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Enviar boletín de prueba
+        env:
+          DOPPLER_API_KEY: ${{ secrets.DOPPLER_API_KEY }}
+          DOPPLER_ACCOUNT: ${{ secrets.DOPPLER_ACCOUNT }}
+          LISTA_PRUEBA: ${{ inputs.lista }}
+          FECHA_PRUEBA: ${{ inputs.fecha }}
+        run: python prueba_boletin.py
