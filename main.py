@@ -3,7 +3,7 @@
 El Diario del Docente Aumentado
 Pipeline editorial automatizado (Fases A - E):
   A. Ingesta determinista (Telegram, RSS, Web, Gmail JSON) y deduplicación
-  B. Curaduría y redacción mediante una única llamada a gemini-2.5-flash
+  B. Curaduría y redacción mediante una única llamada a gemini-3.5-flash-lite
   C. Generación de diagramas SVG paramétricos (sin SVG generado por IA)
   D. Renderizado estático (index.html, ediciones/, hemeroteca.html, es/index.html, feed.xml)
   E. Publicación en Slack (Block Kit + Cápsula WhatsApp en texto plano)
@@ -712,7 +712,7 @@ def call_gemini_editor(
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
