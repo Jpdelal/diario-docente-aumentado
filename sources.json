@@ -1,0 +1,49 @@
+{
+  "telegram_channels": [
+    "ChatGPTedu",
+    "vceduca",
+    "HerrTIC",
+    "exploratorIA",
+    "sermaestros"
+  ],
+  "rss_feeds": [
+    {
+      "name": "One Useful Thing (Ethan Mollick)",
+      "url": "https://www.oneusefulthing.org/feed"
+    },
+    {
+      "name": "Education Disrupted (Stefan Bauschard)",
+      "url": "https://stefanbauschard.substack.com/feed"
+    },
+    {
+      "name": "The Hidden Weave (Mohan Sawhney)",
+      "url": "https://mohansawhney.substack.com/feed"
+    },
+    {
+      "name": "EDUCAUSE Review (Teaching & Learning)",
+      "url": "https://er.educause.edu/channels/teaching-learning/rss"
+    }
+  ],
+  "web_pages": [
+    {
+      "name": "Stanford CTL (AIMES)",
+      "url": "https://ctl.stanford.edu/aimes/ai-teaching-strategies"
+    },
+    {
+      "name": "Stanford Accelerator for Learning",
+      "url": "https://acceleratelearning.stanford.edu/how-we-work/ai-in-teaching-and-learning-at-stanford/"
+    },
+    {
+      "name": "Harvard Project Zero",
+      "url": "https://pz.harvard.edu/projects/making-learning-visible"
+    },
+    {
+      "name": "ASU Provost AI",
+      "url": "https://provost.asu.edu/generative-ai"
+    },
+    {
+      "name": "UNESCO AI in Education",
+      "url": "https://www.unesco.org/en/articles/ai-competency-framework-teachers"
+    }
+  ]
+}

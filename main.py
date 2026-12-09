@@ -1,0 +1,1706 @@
+#!/usr/bin/env python3
+"""
+El Diario del Docente Aumentado
+Pipeline editorial automatizado (Fases A - E):
+  A. Ingesta determinista (Telegram, RSS, Web, Gmail JSON) y deduplicación
+  B. Curaduría y redacción mediante una única llamada a gemini-2.5-flash
+  C. Generación de diagramas SVG paramétricos (sin SVG generado por IA)
+  D. Renderizado estático (index.html, ediciones/, hemeroteca.html, es/index.html, feed.xml)
+  E. Publicación en Slack (Block Kit + Cápsula WhatsApp en texto plano)
+"""
+
+from __future__ import annotations
+
+import calendar
+import html
+import json
+import logging
+import os
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import urljoin, urlparse
+from xml.sax.saxutils import escape as xml_escape
+
+import feedparser
+import requests
+from bs4 import BeautifulSoup
+from google import genai
+from google.genai import types
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+try:
+    from zoneinfo import ZoneInfo
+
+    LOCAL_TZ = ZoneInfo(os.getenv("EDITION_TIMEZONE", "America/Bogota"))
+except Exception:
+    LOCAL_TZ = timezone(timedelta(hours=-5))
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger("diario_docente_aumentado")
+
+ROOT_DIR = Path(__file__).resolve().parent
+SOURCES_FILE = ROOT_DIR / "sources.json"
+SEEN_URLS_FILE = ROOT_DIR / "seen_urls.json"
+EDICIONES_DIR = ROOT_DIR / "ediciones"
+ES_DIR = ROOT_DIR / "es"
+
+SITE_URL = (
+    os.getenv("SITE_URL", "https://jpdelal.github.io/diario-docente-aumentado/").rstrip(
+        "/"
+    )
+    + "/"
+)
+
+USER_AGENT = "Mozilla/5.0 (compatible; DiarioDocenteAumentado/1.0)"
+REQUEST_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7",
+    "Accept-Language": "es-419,es;q=0.9,en;q=0.8",
+}
+HTTP_TIMEOUT = 15
+
+TELEGRAM_WINDOW_HOURS = 48
+RSS_WINDOW_DAYS = 7
+RSS_MAX_ENTRIES_PER_FEED = 3
+MAX_TEXT_CHARS = 1400
+MAX_ITEMS_FOR_LLM = 25
+MIN_ITEMS_TARGET = 6
+SEEN_RETENTION_DAYS = 30
+
+VALID_SVG_TYPES = ("tres_niveles", "circulo_central", "dos_nodos", "caja_dato")
+
+SPANISH_WEEKDAYS = (
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado",
+    "Domingo",
+)
+SPANISH_MONTHS = (
+    "",
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+)
+
+# Paleta oficial para diagramas SVG paramétricos
+PALETTE = {
+    "bg": "#061829",
+    "blue": "#1E4A72",
+    "cyan": "#00B8E6",
+    "teal": "#45B5AA",
+    "coral": "#E86A50",
+    "white": "#FFFFFF",
+}
+
+
+def format_spanish_date(dt: datetime) -> str:
+    weekday = SPANISH_WEEKDAYS[dt.weekday()]
+    month = SPANISH_MONTHS[dt.month]
+    return f"{weekday}, {dt.day} de {month} de {dt.year}"
+
+
+def normalize_whitespace(text: str) -> str:
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def truncate_text(text: str, max_chars: int = MAX_TEXT_CHARS) -> str:
+    cleaned = normalize_whitespace(text)
+    if len(cleaned) <= max_chars:
+        return cleaned
+    cut = cleaned[:max_chars].rsplit(" ", 1)[0].strip()
+    return cut if cut else cleaned[:max_chars].strip()
+
+
+def clean_html_to_text(raw_html: str) -> str:
+    if not raw_html:
+        return ""
+    soup = BeautifulSoup(raw_html, "html.parser")
+    for tag in soup(["script", "style", "noscript", "svg"]):
+        tag.decompose()
+    return normalize_whitespace(soup.get_text(" ", strip=True))
+
+
+def is_valid_http_url(url: str | None) -> bool:
+    if not url or not isinstance(url, str):
+        return False
+    url = url.strip()
+    parsed = urlparse(url)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+def is_external_telegram_link(url: str) -> bool:
+    if not is_valid_http_url(url):
+        return False
+    host = (urlparse(url).hostname or "").lower()
+    return host not in ("t.me", "telegram.me", "telegram.dog")
+
+
+def parse_iso_datetime(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    raw = value.strip()
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+# =============================================================================
+# FASE A: INGESTA Y PRE-FILTRADO DETERMINISTA (SIN IA)
+# =============================================================================
+
+
+def fetch_telegram_channel(
+    channel: str, now_utc: datetime
+) -> list[dict[str, Any]]:
+    url = f"https://t.me/s/{channel}"
+    resp = requests.get(url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
+    resp.raise_for_status()
+
+    soup = BeautifulSoup(resp.text, "html.parser")
+    cutoff = now_utc - timedelta(hours=TELEGRAM_WINDOW_HOURS)
+    items: list[dict[str, Any]] = []
+
+    for wrap in soup.select("div.tgme_widget_message_wrap"):
+        time_tag = wrap.select_one("time[datetime]")
+        if not time_tag or not time_tag.get("datetime"):
+            continue
+        msg_dt = parse_iso_datetime(time_tag.get("datetime"))
+        if not msg_dt or msg_dt < cutoff:
+            continue
+
+        date_link = wrap.select_one("a.tgme_widget_message_date")
+        msg_url = (
+            date_link.get("href", "").strip()
+            if date_link and date_link.get("href")
+            else ""
+        )
+
+        text_div = wrap.select_one("div.tgme_widget_message_text")
+        if not text_div:
+            continue
+
+        text = normalize_whitespace(text_div.get_text(" ", strip=True))
+        external_links: list[str] = []
+        for anchor in text_div.select("a[href]"):
+            href = (anchor.get("href") or "").strip()
+            if is_external_telegram_link(href) and href not in external_links:
+                external_links.append(href)
+
+        # Filtro determinista: al menos 1 enlace externo o > 120 caracteres
+        if not external_links and len(text) <= 120:
+            continue
+
+        primary_url = external_links[0] if external_links else msg_url
+        if not is_valid_http_url(primary_url):
+            continue
+
+        extra_urls = [u for u in ([msg_url] + external_links) if is_valid_http_url(u)]
+        title_snippet = truncate_text(text, 110)
+
+        items.append(
+            {
+                "source_type": "telegram",
+                "source_name": f"Telegram @{channel}",
+                "title": title_snippet,
+                "url": primary_url,
+                "extra_urls": list(dict.fromkeys(extra_urls)),
+                "published_at": msg_dt.isoformat(),
+                "content": truncate_text(text, MAX_TEXT_CHARS),
+            }
+        )
+
+    items.sort(key=lambda x: x["published_at"], reverse=True)
+    return items
+
+
+def fetch_rss_feed(
+    feed_cfg: dict[str, str], now_utc: datetime
+) -> list[dict[str, Any]]:
+    name = feed_cfg["name"]
+    feed_url = feed_cfg["url"]
+    resp = requests.get(feed_url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
+    resp.raise_for_status()
+
+    parsed = feedparser.parse(resp.content)
+    cutoff = now_utc - timedelta(days=RSS_WINDOW_DAYS)
+    candidates: list[tuple[datetime, dict[str, Any]]] = []
+
+    for entry in parsed.entries:
+        struct_time = (
+            entry.get("published_parsed")
+            or entry.get("updated_parsed")
+            or entry.get("created_parsed")
+        )
+        if struct_time:
+            entry_dt = datetime.fromtimestamp(
+                calendar.timegm(struct_time), tz=timezone.utc
+            )
+            if entry_dt < cutoff:
+                continue
+        else:
+            entry_dt = now_utc
+
+        link = (entry.get("link") or "").strip()
+        if not is_valid_http_url(link):
+            continue
+
+        title = normalize_whitespace(entry.get("title") or name)
+        raw_content = ""
+        if entry.get("content") and isinstance(entry["content"], list):
+            raw_content = entry["content"][0].get("value", "")
+        if not raw_content:
+            raw_content = entry.get("summary") or entry.get("description") or ""
+
+        clean_body = truncate_text(clean_html_to_text(raw_content), MAX_TEXT_CHARS)
+        if not clean_body:
+            clean_body = title
+
+        candidates.append(
+            (
+                entry_dt,
+                {
+                    "source_type": "rss",
+                    "source_name": name,
+                    "title": title,
+                    "url": link,
+                    "extra_urls": [link],
+                    "published_at": entry_dt.isoformat(),
+                    "content": clean_body,
+                },
+            )
+        )
+
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    return [item for _, item in candidates[:RSS_MAX_ENTRIES_PER_FEED]]
+
+
+def fetch_web_page(
+    page_cfg: dict[str, str], now_utc: datetime
+) -> list[dict[str, Any]]:
+    name = page_cfg["name"]
+    page_url = page_cfg["url"]
+    resp = requests.get(page_url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
+    resp.raise_for_status()
+
+    soup = BeautifulSoup(resp.text, "html.parser")
+    title = ""
+    if soup.title and soup.title.string:
+        title = normalize_whitespace(soup.title.string)
+    h1 = soup.find("h1")
+    if h1:
+        h1_text = normalize_whitespace(h1.get_text(" ", strip=True))
+        if h1_text:
+            title = h1_text if not title else f"{h1_text} | {title}"
+    if not title:
+        title = name
+
+    main_container = soup.find("main") or soup.find("article") or soup.body or soup
+    for tag in main_container(["script", "style", "noscript", "svg", "nav", "footer"]):
+        tag.decompose()
+
+    paragraphs: list[str] = []
+    for p in main_container.find_all("p"):
+        p_text = normalize_whitespace(p.get_text(" ", strip=True))
+        if len(p_text) >= 40:
+            paragraphs.append(p_text)
+        if sum(len(x) for x in paragraphs) >= MAX_TEXT_CHARS + 400:
+            break
+
+    notable_links: list[str] = []
+    link_notes: list[str] = []
+    for anchor in main_container.find_all("a", href=True):
+        href = anchor["href"].strip()
+        if href.startswith(("#", "mailto:", "tel:", "javascript:")):
+            continue
+        abs_url = urljoin(page_url, href)
+        anchor_text = normalize_whitespace(anchor.get_text(" ", strip=True))
+        if (
+            is_valid_http_url(abs_url)
+            and len(anchor_text) >= 12
+            and abs_url not in notable_links
+        ):
+            notable_links.append(abs_url)
+            link_notes.append(f"{anchor_text} ({abs_url})")
+        if len(notable_links) >= 5:
+            break
+
+    combined_parts = paragraphs[:]
+    if link_notes:
+        combined_parts.append("Enlaces destacados: " + "; ".join(link_notes))
+
+    content = truncate_text(" ".join(combined_parts), MAX_TEXT_CHARS)
+    if not content:
+        content = title
+
+    extra_urls = list(dict.fromkeys([page_url] + notable_links))
+    return [
+        {
+            "source_type": "web",
+            "source_name": name,
+            "title": truncate_text(title, 180),
+            "url": page_url,
+            "extra_urls": extra_urls,
+            "published_at": now_utc.isoformat(),
+            "content": content,
+        }
+    ]
+
+
+def fetch_gmail_json(gmail_url: str, now_utc: datetime) -> list[dict[str, Any]]:
+    resp = requests.get(gmail_url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
+    resp.raise_for_status()
+    payload = resp.json()
+
+    if isinstance(payload, list):
+        raw_items = payload
+    elif isinstance(payload, dict):
+        raw_items = (
+            payload.get("items")
+            or payload.get("messages")
+            or payload.get("articles")
+            or payload.get("entries")
+            or payload.get("data")
+            or []
+        )
+    else:
+        raw_items = []
+
+    items: list[dict[str, Any]] = []
+    url_regex = re.compile(r"https?://[^\s<>\"'\)\]]+")
+
+    for raw in raw_items:
+        if not isinstance(raw, dict):
+            continue
+        title = normalize_whitespace(
+            str(raw.get("title") or raw.get("subject") or "Boletín recibido")
+        )
+        source_name = normalize_whitespace(
+            str(raw.get("source") or raw.get("sender") or raw.get("from") or "Boletín Gmail")
+        )
+        raw_body = str(
+            raw.get("content")
+            or raw.get("body")
+            or raw.get("summary")
+            or raw.get("snippet")
+            or raw.get("text")
+            or ""
+        )
+        clean_body = truncate_text(clean_html_to_text(raw_body), MAX_TEXT_CHARS)
+
+        candidate_urls: list[str] = []
+        for key in ("url", "link", "permalink"):
+            val = raw.get(key)
+            if isinstance(val, str) and is_valid_http_url(val.strip()):
+                candidate_urls.append(val.strip())
+
+        for key in ("urls", "links"):
+            vals = raw.get(key)
+            if isinstance(vals, list):
+                for u in vals:
+                    if isinstance(u, str) and is_valid_http_url(u.strip()):
+                        candidate_urls.append(u.strip())
+
+        for found in url_regex.findall(raw_body):
+            cleaned_u = found.rstrip(".,;:!?")
+            if is_valid_http_url(cleaned_u):
+                candidate_urls.append(cleaned_u)
+
+        candidate_urls = list(dict.fromkeys(candidate_urls))
+        if not candidate_urls:
+            continue
+
+        dt_val = (
+            parse_iso_datetime(str(raw.get("date") or raw.get("published_at") or ""))
+            or now_utc
+        )
+
+        items.append(
+            {
+                "source_type": "gmail",
+                "source_name": source_name,
+                "title": truncate_text(title, 180),
+                "url": candidate_urls[0],
+                "extra_urls": candidate_urls[:6],
+                "published_at": dt_val.isoformat(),
+                "content": clean_body or title,
+            }
+        )
+
+    return items
+
+
+def load_seen_urls() -> dict[str, str]:
+    if not SEEN_URLS_FILE.exists():
+        return {}
+    try:
+        data = json.loads(SEEN_URLS_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {str(k): str(v) for k, v in data.items() if is_valid_http_url(str(k))}
+        if isinstance(data, list):
+            today = datetime.now(LOCAL_TZ).date().isoformat()
+            return {str(u): today for u in data if is_valid_http_url(str(u))}
+    except Exception as exc:
+        logger.warning("No se pudo leer seen_urls.json (%s); se inicia vacío.", exc)
+    return {}
+
+
+def save_seen_urls(
+    existing: dict[str, str], newly_published_urls: list[str], today_iso: str
+) -> None:
+    cutoff_date = (datetime.fromisoformat(today_iso) - timedelta(days=SEEN_RETENTION_DAYS)).date()
+    merged: dict[str, str] = {}
+
+    for url, date_str in existing.items():
+        if not is_valid_http_url(url):
+            continue
+        try:
+            seen_date = datetime.fromisoformat(date_str[:10]).date()
+            if seen_date >= cutoff_date:
+                merged[url] = seen_date.isoformat()
+        except ValueError:
+            merged[url] = today_iso
+
+    for url in newly_published_urls:
+        if is_valid_http_url(url):
+            merged[url] = today_iso
+
+    SEEN_URLS_FILE.write_text(
+        json.dumps(dict(sorted(merged.items())), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def select_diverse_pool(items: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Selecciona hasta `limit` ítems equilibrando variedad de fuentes y recencia."""
+    by_source: dict[str, list[dict[str, Any]]] = {}
+    for item in sorted(items, key=lambda x: x.get("published_at", ""), reverse=True):
+        by_source.setdefault(item["source_name"], []).append(item)
+
+    selected: list[dict[str, Any]] = []
+    source_keys = list(by_source.keys())
+    while len(selected) < limit and source_keys:
+        next_keys: list[str] = []
+        for key in source_keys:
+            bucket = by_source[key]
+            if bucket and len(selected) < limit:
+                selected.append(bucket.pop(0))
+            if bucket:
+                next_keys.append(key)
+        source_keys = next_keys
+    return selected
+
+
+def ingest_sources(
+    sources_cfg: dict[str, Any], now_utc: datetime
+) -> tuple[list[dict[str, Any]], set[str], list[str]]:
+    raw_items: list[dict[str, Any]] = []
+    failed_sources: list[str] = []
+
+    # 1. Telegram
+    for channel in sources_cfg.get("telegram_channels", []):
+        try:
+            tg_items = fetch_telegram_channel(channel, now_utc)
+            logger.info("Telegram @%s: %d ítems retenidos.", channel, len(tg_items))
+            raw_items.extend(tg_items)
+        except Exception as exc:
+            msg = f"Telegram @{channel}: {exc}"
+            logger.warning("Fallo en fuente -> %s", msg)
+            failed_sources.append(msg)
+
+    # 2. RSS
+    for feed_cfg in sources_cfg.get("rss_feeds", []):
+        try:
+            rss_items = fetch_rss_feed(feed_cfg, now_utc)
+            logger.info("RSS %s: %d ítems retenidos.", feed_cfg["name"], len(rss_items))
+            raw_items.extend(rss_items)
+        except Exception as exc:
+            msg = f"RSS {feed_cfg['name']}: {exc}"
+            logger.warning("Fallo en fuente -> %s", msg)
+            failed_sources.append(msg)
+
+    # 3. Web pages
+    for page_cfg in sources_cfg.get("web_pages", []):
+        try:
+            web_items = fetch_web_page(page_cfg, now_utc)
+            logger.info("Web %s: %d ítems retenidos.", page_cfg["name"], len(web_items))
+            raw_items.extend(web_items)
+        except Exception as exc:
+            msg = f"Web {page_cfg['name']}: {exc}"
+            logger.warning("Fallo en fuente -> %s", msg)
+            failed_sources.append(msg)
+
+    # 4. Gmail JSON opcional
+    gmail_url = (os.getenv("GMAIL_FEED_JSON_URL") or "").strip()
+    if gmail_url:
+        try:
+            gmail_items = fetch_gmail_json(gmail_url, now_utc)
+            logger.info("Gmail JSON: %d ítems retenidos.", len(gmail_items))
+            raw_items.extend(gmail_items)
+        except Exception as exc:
+            msg = f"Gmail JSON: {exc}"
+            logger.warning("Fallo en fuente -> %s", msg)
+            failed_sources.append(msg)
+
+    # Deduplicación interna por URL primaria
+    unique_items: list[dict[str, Any]] = []
+    seen_in_run: set[str] = set()
+    for item in sorted(raw_items, key=lambda x: x.get("published_at", ""), reverse=True):
+        url = item["url"]
+        if url in seen_in_run:
+            continue
+        seen_in_run.add(url)
+        unique_items.append(item)
+
+    # Deduplicación contra seen_urls.json con relleno si quedan < 6 ítems nuevos
+    seen_history = load_seen_urls()
+    fresh_items = [it for it in unique_items if it["url"] not in seen_history]
+    reusable_items = [it for it in unique_items if it["url"] in seen_history]
+
+    if len(fresh_items) < MIN_ITEMS_TARGET and reusable_items:
+        needed = max(MIN_ITEMS_TARGET - len(fresh_items), 0)
+        logger.info(
+            "Solo %d ítems nuevos; rellenando con hasta %d ítems recientes disponibles.",
+            len(fresh_items),
+            needed,
+        )
+        candidate_items = fresh_items + reusable_items[: max(needed, 6)]
+    else:
+        candidate_items = fresh_items
+
+    selected_items = select_diverse_pool(candidate_items, MAX_ITEMS_FOR_LLM)
+
+    allowed_urls: set[str] = set()
+    for item in unique_items:
+        if is_valid_http_url(item.get("url")):
+            allowed_urls.add(item["url"])
+        for extra in item.get("extra_urls", []):
+            if is_valid_http_url(extra):
+                allowed_urls.add(extra)
+
+    return selected_items, allowed_urls, failed_sources
+
+
+# =============================================================================
+# FASE B: CURADURÍA CON GEMINI (ÚNICA LLAMADA) + VALIDACIÓN EN PYTHON
+# =============================================================================
+
+
+def build_llm_prompt(
+    items: list[dict[str, Any]], fecha_legible: str, target_cards: int
+) -> str:
+    compact_items = []
+    for idx, item in enumerate(items, start=1):
+        compact_items.append(
+            {
+                "item_id": idx,
+                "fuente": item["source_name"],
+                "tipo": item["source_type"],
+                "fecha": item["published_at"][:10],
+                "titulo_original": item["title"],
+                "url": item["url"],
+                "extra_urls": item.get("extra_urls", [])[:3],
+                "extracto": item["content"],
+            }
+        )
+
+    schema_instructions = f"""
+Eres el Editor Jefe de "El Diario del Docente Aumentado", una publicación diaria en español para docentes universitarios y escolares en Iberoamérica.
+Tu criterio editorial prioriza: criterio humano sobre automatización ciega, evaluación auténtica, pensamiento crítico y aplicabilidad real en el aula.
+
+Fecha de la edición de hoy: "{fecha_legible}"
+Enlace oficial del diario: "{SITE_URL}"
+
+Debes seleccionar y redactar la edición de hoy usando EXCLUSIVAMENTE los ítems verificados en el listado JSON de entrada.
+No inventes hechos, cifras, fuentes ni URLs. Cada `url_verificada` DEBE copiarse textualmente de `url` o `extra_urls` del ítem correspondiente.
+
+Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
+{{
+  "fecha_legible": "{fecha_legible}",
+  "apertura": {{
+    "item_id": 1,
+    "titulo": "Titular editorial concreto en español (sentence case, sin signos de pregunta innecesarios ni guiones largos)",
+    "seccion": "Sección breve en español (ej. Evaluación, Estrategia docente, Política educativa, Didáctica, Investigación)",
+    "nivel": "Escolar | Universitario | Transversal",
+    "resumen": "Resumen de entre 35 y 45 palabras, oración completa y clara, que NUNCA termine en puntos suspensivos (...).",
+    "en_el_aula": "Acción práctica concreta para aplicar en clase en máximo 18 palabras.",
+    "fuente_nombre": "Nombre claro de la fuente original",
+    "url_verificada": "URL exacta tomada del ítem de entrada",
+    "svg_tipo": "tres_niveles | circulo_central | dos_nodos | caja_dato",
+    "svg_labels": ["Etiqueta uno", "Etiqueta dos", "Etiqueta tres"]
+  }},
+  "tarjetas": [
+    {{
+      "item_id": 2,
+      "titulo": "...",
+      "seccion": "...",
+      "nivel": "Escolar | Universitario | Transversal",
+      "resumen": "...",
+      "en_el_aula": "...",
+      "fuente_nombre": "...",
+      "url_verificada": "...",
+      "svg_tipo": "tres_niveles | circulo_central | dos_nodos | caja_dato",
+      "svg_labels": ["Etiqueta uno", "Etiqueta dos", "Etiqueta tres"]
+    }}
+  ],
+  "prompt_del_dia": {{
+    "titulo": "Título concreto del prompt para uso docente",
+    "categoria": "Evaluación | Planificación | Retroalimentación | Diseño de actividades",
+    "instruccion": "Prompt listo para copiar y usar por un docente, máximo 65 palabras."
+  }},
+  "slack_resumen": [
+    "Viñeta ejecutiva 1 en español",
+    "Viñeta ejecutiva 2 en español",
+    "Viñeta ejecutiva 3 en español",
+    "Viñeta ejecutiva 4 en español"
+  ],
+  "whatsapp_capsula": "Texto listo para WhatsApp de máximo 120 palabras con *negritas* de WhatsApp, 3 puntos numerados, un resumen breve del Prompt del día y el enlace {SITE_URL}"
+}}
+
+REGLAS OBLIGATORIAS:
+1. `tarjetas` debe contener exactamente {target_cards} objetos de fuentes distintas entre sí y distintas a `apertura` siempre que haya suficientes ítems.
+2. Cada `resumen` (en `apertura` y en cada tarjeta) debe tener entre 35 y 45 palabras, ser una oración o párrafo completo con punto final, y JAMÁS terminar en `...` o `…`.
+3. Cada `en_el_aula` debe tener máximo 18 palabras.
+4. `svg_tipo` debe ser estrictamente uno de: "tres_niveles", "circulo_central", "dos_nodos", "caja_dato". Varía los tipos entre apertura y tarjetas.
+5. `svg_labels` debe tener EXACTAMENTE 3 strings y cada string debe tener MÁXIMO 3 palabras (conceptos clave de la pieza, en español).
+6. `prompt_del_dia.instruccion` debe tener máximo 65 palabras.
+7. `slack_resumen` debe ser una lista de exactamente 4 strings en español.
+8. `whatsapp_capsula` debe tener máximo 120 palabras, incluir *negritas*, 3 puntos numerados (1., 2., 3.), mención al Prompt del día y el enlace {SITE_URL}.
+9. Evita guiones largos (—), clichés vacíos y emojis en títulos o resúmenes del diario.
+
+ÍTEMS VERIFICADOS DE ENTRADA:
+{json.dumps(compact_items, ensure_ascii=False, indent=2)}
+""".strip()
+    return schema_instructions
+
+
+def call_gemini_editor(
+    items: list[dict[str, Any]], fecha_legible: str
+) -> dict[str, Any]:
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "La variable de entorno GEMINI_API_KEY no está configurada."
+        )
+
+    target_cards = 5 if len(items) >= 6 else 3
+    prompt = build_llm_prompt(items, fecha_legible, target_cards)
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.3,
+        ),
+    )
+
+    raw_text = (response.text or "").strip()
+    if raw_text.startswith("```"):
+        raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
+        raw_text = re.sub(r"\s*```$", "", raw_text)
+
+    data = json.loads(raw_text)
+    if not isinstance(data, dict):
+        raise ValueError("La respuesta de Gemini no es un objeto JSON válido.")
+    return data
+
+
+def _sanitize_summary(text: str) -> str:
+    cleaned = normalize_whitespace(text)
+    cleaned = re.sub(r"(?:\.{2,}|…)+\s*$", "", cleaned).strip()
+    cleaned = cleaned.replace("—", ":")
+    if cleaned and cleaned[-1] not in ".!?":
+        cleaned += "."
+    return cleaned
+
+
+def _sanitize_max_words(text: str, max_words: int) -> str:
+    cleaned = normalize_whitespace(text).replace("—", ":")
+    cleaned = re.sub(r"(?:\.{2,}|…)+\s*$", "", cleaned).strip()
+    words = cleaned.split()
+    if len(words) > max_words:
+        cleaned = " ".join(words[:max_words]).rstrip(",;:")
+        if cleaned and cleaned[-1] not in ".!?":
+            cleaned += "."
+    return cleaned
+
+
+def _sanitize_svg_labels(labels: Any, fallback_title: str) -> list[str]:
+    result: list[str] = []
+    if isinstance(labels, list):
+        for raw in labels:
+            clean = normalize_whitespace(str(raw)).replace("—", "")
+            words = clean.split()[:3]
+            if words:
+                result.append(" ".join(words))
+            if len(result) == 3:
+                break
+
+    fallback_words = [
+        w.strip(".,;:()\"'¡!¿?")
+        for w in normalize_whitespace(fallback_title).split()
+        if len(w.strip(".,;:()\"'¡!¿?")) > 2
+    ]
+    defaults = [
+        " ".join(fallback_words[:2]) if fallback_words else "Criterio docente",
+        "Práctica en aula",
+        "Evaluación auténtica",
+    ]
+    while len(result) < 3:
+        result.append(defaults[len(result)])
+    return result[:3]
+
+
+def _resolve_verified_url(
+    piece: dict[str, Any],
+    items: list[dict[str, Any]],
+    allowed_urls: set[str],
+) -> str | None:
+    candidate = normalize_whitespace(str(piece.get("url_verificada") or ""))
+    if candidate in allowed_urls:
+        return candidate
+
+    # 1. Buscar por item_id si el modelo lo devolvió
+    item_id = piece.get("item_id")
+    if isinstance(item_id, int) and 1 <= item_id <= len(items):
+        real_url = items[item_id - 1]["url"]
+        if real_url in allowed_urls:
+            return real_url
+
+    # 2. Buscar por coincidencia de nombre de fuente y palabras del título
+    fuente = normalize_whitespace(str(piece.get("fuente_nombre") or "")).lower()
+    titulo = normalize_whitespace(str(piece.get("titulo") or "")).lower()
+    title_tokens = {w for w in re.findall(r"[a-záéíóúñ0-9]{4,}", titulo)}
+
+    best_url: str | None = None
+    best_score = 0
+    for item in items:
+        score = 0
+        src = item["source_name"].lower()
+        if fuente and (fuente in src or src in fuente):
+            score += 3
+        item_tokens = {
+            w
+            for w in re.findall(
+                r"[a-záéíóúñ0-9]{4,}",
+                f"{item['title']} {item['content'][:300]}".lower(),
+            )
+        }
+        score += len(title_tokens & item_tokens)
+        if score > best_score and item["url"] in allowed_urls:
+            best_score = score
+            best_url = item["url"]
+
+    return best_url if best_score >= 2 else None
+
+
+def validate_and_normalize_edition(
+    raw_edition: dict[str, Any],
+    items: list[dict[str, Any]],
+    allowed_urls: set[str],
+    fecha_legible: str,
+) -> dict[str, Any]:
+    def normalize_piece(
+        piece: dict[str, Any], fallback_svg_idx: int, require_fallback: bool
+    ) -> dict[str, Any] | None:
+        if not isinstance(piece, dict):
+            return None
+
+        verified_url = _resolve_verified_url(piece, items, allowed_urls)
+        if not verified_url:
+            if require_fallback and items:
+                verified_url = items[0]["url"]
+            else:
+                logger.warning(
+                    "Tarjeta descartada por URL no verificada: %s",
+                    piece.get("titulo", "(sin título)"),
+                )
+                return None
+
+        titulo = normalize_whitespace(str(piece.get("titulo") or "Nota destacada")).replace(
+            "—", ":"
+        )
+        seccion = normalize_whitespace(str(piece.get("seccion") or "Pedagogía"))
+        nivel = normalize_whitespace(str(piece.get("nivel") or "Transversal"))
+        resumen = _sanitize_summary(str(piece.get("resumen") or ""))
+        en_el_aula = _sanitize_max_words(str(piece.get("en_el_aula") or ""), 18)
+        fuente_nombre = normalize_whitespace(
+            str(piece.get("fuente_nombre") or "Fuente verificada")
+        )
+
+        svg_tipo = str(piece.get("svg_tipo") or "").strip()
+        if svg_tipo not in VALID_SVG_TYPES:
+            svg_tipo = VALID_SVG_TYPES[fallback_svg_idx % len(VALID_SVG_TYPES)]
+
+        svg_labels = _sanitize_svg_labels(piece.get("svg_labels"), titulo)
+
+        return {
+            "titulo": titulo,
+            "seccion": seccion,
+            "nivel": nivel,
+            "resumen": resumen,
+            "en_el_aula": en_el_aula,
+            "fuente_nombre": fuente_nombre,
+            "url_verificada": verified_url,
+            "svg_tipo": svg_tipo,
+            "svg_labels": svg_labels,
+        }
+
+    apertura = normalize_piece(
+        raw_edition.get("apertura", {}), fallback_svg_idx=0, require_fallback=True
+    )
+    if not apertura:
+        raise RuntimeError("No se pudo construir una apertura válida para la edición.")
+
+    tarjetas: list[dict[str, Any]] = []
+    raw_tarjetas = raw_edition.get("tarjetas") or []
+    if isinstance(raw_tarjetas, list):
+        for idx, raw_card in enumerate(raw_tarjetas, start=1):
+            card = normalize_piece(
+                raw_card, fallback_svg_idx=idx, require_fallback=False
+            )
+            if card:
+                tarjetas.append(card)
+            if len(tarjetas) >= 5:
+                break
+
+    raw_prompt = raw_edition.get("prompt_del_dia") or {}
+    if not isinstance(raw_prompt, dict):
+        raw_prompt = {}
+    prompt_del_dia = {
+        "titulo": normalize_whitespace(
+            str(raw_prompt.get("titulo") or "Diseño de evaluación con criterio humano")
+        ).replace("—", ":"),
+        "categoria": normalize_whitespace(
+            str(raw_prompt.get("categoria") or "Evaluación")
+        ),
+        "instruccion": _sanitize_max_words(
+            str(
+                raw_prompt.get("instruccion")
+                or "Actúa como diseñador instruccional. Propón una rúbrica de tres criterios para evaluar el razonamiento propio de los estudiantes frente a una tarea asistida con IA."
+            ),
+            65,
+        ),
+    }
+
+    raw_slack = raw_edition.get("slack_resumen") or []
+    if isinstance(raw_slack, str):
+        slack_resumen = [
+            normalize_whitespace(line.lstrip("-•* "))
+            for line in raw_slack.splitlines()
+            if line.strip()
+        ]
+    elif isinstance(raw_slack, list):
+        slack_resumen = [
+            normalize_whitespace(str(b)).lstrip("-•* ").replace("—", ":")
+            for b in raw_slack
+            if str(b).strip()
+        ]
+    else:
+        slack_resumen = []
+    if not slack_resumen:
+        slack_resumen = [apertura["titulo"]]
+    slack_resumen = slack_resumen[:4]
+
+    whatsapp_capsula = str(raw_edition.get("whatsapp_capsula") or "").strip()
+    if not whatsapp_capsula:
+        whatsapp_capsula = (
+            f"*El Diario del Docente Aumentado*\n"
+            f"1. {apertura['titulo']}\n"
+            f"2. Prompt del día: {prompt_del_dia['titulo']}\n"
+            f"Lee la edición completa en {SITE_URL}"
+        )
+    elif SITE_URL.rstrip("/") not in whatsapp_capsula:
+        whatsapp_capsula = f"{whatsapp_capsula}\n\n{SITE_URL}"
+
+    return {
+        "fecha_legible": normalize_whitespace(
+            str(raw_edition.get("fecha_legible") or fecha_legible)
+        ),
+        "apertura": apertura,
+        "tarjetas": tarjetas,
+        "prompt_del_dia": prompt_del_dia,
+        "slack_resumen": slack_resumen,
+        "whatsapp_capsula": whatsapp_capsula,
+    }
+
+
+# =============================================================================
+# FASE C: PLANTILLAS SVG PARAMÉTRICAS (CERO SVG GENERADO POR IA)
+# =============================================================================
+
+
+def _wrap_svg_label(label: str, max_chars_per_line: int) -> list[str]:
+    clean = normalize_whitespace(label)
+    if len(clean) <= max_chars_per_line:
+        return [clean]
+
+    words = clean.split()
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        if not current:
+            current = word
+        elif len(current) + 1 + len(word) <= max_chars_per_line:
+            current = f"{current} {word}"
+        else:
+            lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+
+    if len(lines) > 2:
+        lines = [lines[0], " ".join(lines[1:])]
+    return [line[: max_chars_per_line + 4] for line in lines]
+
+
+def _svg_centered_text(
+    x: float,
+    y: float,
+    label: str,
+    max_chars: int,
+    font_size: float,
+    fill: str = PALETTE["white"],
+    font_weight: str = "700",
+) -> str:
+    lines = _wrap_svg_label(label, max_chars)
+    longest = max((len(line) for line in lines), default=1)
+    adjusted_size = font_size
+    if longest > max_chars:
+        adjusted_size = max(font_size * (max_chars / longest), font_size * 0.78)
+
+    line_height = adjusted_size * 1.25
+    start_y = y - ((len(lines) - 1) * line_height) / 2.0
+
+    tspans = []
+    for idx, line in enumerate(lines):
+        dy = "0" if idx == 0 else f"{line_height:.1f}"
+        tspans.append(
+            f'<tspan x="{x:.1f}" dy="{dy}">{html.escape(line, quote=True)}</tspan>'
+        )
+
+    return (
+        f'<text x="{x:.1f}" y="{start_y:.1f}" fill="{fill}" '
+        f'font-family="Montserrat, Arial, sans-serif" '
+        f'font-size="{adjusted_size:.1f}" font-weight="{font_weight}" '
+        f'text-anchor="middle" dominant-baseline="central">'
+        f'{"".join(tspans)}</text>'
+    )
+
+
+def render_svg(svg_tipo: str, labels: list[str], is_hero: bool = False) -> str:
+    """Genera un diagrama SVG editorial plano en formato 16:9 sin texto desbordado."""
+    safe_labels = _sanitize_svg_labels(labels, "Docencia aumentada")
+    l1, l2, l3 = safe_labels[0], safe_labels[1], safe_labels[2]
+    kind = svg_tipo if svg_tipo in VALID_SVG_TYPES else "tres_niveles"
+
+    w, h = (480, 270) if is_hero else (320, 180)
+    s = 1.5 if is_hero else 1.0  # Factor de escala proporcional 480/320 = 1.5
+
+    bg = PALETTE["bg"]
+    blue = PALETTE["blue"]
+    cyan = PALETTE["cyan"]
+    teal = PALETTE["teal"]
+    coral = PALETTE["coral"]
+    white = PALETTE["white"]
+
+    # Marco base plano con sutil geometría editorial
+    inner = [
+        f'<rect width="{w}" height="{h}" rx="12" fill="{bg}"/>',
+        f'<rect x="{10*s:.1f}" y="{10*s:.1f}" width="{w-20*s:.1f}" height="{h-20*s:.1f}" '
+        f'rx="12" fill="none" stroke="{blue}" stroke-width="1" stroke-opacity="0.55"/>',
+    ]
+
+    if kind == "tres_niveles":
+        # Tres niveles escalonados ascendentes con acentos sólidos
+        tiers = [
+            (28 * s, 26 * s, 168 * s, 36 * s, cyan, bg, "01", l1),
+            (66 * s, 72 * s, 184 * s, 36 * s, teal, bg, "02", l2),
+            (104 * s, 118 * s, 188 * s, 36 * s, blue, white, "03", l3),
+        ]
+        # Línea vertical guía a la izquierda
+        inner.append(
+            f'<line x1="{20*s:.1f}" y1="{44*s:.1f}" x2="{20*s:.1f}" y2="{136*s:.1f}" '
+            f'stroke="{coral}" stroke-width="{2*s:.1f}" stroke-linecap="round"/>'
+        )
+        for tx, ty, tw, th, fill_c, text_c, num, lbl in tiers:
+            cy = ty + th / 2.0
+            inner.append(
+                f'<circle cx="{20*s:.1f}" cy="{cy:.1f}" r="{4*s:.1f}" fill="{coral}"/>'
+            )
+            inner.append(
+                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tw:.1f}" height="{th:.1f}" '
+                f'rx="12" fill="{fill_c}"/>'
+            )
+            inner.append(
+                f'<text x="{tx + 18*s:.1f}" y="{cy:.1f}" fill="{text_c}" '
+                f'fill-opacity="0.72" font-family="Montserrat, Arial, sans-serif" '
+                f'font-size="{10*s:.1f}" font-weight="800" text-anchor="middle" '
+                f'dominant-baseline="central">{num}</text>'
+            )
+            inner.append(
+                _svg_centered_text(
+                    tx + tw * 0.56,
+                    cy,
+                    lbl,
+                    max_chars=16,
+                    font_size=11.5 * s,
+                    fill=text_c,
+                )
+            )
+
+    elif kind == "circulo_central":
+        # Nodo central conectado con dos satélites laterales simétricos
+        cx, cy = w / 2.0, h / 2.0
+        r_main = 42 * s
+        sat_w, sat_h = 92 * s, 44 * s
+        left_x = 18 * s
+        right_x = w - 18 * s - sat_w
+        sat_y = cy - sat_h / 2.0
+
+        # Anillo orbital decorativo y conectores
+        inner.append(
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{62*s:.1f}" fill="none" '
+            f'stroke="{blue}" stroke-width="{1.2*s:.1f}" stroke-opacity="0.8"/>'
+        )
+        inner.append(
+            f'<line x1="{left_x + sat_w:.1f}" y1="{cy:.1f}" x2="{cx - r_main:.1f}" '
+            f'y2="{cy:.1f}" stroke="{teal}" stroke-width="{2.5*s:.1f}"/>'
+        )
+        inner.append(
+            f'<line x1="{cx + r_main:.1f}" y1="{cy:.1f}" x2="{right_x:.1f}" '
+            f'y2="{cy:.1f}" stroke="{coral}" stroke-width="{2.5*s:.1f}"/>'
+        )
+
+        # Satélite izquierdo
+        inner.append(
+            f'<rect x="{left_x:.1f}" y="{sat_y:.1f}" width="{sat_w:.1f}" '
+            f'height="{sat_h:.1f}" rx="12" fill="{blue}" stroke="{teal}" '
+            f'stroke-width="{2*s:.1f}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                left_x + sat_w / 2.0,
+                cy,
+                l2,
+                max_chars=12,
+                font_size=10.5 * s,
+                fill=white,
+            )
+        )
+
+        # Satélite derecho
+        inner.append(
+            f'<rect x="{right_x:.1f}" y="{sat_y:.1f}" width="{sat_w:.1f}" '
+            f'height="{sat_h:.1f}" rx="12" fill="{blue}" stroke="{coral}" '
+            f'stroke-width="{2*s:.1f}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                right_x + sat_w / 2.0,
+                cy,
+                l3,
+                max_chars=12,
+                font_size=10.5 * s,
+                fill=white,
+            )
+        )
+
+        # Círculo central
+        inner.append(
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r_main:.1f}" '
+            f'fill="{blue}" stroke="{cyan}" stroke-width="{3.5*s:.1f}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                cx, cy, l1, max_chars=11, font_size=11.5 * s, fill=white
+            )
+        )
+
+    elif kind == "dos_nodos":
+        # Dos bloques comparativos unidos por un puente editorial central
+        box_w, box_h = 116 * s, 82 * s
+        left_x = 22 * s
+        right_x = w - 22 * s - box_w
+        box_y = 26 * s
+        bridge_w, bridge_h = 152 * s, 32 * s
+        bridge_x = (w - bridge_w) / 2.0
+        bridge_y = h - 22 * s - bridge_h
+
+        # Conectores desde ambos nodos al puente inferior
+        inner.append(
+            f'<line x1="{left_x + box_w/2:.1f}" y1="{box_y + box_h:.1f}" '
+            f'x2="{left_x + box_w/2:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
+            f'stroke="{cyan}" stroke-width="{2*s:.1f}"/>'
+        )
+        inner.append(
+            f'<line x1="{left_x + box_w/2:.1f}" y1="{bridge_y + bridge_h/2:.1f}" '
+            f'x2="{bridge_x:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
+            f'stroke="{cyan}" stroke-width="{2*s:.1f}"/>'
+        )
+        inner.append(
+            f'<line x1="{right_x + box_w/2:.1f}" y1="{box_y + box_h:.1f}" '
+            f'x2="{right_x + box_w/2:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
+            f'stroke="{teal}" stroke-width="{2*s:.1f}"/>'
+        )
+        inner.append(
+            f'<line x1="{bridge_x + bridge_w:.1f}" y1="{bridge_y + bridge_h/2:.1f}" '
+            f'x2="{right_x + box_w/2:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
+            f'stroke="{teal}" stroke-width="{2*s:.1f}"/>'
+        )
+        # Línea horizontal entre nodos
+        inner.append(
+            f'<line x1="{left_x + box_w:.1f}" y1="{box_y + box_h/2:.1f}" '
+            f'x2="{right_x:.1f}" y2="{box_y + box_h/2:.1f}" '
+            f'stroke="{coral}" stroke-width="{2.5*s:.1f}" stroke-dasharray="{4*s:.1f} {4*s:.1f}"/>'
+        )
+
+        # Nodo izquierdo
+        inner.append(
+            f'<rect x="{left_x:.1f}" y="{box_y:.1f}" width="{box_w:.1f}" '
+            f'height="{box_h:.1f}" rx="12" fill="{blue}"/>'
+        )
+        inner.append(
+            f'<rect x="{left_x + 16*s:.1f}" y="{box_y + 10*s:.1f}" width="{box_w - 32*s:.1f}" '
+            f'height="{4*s:.1f}" rx="{2*s:.1f}" fill="{cyan}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                left_x + box_w / 2.0,
+                box_y + box_h * 0.56,
+                l1,
+                max_chars=13,
+                font_size=11.5 * s,
+                fill=white,
+            )
+        )
+
+        # Nodo derecho
+        inner.append(
+            f'<rect x="{right_x:.1f}" y="{box_y:.1f}" width="{box_w:.1f}" '
+            f'height="{box_h:.1f}" rx="12" fill="{blue}"/>'
+        )
+        inner.append(
+            f'<rect x="{right_x + 16*s:.1f}" y="{box_y + 10*s:.1f}" width="{box_w - 32*s:.1f}" '
+            f'height="{4*s:.1f}" rx="{2*s:.1f}" fill="{teal}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                right_x + box_w / 2.0,
+                box_y + box_h * 0.56,
+                l2,
+                max_chars=13,
+                font_size=11.5 * s,
+                fill=white,
+            )
+        )
+
+        # Puente inferior (l3)
+        inner.append(
+            f'<rect x="{bridge_x:.1f}" y="{bridge_y:.1f}" width="{bridge_w:.1f}" '
+            f'height="{bridge_h:.1f}" rx="12" fill="{coral}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                bridge_x + bridge_w / 2.0,
+                bridge_y + bridge_h / 2.0,
+                l3,
+                max_chars=18,
+                font_size=10.5 * s,
+                fill=white,
+            )
+        )
+
+    else:  # caja_dato
+        # Caja protagonista superior + dos indicadores inferiores
+        pad = 22 * s
+        top_w = w - 2 * pad
+        top_h = 68 * s
+        top_y = 22 * s
+
+        inner.append(
+            f'<rect x="{pad:.1f}" y="{top_y:.1f}" width="{top_w:.1f}" '
+            f'height="{top_h:.1f}" rx="12" fill="{blue}"/>'
+        )
+        inner.append(
+            f'<rect x="{pad + 18*s:.1f}" y="{top_y + 10*s:.1f}" width="{44*s:.1f}" '
+            f'height="{4*s:.1f}" rx="{2*s:.1f}" fill="{cyan}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                w / 2.0,
+                top_y + top_h * 0.56,
+                l1,
+                max_chars=22,
+                font_size=14.5 * s,
+                fill=white,
+                font_weight="800",
+            )
+        )
+
+        gap = 14 * s
+        sub_w = (top_w - gap) / 2.0
+        sub_h = 54 * s
+        sub_y = top_y + top_h + 14 * s
+
+        # Sub-caja izquierda (teal)
+        inner.append(
+            f'<rect x="{pad:.1f}" y="{sub_y:.1f}" width="{sub_w:.1f}" '
+            f'height="{sub_h:.1f}" rx="12" fill="{teal}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                pad + sub_w / 2.0,
+                sub_y + sub_h / 2.0,
+                l2,
+                max_chars=14,
+                font_size=11 * s,
+                fill=bg,
+                font_weight="700",
+            )
+        )
+
+        # Sub-caja derecha (coral)
+        right_sub_x = pad + sub_w + gap
+        inner.append(
+            f'<rect x="{right_sub_x:.1f}" y="{sub_y:.1f}" width="{sub_w:.1f}" '
+            f'height="{sub_h:.1f}" rx="12" fill="{coral}"/>'
+        )
+        inner.append(
+            _svg_centered_text(
+                right_sub_x + sub_w / 2.0,
+                sub_y + sub_h / 2.0,
+                l3,
+                max_chars=14,
+                font_size=11 * s,
+                fill=white,
+                font_weight="700",
+            )
+        )
+
+    aria_label = html.escape(f"{l1} · {l2} · {l3}", quote=True)
+    svg_body = "".join(inner)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
+        f'width="100%" height="100%" role="img" aria-label="{aria_label}">'
+        f"{svg_body}</svg>"
+    )
+
+
+# =============================================================================
+# FASE D: GENERACIÓN DE ARCHIVOS HTML, HEMEROTECA, /es/ Y feed.xml
+# =============================================================================
+
+
+def build_jinja_env() -> Environment:
+    return Environment(
+        loader=FileSystemLoader(str(ROOT_DIR)),
+        autoescape=select_autoescape(["html", "xml"]),
+    )
+
+
+def collect_archived_editions() -> list[dict[str, Any]]:
+    EDICIONES_DIR.mkdir(parents=True, exist_ok=True)
+    editions: list[dict[str, Any]] = []
+
+    for html_file in sorted(EDICIONES_DIR.glob("*.html"), reverse=True):
+        date_iso = html_file.stem
+        try:
+            soup = BeautifulSoup(html_file.read_text(encoding="utf-8"), "html.parser")
+
+            def meta_val(name: str, default: str = "") -> str:
+                tag = soup.find("meta", attrs={"name": name})
+                if tag and tag.get("content"):
+                    return normalize_whitespace(tag["content"])
+                return default
+
+            fecha_legible = meta_val("edition-date-legible", date_iso)
+            headline = meta_val("edition-headline")
+            if not headline and soup.find("h1"):
+                headline = normalize_whitespace(soup.find("h1").get_text(" ", strip=True))
+            if not headline:
+                headline = f"Edición del {date_iso}"
+
+            seccion = meta_val("edition-section", "Edición diaria")
+            resumen = meta_val("edition-summary", "")
+            count = meta_val("edition-count", "")
+
+            editions.append(
+                {
+                    "fecha_iso": date_iso,
+                    "fecha_legible": fecha_legible,
+                    "titulo": headline,
+                    "seccion": seccion,
+                    "resumen": resumen,
+                    "piezas": count,
+                    "href": f"ediciones/{html_file.name}",
+                }
+            )
+        except Exception as exc:
+            logger.warning("No se pudo indexar %s en hemeroteca: %s", html_file.name, exc)
+
+    return editions
+
+
+def write_es_redirect() -> None:
+    ES_DIR.mkdir(parents=True, exist_ok=True)
+    redirect_html = """<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirigiendo | El Diario del Docente Aumentado</title>
+  <meta http-equiv="refresh" content="0; url=../index.html">
+  <script>window.location.replace("../index.html");</script>
+</head>
+<body>
+  <p>Redirigiendo a <a href="../index.html">El Diario del Docente Aumentado</a>...</p>
+</body>
+</html>
+"""
+    (ES_DIR / "index.html").write_text(redirect_html, encoding="utf-8")
+
+
+def write_rss_feed(
+    edition: dict[str, Any], fecha_iso: str, now_local: datetime
+) -> None:
+    pub_date = format_datetime(now_local)
+    apertura = edition["apertura"]
+    tarjetas = edition["tarjetas"]
+    prompt_dia = edition["prompt_del_dia"]
+    edition_link = f"{SITE_URL}ediciones/{fecha_iso}.html"
+
+    # Resumen compacto de la edición completa para Doppler y lectores RSS
+    summary_lines = [
+        f"Apertura: {apertura['titulo']}. {apertura['resumen']} En el aula: {apertura['en_el_aula']}",
+    ]
+    for card in tarjetas:
+        summary_lines.append(
+            f"· {card['titulo']} ({card['fuente_nombre']}): {card['resumen']}"
+        )
+    summary_lines.append(
+        f"Prompt del día ({prompt_dia['categoria']}): {prompt_dia['titulo']} · {prompt_dia['instruccion']}"
+    )
+    edition_desc = "\n\n".join(summary_lines)
+    edition_title = f"Edición {fecha_iso}: {apertura['titulo']}"
+
+    items_xml: list[str] = [
+        "\n".join(
+            [
+                "    <item>",
+                f"      <title>{xml_escape(edition_title)}</title>",
+                f"      <link>{xml_escape(edition_link)}</link>",
+                f'      <guid isPermaLink="false">edicion-{xml_escape(fecha_iso)}</guid>',
+                f"      <pubDate>{xml_escape(pub_date)}</pubDate>",
+                f"      <description>{xml_escape(edition_desc)}</description>",
+                "    </item>",
+            ]
+        )
+    ]
+
+    all_pieces = [apertura] + tarjetas
+    for idx, piece in enumerate(all_pieces, start=1):
+        piece_desc = (
+            f"{piece['resumen']} En el aula: {piece['en_el_aula']} "
+            f"(Fuente: {piece['fuente_nombre']})"
+        )
+        items_xml.append(
+            "\n".join(
+                [
+                    "    <item>",
+                    f"      <title>{xml_escape(piece['titulo'])}</title>",
+                    f"      <link>{xml_escape(piece['url_verificada'])}</link>",
+                    f'      <guid isPermaLink="false">edicion-{xml_escape(fecha_iso)}-pieza-{idx}</guid>',
+                    f"      <pubDate>{xml_escape(pub_date)}</pubDate>",
+                    f"      <category>{xml_escape(piece['seccion'])}</category>",
+                    f"      <description>{xml_escape(piece_desc)}</description>",
+                    "    </item>",
+                ]
+            )
+        )
+
+    rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>El Diario del Docente Aumentado</title>
+    <link>{xml_escape(SITE_URL)}</link>
+    <description>IA, pedagogía y futuros de la educación para docentes universitarios y escolares en Iberoamérica.</description>
+    <language>es</language>
+    <lastBuildDate>{xml_escape(pub_date)}</lastBuildDate>
+    <atom:link href="{xml_escape(SITE_URL + 'feed.xml')}" rel="self" type="application/rss+xml" />
+{chr(10).join(items_xml)}
+  </channel>
+</rss>
+"""
+    (ROOT_DIR / "feed.xml").write_text(rss_xml, encoding="utf-8")
+
+
+def generate_site_files(
+    edition: dict[str, Any], fecha_iso: str, now_local: datetime
+) -> None:
+    # Inyectar SVGs paramétricos en apertura y tarjetas
+    edition["apertura"]["svg_html"] = render_svg(
+        edition["apertura"]["svg_tipo"],
+        edition["apertura"]["svg_labels"],
+        is_hero=True,
+    )
+    for card in edition["tarjetas"]:
+        card["svg_html"] = render_svg(
+            card["svg_tipo"], card["svg_labels"], is_hero=False
+        )
+
+    env = build_jinja_env()
+    page_template = env.get_template("template.html")
+
+    common_ctx = {
+        "site_url": SITE_URL,
+        "fecha_iso": fecha_iso,
+        "fecha_legible": edition["fecha_legible"],
+        "apertura": edition["apertura"],
+        "tarjetas": edition["tarjetas"],
+        "prompt_del_dia": edition["prompt_del_dia"],
+        "whatsapp_capsula": edition["whatsapp_capsula"],
+        "year": now_local.year,
+    }
+
+    # 1. Portada raíz: index.html
+    index_html = page_template.render(
+        **common_ctx,
+        asset_prefix="",
+        is_archive_page=False,
+    )
+    (ROOT_DIR / "index.html").write_text(index_html, encoding="utf-8")
+
+    # 2. Copia diaria: ediciones/YYYY-MM-DD.html
+    EDICIONES_DIR.mkdir(parents=True, exist_ok=True)
+    archive_html = page_template.render(
+        **common_ctx,
+        asset_prefix="../",
+        is_archive_page=True,
+    )
+    (EDICIONES_DIR / f"{fecha_iso}.html").write_text(archive_html, encoding="utf-8")
+
+    # 3. Hemeroteca: hemeroteca.html
+    editions_list = collect_archived_editions()
+    hemeroteca_template = env.get_template("hemeroteca_template.html")
+    hemeroteca_html = hemeroteca_template.render(
+        site_url=SITE_URL,
+        fecha_legible=edition["fecha_legible"],
+        ediciones=editions_list,
+        total_ediciones=len(editions_list),
+        year=now_local.year,
+    )
+    (ROOT_DIR / "hemeroteca.html").write_text(hemeroteca_html, encoding="utf-8")
+
+    # 4. Redirección /es/index.html
+    write_es_redirect()
+
+    # 5. Reemplazo de feed.xml raíz (RSS 2.0 válido)
+    write_rss_feed(edition, fecha_iso, now_local)
+
+
+# =============================================================================
+# FASE E: PUBLICACIÓN EN SLACK (BLOCK KIT + CÁPSULA WHATSAPP)
+# =============================================================================
+
+
+def publish_to_slack(
+    edition: dict[str, Any], failed_sources: list[str]
+) -> None:
+    webhook_url = (os.getenv("SLACK_WEBHOOK_URL") or "").strip()
+    if not webhook_url:
+        logger.info("SLACK_WEBHOOK_URL no configurado; se omite envío a Slack.")
+        return
+
+    apertura = edition["apertura"]
+    prompt_dia = edition["prompt_del_dia"]
+    bullets_md = "\n".join(f"• {item}" for item in edition["slack_resumen"])
+
+    blocks: list[dict[str, Any]] = [
+        {
+            "type": "header",
+            "text": {
+                "type": "plain_text",
+                "text": truncate_text(apertura["titulo"], 145),
+                "emoji": True,
+            },
+        },
+        {
+            "type": "context",
+            "elements": [
+                {
+                    "type": "mrkdwn",
+                    "text": f"*{edition['fecha_legible']}*  |  {apertura['seccion']} · {apertura['nivel']}",
+                }
+            ],
+        },
+        {
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": f"*Resumen ejecutivo del día*\n{bullets_md}",
+            },
+        },
+        {"type": "divider"},
+        {
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": (
+                    f"*Prompt del día ({prompt_dia['categoria']}): {prompt_dia['titulo']}*\n"
+                    f">{prompt_dia['instruccion']}"
+                ),
+            },
+        },
+        {
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": (
+                    f"<{SITE_URL}|Leer edición completa>  ·  "
+                    f"<{SITE_URL}feed.xml|Feed RSS (feed.xml)>  ·  "
+                    f"<{SITE_URL}hemeroteca.html|Hemeroteca>"
+                ),
+            },
+        },
+    ]
+
+    if failed_sources:
+        sample = "; ".join(failed_sources[:4])
+        if len(failed_sources) > 4:
+            sample += f" (+{len(failed_sources) - 4} más)"
+        blocks.append(
+            {
+                "type": "context",
+                "elements": [
+                    {
+                        "type": "mrkdwn",
+                        "text": f"_Aviso de fuentes con error ({len(failed_sources)}): {truncate_text(sample, 240)}_",
+                    }
+                ],
+            }
+        )
+
+    # Mensaje 1: Block Kit
+    try:
+        r1 = requests.post(
+            webhook_url,
+            json={
+                "text": f"El Diario del Docente Aumentado | {apertura['titulo']}",
+                "blocks": blocks,
+            },
+            timeout=HTTP_TIMEOUT,
+        )
+        r1.raise_for_status()
+        logger.info("Mensaje 1 (Block Kit) enviado a Slack.")
+    except Exception as exc:
+        logger.error("Error enviando Mensaje 1 a Slack: %s", exc)
+
+    # Mensaje 2: Cápsula WhatsApp en texto plano
+    try:
+        r2 = requests.post(
+            webhook_url,
+            json={
+                "text": (
+                    "📱 CÁPSULA WHATSAPP (Copiar y reenviar):\n\n"
+                    f"{edition['whatsapp_capsula']}"
+                )
+            },
+            timeout=HTTP_TIMEOUT,
+        )
+        r2.raise_for_status()
+        logger.info("Mensaje 2 (Cápsula WhatsApp) enviado a Slack.")
+    except Exception as exc:
+        logger.error("Error enviando Mensaje 2 a Slack: %s", exc)
+
+
+# =============================================================================
+# ORQUESTACIÓN PRINCIPAL
+# =============================================================================
+
+
+def main() -> int:
+    now_utc = datetime.now(timezone.utc)
+    now_local = now_utc.astimezone(LOCAL_TZ)
+    fecha_iso = now_local.date().isoformat()
+    fecha_legible = format_spanish_date(now_local)
+
+    logger.info(
+        "Iniciando edición %s (%s) -> %s", fecha_iso, fecha_legible, SITE_URL
+    )
+
+    if not SOURCES_FILE.exists():
+        logger.error("No se encontró %s", SOURCES_FILE)
+        return 1
+
+    sources_cfg = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
+
+    # FASE A
+    items, allowed_urls, failed_sources = ingest_sources(sources_cfg, now_utc)
+    logger.info(
+        "Fase A completada: %d ítems seleccionados, %d URLs permitidas, %d fuentes con error.",
+        len(items),
+        len(allowed_urls),
+        len(failed_sources),
+    )
+
+    if not items:
+        logger.error("No se obtuvieron ítems de ninguna fuente. Se aborta la edición.")
+        return 1
+
+    # FASE B
+    raw_edition = call_gemini_editor(items, fecha_legible)
+    edition = validate_and_normalize_edition(
+        raw_edition, items, allowed_urls, fecha_legible
+    )
+    logger.info(
+        "Fase B completada: apertura='%s', tarjetas=%d.",
+        edition["apertura"]["titulo"],
+        len(edition["tarjetas"]),
+    )
+
+    # FASES C y D
+    generate_site_files(edition, fecha_iso, now_local)
+    published_urls = [edition["apertura"]["url_verificada"]] + [
+        card["url_verificada"] for card in edition["tarjetas"]
+    ]
+    save_seen_urls(load_seen_urls(), published_urls, fecha_iso)
+    logger.info(
+        "Fases C y D completadas: index.html, ediciones/%s.html, hemeroteca.html, es/index.html, feed.xml y seen_urls.json actualizados.",
+        fecha_iso,
+    )
+
+    # FASE E
+    publish_to_slack(edition, failed_sources)
+    logger.info("Pipeline completado con éxito.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
