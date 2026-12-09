@@ -95,6 +95,8 @@ NON_ARTICLE_URL_PATTERNS = (
     "fonts.gstatic.com",
     "w3.org/",
     "schema.org/",
+    "mail.google.com",
+    "list-manage.com/unsubscribe",
 )
 NON_ARTICLE_EXTENSIONS = (
     ".png",
@@ -675,13 +677,20 @@ def fetch_gmail_json(
         if not isinstance(raw, dict):
             continue
         title = normalize_whitespace(
-            str(raw.get("title") or raw.get("subject") or "Boletín recibido")
+            str(raw.get("title") or raw.get("titulo") or raw.get("subject") or "Boletín recibido")
         )
         source_name = normalize_whitespace(
-            str(raw.get("source") or raw.get("sender") or raw.get("from") or "Boletín Gmail")
+            str(
+                raw.get("source")
+                or raw.get("fuente_nombre")
+                or raw.get("sender")
+                or raw.get("from")
+                or "Boletín Gmail"
+            )
         )
         raw_body = str(
             raw.get("content")
+            or raw.get("resumen_raw")
             or raw.get("body")
             or raw.get("summary")
             or raw.get("snippet")
@@ -691,7 +700,7 @@ def fetch_gmail_json(
         clean_body = truncate_text(clean_html_to_text(raw_body), MAX_TEXT_CHARS)
 
         candidate_urls: list[str] = []
-        for key in ("url", "link", "permalink"):
+        for key in ("url_verificada", "url", "link", "permalink"):
             val = raw.get(key)
             if isinstance(val, str) and is_likely_article_url(val.strip()):
                 candidate_urls.append(val.strip())
