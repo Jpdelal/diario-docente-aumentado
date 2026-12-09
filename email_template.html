@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="x-apple-disable-message-reformatting">
+<title>{{ apertura.titulo }} | El Diario del Docente Aumentado</title>
+<style>
+  @media only screen and (max-width: 620px) {
+    .wrap { width: 100% !important; }
+    .px { padding-left: 20px !important; padding-right: 20px !important; }
+    .h1 { font-size: 23px !important; line-height: 30px !important; }
+    .btn a { display: block !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#EEF2F6;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EEF2F6;">{{ preheader }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF2F6;">
+<tr><td align="center" style="padding:20px 10px;">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#FFFFFF;border-radius:6px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1F2933;">
+
+  <!-- Cabecera -->
+  <tr><td class="px" style="background:#061829;padding:22px 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="font-size:17px;font-weight:bold;color:#FFFFFF;letter-spacing:0.2px;">El Diario del Docente Aumentado</td>
+      <td align="right" style="font-size:12px;color:#9FB3C8;">{{ fecha_legible }}</td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Saludo y guía de lectura -->
+  <tr><td class="px" style="padding:24px 32px 4px 32px;font-size:14px;line-height:21px;color:#52606D;">
+    Buenos días. Esta es la edición de hoy: {{ total_piezas }} lecturas verificadas, una aplicación concreta para clase en cada una y un prompt listo para usar. Lectura estimada: {{ minutos_lectura }} minutos.
+  </td></tr>
+
+  <!-- Apertura -->
+  <tr><td class="px" style="padding:20px 32px 8px 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#0091B5;">Apertura · {{ apertura.seccion }} · {{ apertura.nivel }}</div>
+    <h1 class="h1" style="margin:8px 0 10px 0;font-size:26px;line-height:33px;color:#061829;font-weight:bold;">
+      <a href="{{ apertura.url_verificada }}" style="color:#061829;text-decoration:none;">{{ apertura.titulo }}</a>
+    </h1>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1F2933;">{{ apertura.resumen }}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E6F7FC;border-left:4px solid #00B8E6;"><tr>
+      <td style="padding:12px 14px;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> {{ apertura.en_el_aula }}</td>
+    </tr></table>
+    <p style="margin:12px 0 0 0;font-size:13px;color:#7B8794;">Fuente: {{ apertura.fuente_nombre }} · <a href="{{ apertura.url_verificada }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer la fuente original</a></p>
+  </td></tr>
+
+  <!-- Prompt del día -->
+  <tr><td class="px" style="padding:22px 32px 6px 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#061829;border-radius:6px;"><tr><td style="padding:18px 20px;">
+      <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Prompt del día · {{ prompt_del_dia.categoria }}</div>
+      <div style="margin:6px 0 10px 0;font-size:17px;line-height:23px;font-weight:bold;color:#FFFFFF;">{{ prompt_del_dia.titulo }}</div>
+      <div style="font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;line-height:20px;color:#D9E2EC;background:#0E2A44;border-radius:4px;padding:12px 14px;">{{ prompt_del_dia.instruccion }}</div>
+      <div style="margin-top:10px;font-size:12px;color:#9FB3C8;">Cópielo y ajústelo a su asignatura, nivel y criterio de evaluación.</div>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- Selección del día -->
+  {% if tarjetas %}
+  <tr><td class="px" style="padding:24px 32px 0 32px;">
+    <div style="font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#061829;border-bottom:2px solid #061829;padding-bottom:6px;">Selección del día</div>
+  </td></tr>
+  {% for card in tarjetas %}
+  <tr><td class="px" style="padding:16px 32px 0 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">{{ card.seccion }} · {{ card.nivel }}</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="{{ card.url_verificada }}" style="color:#061829;text-decoration:none;">{{ card.titulo }}</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">{{ card.resumen }}</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> {{ card.en_el_aula }}</p>
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">{{ card.fuente_nombre }} · <a href="{{ card.url_verificada }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+  </td></tr>
+  {% endfor %}
+  {% endif %}
+
+  <!-- Llamado principal -->
+  <tr><td align="center" class="px btn" style="padding:26px 32px 8px 32px;">
+    <a href="{{ edition_url }}" style="display:inline-block;background:#00B8E6;color:#061829;font-size:15px;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:4px;">Ver la edición completa con diagramas</a>
+  </td></tr>
+
+  <!-- Compartir -->
+  <tr><td align="center" class="px" style="padding:10px 32px 26px 32px;font-size:13px;line-height:20px;color:#52606D;">
+    ¿Le sirvió? Compártalo con su equipo docente:
+    <a href="{{ whatsapp_share_url }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">WhatsApp</a> ·
+    <a href="{{ linkedin_share_url }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">LinkedIn</a> ·
+    <a href="{{ site_url }}#comunidad" style="color:#0091B5;font-weight:bold;text-decoration:none;">Enlace de suscripción</a>
+  </td></tr>
+
+  <!-- Pie -->
+  <tr><td class="px" style="background:#F5F7FA;padding:18px 32px;font-size:12px;line-height:18px;color:#7B8794;">
+    Recibe este boletín porque se suscribió a la Comunidad Docentes Aumentados. Curaduría editorial de Juan Pablo Del Alcázar Ponce con fuentes académicas e institucionales verificadas.<br>
+    <a href="{{ site_url }}hemeroteca.html" style="color:#52606D;">Hemeroteca</a> · <a href="{{ site_url }}feed.xml" style="color:#52606D;">RSS</a> · Responda este correo para sugerir fuentes o temas.
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

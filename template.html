@@ -11,6 +11,16 @@
   <meta name="edition-section" content="{{ apertura.seccion }}">
   <meta name="edition-summary" content="{{ apertura.resumen }}">
   <meta name="edition-count" content="{{ 1 + (tarjetas | length) }}">
+  <link rel="canonical" href="{{ site_url }}ediciones/{{ fecha_iso }}.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:site_name" content="El Diario del Docente Aumentado">
+  <meta property="og:title" content="{{ apertura.titulo }}">
+  <meta property="og:description" content="{{ apertura.resumen }}">
+  <meta property="og:url" content="{{ site_url }}ediciones/{{ fecha_iso }}.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ apertura.titulo }}">
+  <meta name="twitter:description" content="{{ apertura.resumen }}">
 
   <link rel="alternate" type="application/rss+xml" title="El Diario del Docente Aumentado (RSS)" href="{{ asset_prefix }}feed.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -949,7 +959,7 @@
           <ul class="community-points">
             <li>Fuentes académicas e institucionales verificadas sin ruido comercial.</li>
             <li>Una aplicación concreta para el aula en cada nota y un prompt listo para usar.</li>
-            <li>Compatible con lectores RSS mediante <a href="{{ asset_prefix }}feed.xml">feed.xml</a>.</li>
+            <li>Compatible con lectores RSS mediante <a href="{{ asset_prefix }}feed.xml">feed.xml</a>. ¿Prefiere leerlo como correo? <a href="{{ asset_prefix }}ediciones/{{ fecha_iso }}-correo.html">Vea la versión del boletín de hoy</a>.</li>
           </ul>
         </div>
         <div class="doppler-box">

@@ -31,6 +31,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           GMAIL_FEED_JSON_URL: ${{ secrets.GMAIL_FEED_JSON_URL }}
+          DOPPLER_API_KEY: ${{ secrets.DOPPLER_API_KEY }}
+          DOPPLER_ACCOUNT: ${{ secrets.DOPPLER_ACCOUNT }}
         run: python main.py
 
       - name: Commit and push daily edition

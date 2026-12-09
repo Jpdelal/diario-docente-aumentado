@@ -1331,6 +1331,8 @@ def collect_archived_editions() -> list[dict[str, Any]]:
 
     for html_file in sorted(EDICIONES_DIR.glob("*.html"), reverse=True):
         date_iso = html_file.stem
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_iso):
+            continue  # ignora versiones de correo y otros archivos auxiliares
         try:
             soup = BeautifulSoup(html_file.read_text(encoding="utf-8"), "html.parser")
 
@@ -1387,83 +1389,243 @@ def write_es_redirect() -> None:
     (ES_DIR / "index.html").write_text(redirect_html, encoding="utf-8")
 
 
+EMAIL_SEND_HOUR_LOCAL = int(os.getenv("EMAIL_SEND_HOUR_LOCAL", "7"))
+DOPPLER_API_BASE = "https://restapi.fromdoppler.com"
+DOPPLER_STATE_FILE = ROOT_DIR / "doppler_envios.json"
+
+
+def _first_sentence(text: str, max_chars: int = 120) -> str:
+    clean = normalize_whitespace(text)
+    match = re.match(r"(.+?[.!?])(\s|$)", clean)
+    sentence = match.group(1) if match else clean
+    if len(sentence) > max_chars:
+        sentence = sentence[: max_chars - 1].rsplit(" ", 1)[0] + "…"
+    return sentence
+
+
+def _truncate_subject(text: str, max_chars: int = 78) -> str:
+    clean = normalize_whitespace(text)
+    if len(clean) <= max_chars:
+        return clean
+    return clean[: max_chars - 1].rsplit(" ", 1)[0] + "…"
+
+
+def build_email_context(edition: dict[str, Any], fecha_iso: str) -> dict[str, Any]:
+    from urllib.parse import quote
+
+    apertura = edition["apertura"]
+    tarjetas = edition["tarjetas"]
+    prompt_dia = edition["prompt_del_dia"]
+    edition_url = f"{SITE_URL}ediciones/{fecha_iso}.html"
+
+    words = sum(
+        len(f"{p['titulo']} {p['resumen']} {p['en_el_aula']}".split())
+        for p in [apertura] + tarjetas
+    ) + len(prompt_dia["instruccion"].split())
+    share_text = (
+        f"El Diario del Docente Aumentado: {apertura['titulo']}. {edition_url}"
+    )
+    return {
+        "site_url": SITE_URL,
+        "edition_url": edition_url,
+        "fecha_iso": fecha_iso,
+        "fecha_legible": edition["fecha_legible"],
+        "apertura": apertura,
+        "tarjetas": tarjetas,
+        "prompt_del_dia": prompt_dia,
+        "total_piezas": 1 + len(tarjetas),
+        "minutos_lectura": max(2, round(words / 200)),
+        "preheader": _first_sentence(apertura["resumen"], 110),
+        "subject": _truncate_subject(apertura["titulo"]),
+        "whatsapp_share_url": "https://wa.me/?text=" + quote(share_text),
+        "linkedin_share_url": "https://www.linkedin.com/sharing/share-offsite/?url="
+        + quote(edition_url, safe=""),
+    }
+
+
+def render_email_html(edition: dict[str, Any], fecha_iso: str) -> tuple[str, dict[str, Any]]:
+    ctx = build_email_context(edition, fecha_iso)
+    html_out = build_jinja_env().get_template("email_template.html").render(**ctx)
+    return html_out, ctx
+
+
 def write_rss_feed(
-    edition: dict[str, Any], fecha_iso: str, now_local: datetime
+    edition: dict[str, Any], fecha_iso: str, now_local: datetime, email_html: str
 ) -> None:
+    """Un solo ítem por edición: Doppler y los lectores RSS ven una novedad diaria,
+    con la edición completa en content:encoded y un resumen limpio en description."""
     pub_date = format_datetime(now_local)
     apertura = edition["apertura"]
     tarjetas = edition["tarjetas"]
     prompt_dia = edition["prompt_del_dia"]
     edition_link = f"{SITE_URL}ediciones/{fecha_iso}.html"
 
-    # Resumen compacto de la edición completa para Doppler y lectores RSS
-    summary_lines = [
-        f"Apertura: {apertura['titulo']}. {apertura['resumen']} En el aula: {apertura['en_el_aula']}",
-    ]
-    for card in tarjetas:
-        summary_lines.append(
-            f"· {card['titulo']} ({card['fuente_nombre']}): {card['resumen']}"
+    teaser_parts = [apertura["resumen"]]
+    if tarjetas:
+        teaser_parts.append(
+            "También hoy: " + "; ".join(card["titulo"] for card in tarjetas) + "."
         )
-    summary_lines.append(
-        f"Prompt del día ({prompt_dia['categoria']}): {prompt_dia['titulo']} · {prompt_dia['instruccion']}"
-    )
-    edition_desc = "\n\n".join(summary_lines)
-    edition_title = f"Edición {fecha_iso}: {apertura['titulo']}"
+    teaser_parts.append(f"Prompt del día: {prompt_dia['titulo']}.")
+    edition_desc = " ".join(teaser_parts)
+    edition_title = f"{apertura['titulo']} | Edición {edition['fecha_legible']}"
 
-    items_xml: list[str] = [
-        "\n".join(
-            [
-                "    <item>",
-                f"      <title>{xml_escape(edition_title)}</title>",
-                f"      <link>{xml_escape(edition_link)}</link>",
-                f'      <guid isPermaLink="false">edicion-{xml_escape(fecha_iso)}</guid>',
-                f"      <pubDate>{xml_escape(pub_date)}</pubDate>",
-                f"      <description>{xml_escape(edition_desc)}</description>",
-                "    </item>",
-            ]
-        )
-    ]
+    safe_html = email_html.replace("]]>", "]]]]><![CDATA[>")
+    categories = sorted({apertura["seccion"]} | {c["seccion"] for c in tarjetas})
 
-    all_pieces = [apertura] + tarjetas
-    for idx, piece in enumerate(all_pieces, start=1):
-        piece_desc = (
-            f"{piece['resumen']} En el aula: {piece['en_el_aula']} "
-            f"(Fuente: {piece['fuente_nombre']})"
-        )
-        items_xml.append(
-            "\n".join(
-                [
-                    "    <item>",
-                    f"      <title>{xml_escape(piece['titulo'])}</title>",
-                    f"      <link>{xml_escape(piece['url_verificada'])}</link>",
-                    f'      <guid isPermaLink="false">edicion-{xml_escape(fecha_iso)}-pieza-{idx}</guid>',
-                    f"      <pubDate>{xml_escape(pub_date)}</pubDate>",
-                    f"      <category>{xml_escape(piece['seccion'])}</category>",
-                    f"      <description>{xml_escape(piece_desc)}</description>",
-                    "    </item>",
-                ]
-            )
-        )
+    item_lines = [
+        "    <item>",
+        f"      <title>{xml_escape(edition_title)}</title>",
+        f"      <link>{xml_escape(edition_link)}</link>",
+        f'      <guid isPermaLink="false">edicion-{xml_escape(fecha_iso)}</guid>',
+        f"      <pubDate>{xml_escape(pub_date)}</pubDate>",
+        *[f"      <category>{xml_escape(cat)}</category>" for cat in categories],
+        f"      <description>{xml_escape(edition_desc)}</description>",
+        f"      <content:encoded><![CDATA[{safe_html}]]></content:encoded>",
+        "    </item>",
+    ]
 
     rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>El Diario del Docente Aumentado</title>
     <link>{xml_escape(SITE_URL)}</link>
     <description>IA, pedagogía y futuros de la educación para docentes universitarios y escolares en Iberoamérica.</description>
     <language>es</language>
+    <ttl>720</ttl>
     <lastBuildDate>{xml_escape(pub_date)}</lastBuildDate>
     <atom:link href="{xml_escape(SITE_URL + 'feed.xml')}" rel="self" type="application/rss+xml" />
-{chr(10).join(items_xml)}
+{chr(10).join(item_lines)}
   </channel>
 </rss>
 """
     (ROOT_DIR / "feed.xml").write_text(rss_xml, encoding="utf-8")
 
 
+# =============================================================================
+# FASE F: ENVÍO DEL BOLETÍN POR API DE DOPPLER (OPCIONAL)
+# =============================================================================
+
+
+def _doppler_request(
+    method: str, path: str, api_key: str, **kwargs: Any
+) -> requests.Response:
+    headers = kwargs.pop("headers", {})
+    headers["Authorization"] = f"token {api_key}"
+    resp = requests.request(
+        method, f"{DOPPLER_API_BASE}{path}", headers=headers, timeout=30, **kwargs
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(
+            f"Doppler {method} {path} -> {resp.status_code}: {resp.text[:300]}"
+        )
+    return resp
+
+
+def _doppler_find_list_id(account_path: str, api_key: str, list_name: str) -> int:
+    page = 1
+    while page <= 20:
+        data = _doppler_request(
+            "GET",
+            f"{account_path}/lists",
+            api_key,
+            params={"page": page, "per_page": 200},
+        ).json()
+        for item in data.get("items", []):
+            if normalize_whitespace(str(item.get("name", ""))).lower() == list_name.lower():
+                return int(item.get("listId") or item.get("id"))
+        if page >= int(data.get("pagesCount") or 1):
+            break
+        page += 1
+    raise RuntimeError(f"No existe en Doppler una lista llamada '{list_name}'.")
+
+
+def send_doppler_campaign(
+    edition_ctx: dict[str, Any], email_html: str, fecha_iso: str, now_local: datetime
+) -> str | None:
+    """Crea y programa la campaña del día con el contenido completo.
+    Solo actúa si existen DOPPLER_API_KEY y DOPPLER_ACCOUNT; es idempotente por fecha."""
+    from urllib.parse import quote
+
+    api_key = os.getenv("DOPPLER_API_KEY", "").strip()
+    account = os.getenv("DOPPLER_ACCOUNT", "").strip()
+    if not api_key or not account:
+        logger.info("Envío por API de Doppler desactivado (faltan DOPPLER_API_KEY o DOPPLER_ACCOUNT).")
+        return None
+
+    state: dict[str, Any] = {}
+    if DOPPLER_STATE_FILE.exists():
+        try:
+            state = json.loads(DOPPLER_STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            state = {}
+    if fecha_iso in state:
+        logger.info("La campaña de %s ya fue creada en Doppler (%s).", fecha_iso, state[fecha_iso])
+        return None
+
+    account_path = f"/accounts/{quote(account, safe='@')}"
+    list_name = os.getenv("DOPPLER_LIST_NAME", "Comunidad Docentes Aumentados")
+    from_email = os.getenv("DOPPLER_FROM_EMAIL", "docenteaumentado@delalcazarponce.com")
+    from_name = os.getenv("DOPPLER_FROM_NAME", "Docente Aumentado")
+    reply_to = os.getenv("DOPPLER_REPLY_TO", from_email)
+
+    list_id = _doppler_find_list_id(account_path, api_key, list_name)
+
+    created = _doppler_request(
+        "POST",
+        f"{account_path}/campaigns",
+        api_key,
+        json={
+            "name": f"Diario Docente Aumentado {fecha_iso}",
+            "fromName": from_name,
+            "fromEmail": from_email,
+            "replyTo": reply_to,
+            "subject": edition_ctx["subject"],
+            "preheader": edition_ctx["preheader"],
+        },
+    ).json()
+    campaign_id = str(created.get("createdResourceId") or "").strip()
+    if not campaign_id:
+        raise RuntimeError(f"Doppler no devolvió el id de campaña: {created}")
+    campaign_path = f"{account_path}/campaigns/{campaign_id}"
+
+    _doppler_request(
+        "PUT",
+        f"{campaign_path}/content",
+        api_key,
+        data=email_html.encode("utf-8"),
+        headers={"Content-Type": "text/html; charset=utf-8"},
+    )
+    _doppler_request(
+        "PUT", f"{campaign_path}/recipients", api_key, json={"lists": [{"id": list_id}]}
+    )
+
+    send_at_local = now_local.replace(
+        hour=EMAIL_SEND_HOUR_LOCAL, minute=0, second=0, microsecond=0
+    )
+    if now_local < send_at_local - timedelta(minutes=10):
+        shipping = {
+            "type": "scheduled",
+            "scheduledDate": send_at_local.astimezone(timezone.utc).strftime(
+                "%Y-%m-%dT%H:%M:%S.000Z"
+            ),
+        }
+    else:
+        shipping = {"type": "immediate"}
+    _doppler_request("POST", f"{campaign_path}/shippings", api_key, json=shipping)
+
+    state[fecha_iso] = campaign_id
+    keep = sorted(state)[-60:]
+    DOPPLER_STATE_FILE.write_text(
+        json.dumps({k: state[k] for k in keep}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    logger.info("Campaña Doppler %s creada y enviada como %s.", campaign_id, shipping["type"])
+    return campaign_id
+
+
 def generate_site_files(
     edition: dict[str, Any], fecha_iso: str, now_local: datetime
-) -> None:
+) -> tuple[str, dict[str, Any]]:
     # Inyectar SVGs paramétricos en apertura y tarjetas
     edition["apertura"]["svg_html"] = render_svg(
         edition["apertura"]["svg_tipo"],
@@ -1521,8 +1683,13 @@ def generate_site_files(
     # 4. Redirección /es/index.html
     write_es_redirect()
 
-    # 5. Reemplazo de feed.xml raíz (RSS 2.0 válido)
-    write_rss_feed(edition, fecha_iso, now_local)
+    # 5. Versión correo (también publicada como página web)
+    email_html, email_ctx = render_email_html(edition, fecha_iso)
+    (EDICIONES_DIR / f"{fecha_iso}-correo.html").write_text(email_html, encoding="utf-8")
+
+    # 6. Reemplazo de feed.xml raíz (RSS 2.0, un ítem por edición)
+    write_rss_feed(edition, fecha_iso, now_local, email_html)
+    return email_html, email_ctx
 
 
 # =============================================================================
@@ -1686,7 +1853,7 @@ def main() -> int:
     )
 
     # FASES C y D
-    generate_site_files(edition, fecha_iso, now_local)
+    email_html, email_ctx = generate_site_files(edition, fecha_iso, now_local)
     published_urls = [edition["apertura"]["url_verificada"]] + [
         card["url_verificada"] for card in edition["tarjetas"]
     ]
@@ -1695,6 +1862,13 @@ def main() -> int:
         "Fases C y D completadas: index.html, ediciones/%s.html, hemeroteca.html, es/index.html, feed.xml y seen_urls.json actualizados.",
         fecha_iso,
     )
+
+    # FASE F (antes de Slack para que un fallo de Slack no bloquee el boletín)
+    try:
+        send_doppler_campaign(email_ctx, email_html, fecha_iso, now_local)
+    except Exception as exc:
+        logger.error("No se pudo crear la campaña en Doppler: %s", exc)
+        failed_sources.append(f"Doppler API: {exc}")
 
     # FASE E
     publish_to_slack(edition, failed_sources)

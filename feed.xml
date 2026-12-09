@@ -1,58 +1,137 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>El Diario del Docente Aumentado</title>
     <link>https://jpdelal.github.io/diario-docente-aumentado/</link>
     <description>IA, pedagogía y futuros de la educación para docentes universitarios y escolares en Iberoamérica.</description>
     <language>es</language>
+    <ttl>720</ttl>
     <lastBuildDate>Wed, 09 Dec 2026 09:29:06 -0500</lastBuildDate>
     <atom:link href="https://jpdelal.github.io/diario-docente-aumentado/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Edición 2026-12-09: Marco de competencias en inteligencia artificial para docentes de la unesco</title>
+      <title>Marco de competencias en inteligencia artificial para docentes de la unesco | Edición Miércoles, 9 de diciembre de 2026</title>
       <link>https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-09.html</link>
       <guid isPermaLink="false">edicion-2026-12-09</guid>
       <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
-      <description>Apertura: Marco de competencias en inteligencia artificial para docentes de la unesco. La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual. En el aula: Analice con sus alumnos los límites éticos y el impacto de la inteligencia artificial.
-
-· Estrategias docentes para la integración de la inteligencia artificial (Stanford CTL (AIMES)): Las instituciones universitarias exploran diversas metodologías pedagógicas para asignar, limitar o prohibir el uso de herramientas tecnológicas avanzadas, buscando fomentar habilidades críticas de verificación en los estudiantes mientras se desarrollan cuerpos de evidencia disciplinaria más estables y rigurosos.
-
-· Documentar y evaluar el aprendizaje visible en comunidades escolares (Harvard Project Zero): Esta iniciativa internacional fomenta la documentación detallada del trabajo colaborativo entre estudiantes de diversos contextos culturales, transformando la actividad intelectual en un proceso compartido que fortalece tanto la identidad individual como la cohesión grupal dentro del aula.
-
-· Herramientas institucionales y diseño curricular impulsado por tecnología (ASU Provost AI): Nuevas plataformas seguras permiten al personal académico desarrollar proyectos pedagógicos innovadores que optimizan la planificación de asignaturas y la evaluación formativa, garantizando la privacidad de los datos institucionales y fomentando un compromiso ético con la comunidad estudiantil.
-
-Prompt del día (Evaluación): Diseño de consignas para evaluación auténtica resistente a la automatización · Actúa como experto en pedagogía universitaria. Diseña una consigna de examen basada en un dilema práctico local y contextualizado, que requiera que los estudiantes integren la reflexión crítica personal y la argumentación basada en experiencias humanas reales, impidiendo que una respuesta automatizada genérica sea suficiente para aprobar la actividad.</description>
-    </item>
-    <item>
-      <title>Marco de competencias en inteligencia artificial para docentes de la unesco</title>
-      <link>https://www.unesco.org/en/articles/ai-competency-framework-teachers</link>
-      <guid isPermaLink="false">edicion-2026-12-09-pieza-1</guid>
-      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
-      <category>Política educativa</category>
-      <description>La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual. En el aula: Analice con sus alumnos los límites éticos y el impacto de la inteligencia artificial. (Fuente: UNESCO AI in Education)</description>
-    </item>
-    <item>
-      <title>Estrategias docentes para la integración de la inteligencia artificial</title>
-      <link>https://ctl.stanford.edu/aimes/ai-teaching-strategies</link>
-      <guid isPermaLink="false">edicion-2026-12-09-pieza-2</guid>
-      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
-      <category>Estrategia docente</category>
-      <description>Las instituciones universitarias exploran diversas metodologías pedagógicas para asignar, limitar o prohibir el uso de herramientas tecnológicas avanzadas, buscando fomentar habilidades críticas de verificación en los estudiantes mientras se desarrollan cuerpos de evidencia disciplinaria más estables y rigurosos. En el aula: Diseñe una actividad corta para que los estudiantes verifiquen argumentos generados por sistemas automáticos. (Fuente: Stanford CTL (AIMES))</description>
-    </item>
-    <item>
-      <title>Documentar y evaluar el aprendizaje visible en comunidades escolares</title>
-      <link>https://pz.harvard.edu/projects/making-learning-visible</link>
-      <guid isPermaLink="false">edicion-2026-12-09-pieza-3</guid>
-      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
       <category>Didáctica</category>
-      <description>Esta iniciativa internacional fomenta la documentación detallada del trabajo colaborativo entre estudiantes de diversos contextos culturales, transformando la actividad intelectual en un proceso compartido que fortalece tanto la identidad individual como la cohesión grupal dentro del aula. En el aula: Utilice paneles visuales para registrar las distintas fases del trabajo colaborativo en equipo. (Fuente: Harvard Project Zero)</description>
-    </item>
-    <item>
-      <title>Herramientas institucionales y diseño curricular impulsado por tecnología</title>
-      <link>https://provost.asu.edu/generative-ai</link>
-      <guid isPermaLink="false">edicion-2026-12-09-pieza-4</guid>
-      <pubDate>Wed, 09 Dec 2026 09:29:06 -0500</pubDate>
+      <category>Estrategia docente</category>
       <category>Evaluación</category>
-      <description>Nuevas plataformas seguras permiten al personal académico desarrollar proyectos pedagógicos innovadores que optimizan la planificación de asignaturas y la evaluación formativa, garantizando la privacidad de los datos institucionales y fomentando un compromiso ético con la comunidad estudiantil. En el aula: Cree cuestionarios formativos revisando previamente la precisión de cada pregunta propuesta. (Fuente: ASU Provost AI)</description>
+      <category>Política educativa</category>
+      <description>La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual. También hoy: Estrategias docentes para la integración de la inteligencia artificial; Documentar y evaluar el aprendizaje visible en comunidades escolares; Herramientas institucionales y diseño curricular impulsado por tecnología. Prompt del día: Diseño de consignas para evaluación auténtica resistente a la automatización.</description>
+      <content:encoded><![CDATA[<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="x-apple-disable-message-reformatting">
+<title>Marco de competencias en inteligencia artificial para docentes de la unesco | El Diario del Docente Aumentado</title>
+<style>
+  @media only screen and (max-width: 620px) {
+    .wrap { width: 100% !important; }
+    .px { padding-left: 20px !important; padding-right: 20px !important; }
+    .h1 { font-size: 23px !important; line-height: 30px !important; }
+    .btn a { display: block !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#EEF2F6;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EEF2F6;">La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo…</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF2F6;">
+<tr><td align="center" style="padding:20px 10px;">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#FFFFFF;border-radius:6px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1F2933;">
+
+  <!-- Cabecera -->
+  <tr><td class="px" style="background:#061829;padding:22px 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="font-size:17px;font-weight:bold;color:#FFFFFF;letter-spacing:0.2px;">El Diario del Docente Aumentado</td>
+      <td align="right" style="font-size:12px;color:#9FB3C8;">Miércoles, 9 de diciembre de 2026</td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Saludo y guía de lectura -->
+  <tr><td class="px" style="padding:24px 32px 4px 32px;font-size:14px;line-height:21px;color:#52606D;">
+    Buenos días. Esta es la edición de hoy: 4 lecturas verificadas, una aplicación concreta para clase en cada una y un prompt listo para usar. Lectura estimada: 2 minutos.
+  </td></tr>
+
+  <!-- Apertura -->
+  <tr><td class="px" style="padding:20px 32px 8px 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#0091B5;">Apertura · Política educativa · Transversal</div>
+    <h1 class="h1" style="margin:8px 0 10px 0;font-size:26px;line-height:33px;color:#061829;font-weight:bold;">
+      <a href="https://www.unesco.org/en/articles/ai-competency-framework-teachers" style="color:#061829;text-decoration:none;">Marco de competencias en inteligencia artificial para docentes de la unesco</a>
+    </h1>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1F2933;">La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E6F7FC;border-left:4px solid #00B8E6;"><tr>
+      <td style="padding:12px 14px;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Analice con sus alumnos los límites éticos y el impacto de la inteligencia artificial.</td>
+    </tr></table>
+    <p style="margin:12px 0 0 0;font-size:13px;color:#7B8794;">Fuente: UNESCO AI in Education · <a href="https://www.unesco.org/en/articles/ai-competency-framework-teachers" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer la fuente original</a></p>
+  </td></tr>
+
+  <!-- Prompt del día -->
+  <tr><td class="px" style="padding:22px 32px 6px 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#061829;border-radius:6px;"><tr><td style="padding:18px 20px;">
+      <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Prompt del día · Evaluación</div>
+      <div style="margin:6px 0 10px 0;font-size:17px;line-height:23px;font-weight:bold;color:#FFFFFF;">Diseño de consignas para evaluación auténtica resistente a la automatización</div>
+      <div style="font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;line-height:20px;color:#D9E2EC;background:#0E2A44;border-radius:4px;padding:12px 14px;">Actúa como experto en pedagogía universitaria. Diseña una consigna de examen basada en un dilema práctico local y contextualizado, que requiera que los estudiantes integren la reflexión crítica personal y la argumentación basada en experiencias humanas reales, impidiendo que una respuesta automatizada genérica sea suficiente para aprobar la actividad.</div>
+      <div style="margin-top:10px;font-size:12px;color:#9FB3C8;">Cópielo y ajústelo a su asignatura, nivel y criterio de evaluación.</div>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- Selección del día -->
+  
+  <tr><td class="px" style="padding:24px 32px 0 32px;">
+    <div style="font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#061829;border-bottom:2px solid #061829;padding-bottom:6px;">Selección del día</div>
+  </td></tr>
+  
+  <tr><td class="px" style="padding:16px 32px 0 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Estrategia docente · Universitario</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://ctl.stanford.edu/aimes/ai-teaching-strategies" style="color:#061829;text-decoration:none;">Estrategias docentes para la integración de la inteligencia artificial</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Las instituciones universitarias exploran diversas metodologías pedagógicas para asignar, limitar o prohibir el uso de herramientas tecnológicas avanzadas, buscando fomentar habilidades críticas de verificación en los estudiantes mientras se desarrollan cuerpos de evidencia disciplinaria más estables y rigurosos.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Diseñe una actividad corta para que los estudiantes verifiquen argumentos generados por sistemas automáticos.</p>
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Stanford CTL (AIMES) · <a href="https://ctl.stanford.edu/aimes/ai-teaching-strategies" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+  </td></tr>
+  
+  <tr><td class="px" style="padding:16px 32px 0 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Didáctica · Escolar</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://pz.harvard.edu/projects/making-learning-visible" style="color:#061829;text-decoration:none;">Documentar y evaluar el aprendizaje visible en comunidades escolares</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Esta iniciativa internacional fomenta la documentación detallada del trabajo colaborativo entre estudiantes de diversos contextos culturales, transformando la actividad intelectual en un proceso compartido que fortalece tanto la identidad individual como la cohesión grupal dentro del aula.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Utilice paneles visuales para registrar las distintas fases del trabajo colaborativo en equipo.</p>
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Harvard Project Zero · <a href="https://pz.harvard.edu/projects/making-learning-visible" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+  </td></tr>
+  
+  <tr><td class="px" style="padding:16px 32px 0 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Evaluación · Universitario</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://provost.asu.edu/generative-ai" style="color:#061829;text-decoration:none;">Herramientas institucionales y diseño curricular impulsado por tecnología</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Nuevas plataformas seguras permiten al personal académico desarrollar proyectos pedagógicos innovadores que optimizan la planificación de asignaturas y la evaluación formativa, garantizando la privacidad de los datos institucionales y fomentando un compromiso ético con la comunidad estudiantil.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Cree cuestionarios formativos revisando previamente la precisión de cada pregunta propuesta.</p>
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">ASU Provost AI · <a href="https://provost.asu.edu/generative-ai" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+  </td></tr>
+  
+  
+
+  <!-- Llamado principal -->
+  <tr><td align="center" class="px btn" style="padding:26px 32px 8px 32px;">
+    <a href="https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-09.html" style="display:inline-block;background:#00B8E6;color:#061829;font-size:15px;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:4px;">Ver la edición completa con diagramas</a>
+  </td></tr>
+
+  <!-- Compartir -->
+  <tr><td align="center" class="px" style="padding:10px 32px 26px 32px;font-size:13px;line-height:20px;color:#52606D;">
+    ¿Le sirvió? Compártalo con su equipo docente:
+    <a href="https://wa.me/?text=El%20Diario%20del%20Docente%20Aumentado%3A%20Marco%20de%20competencias%20en%20inteligencia%20artificial%20para%20docentes%20de%20la%20unesco.%20https%3A//jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-09.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">WhatsApp</a> ·
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjpdelal.github.io%2Fdiario-docente-aumentado%2Fediciones%2F2026-12-09.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">LinkedIn</a> ·
+    <a href="https://jpdelal.github.io/diario-docente-aumentado/#comunidad" style="color:#0091B5;font-weight:bold;text-decoration:none;">Enlace de suscripción</a>
+  </td></tr>
+
+  <!-- Pie -->
+  <tr><td class="px" style="background:#F5F7FA;padding:18px 32px;font-size:12px;line-height:18px;color:#7B8794;">
+    Recibe este boletín porque se suscribió a la Comunidad Docentes Aumentados. Curaduría editorial de Juan Pablo Del Alcázar Ponce con fuentes académicas e institucionales verificadas.<br>
+    <a href="https://jpdelal.github.io/diario-docente-aumentado/hemeroteca.html" style="color:#52606D;">Hemeroteca</a> · <a href="https://jpdelal.github.io/diario-docente-aumentado/feed.xml" style="color:#52606D;">RSS</a> · Responda este correo para sugerir fuentes o temas.
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>]]></content:encoded>
     </item>
   </channel>
 </rss>
