@@ -1782,7 +1782,7 @@ def build_email_context(edition: dict[str, Any], fecha_iso: str) -> dict[str, An
         "prompt_del_dia": prompt_dia,
         "total_piezas": 1 + len(tarjetas),
         "minutos_lectura": max(2, round(words / 200)),
-        "preheader": _first_sentence(apertura["resumen"], 110),
+        "preheader": _first_sentence(apertura["resumen"], 90),
         "subject": _truncate_subject(apertura["titulo"]),
         "whatsapp_share_url": "https://wa.me/?text=" + quote(share_text),
         "linkedin_share_url": "https://www.linkedin.com/sharing/share-offsite/?url="
@@ -1863,7 +1863,7 @@ def _doppler_request(
     )
     if resp.status_code >= 400:
         raise RuntimeError(
-            f"Doppler {method} {path} -> {resp.status_code}: {resp.text[:300]}"
+            f"Doppler {method} {path} -> {resp.status_code}: {resp.text[:800]}"
         )
     return resp
 
@@ -1926,8 +1926,8 @@ def send_doppler_campaign(
             "fromName": from_name,
             "fromEmail": from_email,
             "replyTo": reply_to,
-            "subject": edition_ctx["subject"],
-            "preheader": edition_ctx["preheader"],
+            "subject": _truncate_subject(edition_ctx["subject"], 95),
+            "preheader": _truncate_subject(edition_ctx["preheader"], 90),
         },
     ).json()
     campaign_id = str(created.get("createdResourceId") or "").strip()
