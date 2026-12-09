@@ -439,6 +439,102 @@ def fetch_telegram_channel(
     return items
 
 
+
+def telegram_api_configured() -> bool:
+    return all(
+        (os.getenv(k) or "").strip()
+        for k in ("TELEGRAM_API_ID", "TELEGRAM_API_HASH", "TELEGRAM_SESSION")
+    )
+
+
+def fetch_telegram_via_api(
+    channels: list[str], now_utc: datetime
+) -> dict[str, tuple[list[dict[str, Any]], str]]:
+    """Lee canales y grupos (también privados o sin vista web) con la cuenta del editor.
+
+    Usa la API oficial de Telegram (Telethon) con una sesión guardada como secret.
+    Devuelve, por canal, (ítems, nota de diagnóstico). Solo lectura.
+    """
+    from telethon.sessions import StringSession
+    from telethon.sync import TelegramClient
+    from telethon.tl.types import MessageEntityTextUrl, MessageEntityUrl
+
+    cutoff = now_utc - timedelta(hours=TELEGRAM_WINDOW_HOURS)
+    results: dict[str, tuple[list[dict[str, Any]], str]] = {}
+
+    client = TelegramClient(
+        StringSession(os.environ["TELEGRAM_SESSION"].strip()),
+        int(os.environ["TELEGRAM_API_ID"].strip()),
+        os.environ["TELEGRAM_API_HASH"].strip(),
+    )
+    client.connect()
+    try:
+        if not client.is_user_authorized():
+            raise RuntimeError("La sesión de Telegram no está autorizada; regenera TELEGRAM_SESSION.")
+        if any(str(c).lstrip("-").isdigit() for c in channels):
+            client.get_dialogs()  # carga en caché los grupos sin @usuario (id numérico)
+        for channel in channels:
+            items: list[dict[str, Any]] = []
+            in_window = 0
+            latest: datetime | None = None
+            try:
+                ref = int(channel) if str(channel).lstrip("-").isdigit() else channel
+                entity = client.get_entity(ref)
+                username = getattr(entity, "username", None) or channel
+                for msg in client.iter_messages(entity, limit=150):
+                    msg_dt = msg.date.astimezone(timezone.utc) if msg.date else None
+                    if not msg_dt:
+                        continue
+                    latest = latest or msg_dt
+                    if msg_dt < cutoff:
+                        break
+                    in_window += 1
+                    text = normalize_whitespace(msg.message or "")
+                    links: list[str] = []
+                    for ent, inner in msg.get_entities_text() if msg.entities else []:
+                        if isinstance(ent, MessageEntityTextUrl):
+                            links.append(ent.url)
+                        elif isinstance(ent, MessageEntityUrl):
+                            links.append(inner)
+                    webpage = getattr(getattr(msg, "media", None), "webpage", None)
+                    wp_url = getattr(webpage, "url", None)
+                    if wp_url:
+                        links.append(wp_url)
+                        extra = " ".join(
+                            normalize_whitespace(str(getattr(webpage, k, "") or ""))
+                            for k in ("title", "description")
+                        )
+                        if extra.strip() and extra.strip() not in text:
+                            text = normalize_whitespace(f"{text} {extra}")
+                    links = [
+                        u.strip()
+                        for u in dict.fromkeys(links)
+                        if is_external_telegram_link(u.strip()) and is_likely_article_url(u.strip())
+                    ]
+                    if not text or (not links and len(text) <= 120):
+                        continue
+                    msg_url = f"https://t.me/{username}/{msg.id}"
+                    primary = links[0] if links else msg_url
+                    items.append(
+                        {
+                            "source_type": "telegram",
+                            "source_name": f"Telegram @{username}",
+                            "title": truncate_text(text, 110),
+                            "url": primary,
+                            "extra_urls": list(dict.fromkeys([msg_url] + links)),
+                            "published_at": msg_dt.isoformat(),
+                            "content": truncate_text(text, MAX_TEXT_CHARS),
+                        }
+                    )
+                label = latest.strftime("%Y-%m-%d %H:%M UTC") if latest else "sin mensajes"
+                results[channel] = (items, f"API: en {TELEGRAM_WINDOW_HOURS}h={in_window}, último={label}")
+            except Exception as exc:  # canal concreto inaccesible
+                results[channel] = ([], f"API ERROR: {truncate_text(str(exc), 110)}")
+    finally:
+        client.disconnect()
+    return results
+
+
 def _fetch_substack_api_fallback(
     feed_url: str, name: str, now_utc: datetime
 ) -> list[dict[str, Any]]:
@@ -823,9 +919,29 @@ def ingest_sources(
     failed_sources: list[str] = []
     source_stats: list[dict[str, Any]] = []
 
-    # 1. Telegram
-    for channel in sources_cfg.get("telegram_channels", []):
+    # 1. Telegram (API con la cuenta del editor si está configurada; si no, vista web pública)
+    tg_channels = list(sources_cfg.get("telegram_channels", []))
+    tg_api: dict[str, tuple[list[dict[str, Any]], str]] = {}
+    if tg_channels and telegram_api_configured():
+        try:
+            tg_api = fetch_telegram_via_api(tg_channels, now_utc)
+        except Exception as exc:
+            msg = f"Telegram API: {exc}"
+            logger.warning("Fallo en fuente -> %s (se usa la vista web)", msg)
+            failed_sources.append(msg)
+    for channel in tg_channels:
         diag: dict[str, Any] = {"source": f"Telegram @{channel}", "type": "Telegram", "status": "OK", "items": 0, "note": ""}
+        if channel in tg_api:
+            tg_items, note = tg_api[channel]
+            diag["items"] = len(tg_items)
+            diag["note"] = note
+            if note.startswith("API ERROR"):
+                diag["status"] = "ERROR"
+                failed_sources.append(f"Telegram @{channel}: {note}")
+            logger.info("Telegram @%s: %d ítems (%s).", channel, len(tg_items), note)
+            raw_items.extend(tg_items)
+            source_stats.append(diag)
+            continue
         try:
             tg_items = fetch_telegram_channel(channel, now_utc, diag=diag)
             diag["items"] = len(tg_items)
