@@ -564,7 +564,12 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 32px;
-      align-items: center;
+      align-items: start;
+    }
+
+    .community-grid > div:first-child {
+      position: sticky;
+      top: 24px;
     }
 
     .community-kicker {
@@ -609,6 +614,32 @@
       border: 1px solid var(--color-border-light);
       border-radius: var(--radius-card);
       padding: 20px;
+    }
+
+    .doppler-box [data-dp-form] {
+      min-height: 420px;
+    }
+
+    .doppler-box [data-dp-form]:empty::before {
+      content: "Cargando el formulario de suscripción…";
+      display: block;
+      padding: 24px 4px;
+      color: var(--color-text-secondary);
+      font-size: 14px;
+    }
+
+    .doppler-box [data-dp-form] * {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 820px) {
+      .community-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .community-grid > div:first-child {
+        position: static;
+      }
     }
 
     /* Pie de página */
@@ -1012,6 +1043,7 @@
         </div>
         <div class="doppler-box">
           <div data-dp-form="W2MndhTO%2fW8lng0%2bcquMJg%3d%3d"></div>
+          <noscript><p>Para suscribirse, active JavaScript o escriba a <a href="mailto:docenteaumentado@delalcazarponce.com">docenteaumentado@delalcazarponce.com</a>.</p></noscript>
         </div>
       </div>
     </section>
