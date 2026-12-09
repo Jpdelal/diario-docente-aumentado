@@ -113,6 +113,8 @@ NON_ARTICLE_EXTENSIONS = (
 )
 
 TELEGRAM_WINDOW_HOURS = 48
+TELEGRAM_MAX_PER_CHANNEL = 5
+TELEGRAM_MIN_TEXT_NO_LINK = 400
 RSS_WINDOW_DAYS = 7
 RSS_MAX_ENTRIES_PER_FEED = 3
 MAX_TEXT_CHARS = 1400
@@ -511,7 +513,11 @@ def fetch_telegram_via_api(
                         for u in dict.fromkeys(links)
                         if is_external_telegram_link(u.strip()) and is_likely_article_url(u.strip())
                     ]
-                    if not text or (not links and len(text) <= 120):
+                    # En grupos abundan preguntas y conversación: solo entran mensajes con enlace
+                    # externo o aportes largos y sustantivos, y nunca respuestas sin enlace.
+                    if not text:
+                        continue
+                    if not links and (len(text) < TELEGRAM_MIN_TEXT_NO_LINK or msg.reply_to):
                         continue
                     msg_url = f"https://t.me/{username}/{msg.id}"
                     primary = links[0] if links else msg_url
@@ -526,8 +532,16 @@ def fetch_telegram_via_api(
                             "content": truncate_text(text, MAX_TEXT_CHARS),
                         }
                     )
+                # Prioriza aportes con enlace y más contexto; limita el peso de cada grupo.
+                items.sort(
+                    key=lambda it: (len(it["extra_urls"]) > 1, len(it["content"])), reverse=True
+                )
+                kept = items[:TELEGRAM_MAX_PER_CHANNEL]
                 label = latest.strftime("%Y-%m-%d %H:%M UTC") if latest else "sin mensajes"
-                results[channel] = (items, f"API: en {TELEGRAM_WINDOW_HOURS}h={in_window}, último={label}")
+                results[channel] = (
+                    kept,
+                    f"API: en {TELEGRAM_WINDOW_HOURS}h={in_window}, útiles={len(items)}, último={label}",
+                )
             except Exception as exc:  # canal concreto inaccesible
                 results[channel] = ([], f"API ERROR: {truncate_text(str(exc), 110)}")
     finally:
