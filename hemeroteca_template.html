@@ -314,6 +314,12 @@
         padding: 0 16px;
       }
     }
+      .archive-tools { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin: 0 0 20px; }
+    .archive-search { flex:1 1 280px; padding:10px 14px; border:1px solid #D9E2EC; border-radius:8px; font-size:15px; }
+    .archive-cta { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin: 0 0 24px; padding:18px 22px; border-radius:10px; background:#061829; color:#FFFFFF; }
+    .archive-cta strong { display:block; font-size:16px; }
+    .archive-cta span { font-size:14px; color:#C9D6E2; }
+    .archive-cta a { background:#00B8E6; color:#061829; font-weight:700; text-decoration:none; padding:10px 18px; border-radius:6px; white-space:nowrap; }
   </style>
 </head>
 <body>
@@ -343,7 +349,18 @@
       <span class="archive-count">{{ total_ediciones }} {% if total_ediciones == 1 %}edición archivada{% else %}ediciones archivadas{% endif %}</span>
     </div>
 
+    <aside class="archive-cta" aria-label="Suscripción al boletín">
+      <div>
+        <strong>Reciba cada nueva edición en su correo</strong>
+        <span>Gratis, cada mañana. Se da de baja con un clic.</span>
+      </div>
+      <a href="index.html#comunidad">Suscribirme gratis</a>
+    </aside>
+
     {% if ediciones %}
+    <div class="archive-tools">
+      <input type="search" id="archive-search" class="archive-search" placeholder="Buscar por tema, fuente o fecha (AAAA-MM-DD)" aria-label="Buscar en la hemeroteca">
+    </div>
     <div class="editions-list">
       {% for ed in ediciones %}
       <article class="edition-card">
@@ -371,6 +388,19 @@
     </div>
     {% endif %}
   </main>
+
+  <script>
+    (function () {
+      var input = document.getElementById("archive-search");
+      if (!input) return;
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".edition-card"));
+      function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+      input.addEventListener("input", function () {
+        var q = norm(input.value.trim());
+        cards.forEach(function (c) { c.style.display = !q || norm(c.textContent).indexOf(q) !== -1 ? "" : "none"; });
+      });
+    })();
+  </script>
 
   <footer class="site-footer">
     <div class="container footer-inner">

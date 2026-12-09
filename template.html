@@ -652,6 +652,79 @@
       }
     }
 
+    /* Captación: banda intermedia, barra fija móvil y compartir */
+    .lead-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0 32px;
+      padding: 20px 24px;
+      border-radius: var(--radius-card);
+      background-color: var(--color-navy);
+      color: var(--color-white);
+    }
+    .lead-strip strong { font-family: var(--font-heading); font-size: 17px; display: block; }
+    .lead-strip span { font-size: 14px; color: #C9D6E2; }
+    .lead-strip .btn { white-space: nowrap; }
+
+    .share-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0 32px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+    .share-row a, .share-row button {
+      border: 1px solid var(--color-border-light);
+      background: var(--color-white);
+      color: var(--color-blue);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .prompt-upsell { display: none; margin: 8px 0 0; font-size: 13px; }
+    .prompt-upsell.visible { display: block; }
+    .prompt-upsell a { color: var(--color-cyan); font-weight: 700; }
+
+    .sticky-cta {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: var(--color-navy);
+      color: var(--color-white);
+      box-shadow: 0 8px 24px rgba(6, 24, 41, 0.28);
+      font-size: 14px;
+    }
+    .sticky-cta.visible { display: flex; }
+    .sticky-cta a.btn { white-space: nowrap; }
+    .sticky-cta button {
+      background: none;
+      border: 0;
+      color: #C9D6E2;
+      font-size: 18px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    @media (min-width: 821px) {
+      .sticky-cta { left: auto; right: 24px; max-width: 420px; }
+    }
+
     /* Pie de página */
     .site-footer {
       background-color: var(--color-navy);
@@ -934,10 +1007,19 @@
             </svg>
             <span id="copy-prompt-label">Copiar prompt</span>
           </button>
+          <p class="prompt-upsell" id="prompt-upsell">¿Le sirvió? <a href="#comunidad">Reciba un prompt nuevo cada mañana</a>.</p>
           <p class="prompt-note">Diseñado para adaptarse a su asignatura, nivel y criterio de evaluación.</p>
         </div>
       </aside>
     </section>
+
+    <aside class="lead-strip" aria-label="Suscripción al boletín">
+      <div>
+        <strong>Reciba esta edición cada mañana en su correo</strong>
+        <span>Gratis. 5 minutos de lectura, fuentes verificadas y un prompt listo para clase.</span>
+      </div>
+      <a class="btn btn-accent" href="#comunidad">Suscribirme gratis</a>
+    </aside>
 
     <section id="lecturas-del-dia" aria-label="Selección editorial del día">
       <div class="section-header">
@@ -979,6 +1061,15 @@
       </div>
     </section>
 
+
+    <div class="share-row" aria-label="Compartir esta edición">
+      <span>Compartir esta edición:</span>
+      <a href="https://wa.me/?text={{ ('El Diario del Docente Aumentado: ' ~ apertura.titulo ~ ' ' ~ site_url ~ 'ediciones/' ~ fecha_iso ~ '.html') | urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ (site_url ~ 'ediciones/' ~ fecha_iso ~ '.html') | urlencode }}" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:?subject={{ ('El Diario del Docente Aumentado: ' ~ apertura.titulo) | urlencode }}&amp;body={{ (site_url ~ 'ediciones/' ~ fecha_iso ~ '.html') | urlencode }}">Correo</a>
+      <button type="button" id="copy-link-btn" data-url="{{ site_url }}ediciones/{{ fecha_iso }}.html">Copiar enlace</button>
+    </div>
+
     <section id="comunidad" class="community-section" aria-label="Comunidad de Docentes Aumentados">
       <div class="community-grid">
         <div>
@@ -1014,6 +1105,12 @@
       </div>
     </div>
   </footer>
+
+  <div class="sticky-cta" id="sticky-cta" role="region" aria-label="Suscripción">
+    <span>Reciba El Diario del Docente Aumentado cada mañana, gratis.</span>
+    <a class="btn btn-sm btn-accent" href="#comunidad">Suscribirme</a>
+    <button type="button" id="sticky-cta-close" aria-label="Cerrar">&times;</button>
+  </div>
 
   <dialog id="whatsapp-modal" class="wa-modal" aria-labelledby="wa-modal-title">
     <div class="wa-modal-header">
@@ -1080,6 +1177,53 @@
           });
         });
       }
+
+
+      // Captación: aviso tras copiar el prompt, barra fija y copiar enlace
+      var promptUpsell = document.getElementById("prompt-upsell");
+      if (copyPromptBtn && promptUpsell) {
+        copyPromptBtn.addEventListener("click", function () {
+          promptUpsell.classList.add("visible");
+        });
+      }
+
+      var copyLinkBtn = document.getElementById("copy-link-btn");
+      if (copyLinkBtn) {
+        copyLinkBtn.addEventListener("click", function () {
+          copyTextToClipboard(copyLinkBtn.getAttribute("data-url")).then(function () {
+            copyLinkBtn.textContent = "Enlace copiado";
+            window.setTimeout(function () { copyLinkBtn.textContent = "Copiar enlace"; }, 2200);
+          });
+        });
+      }
+
+      (function () {
+        var bar = document.getElementById("sticky-cta");
+        var closeBtn = document.getElementById("sticky-cta-close");
+        var community = document.getElementById("comunidad");
+        if (!bar || !community) return;
+        var dismissed = false;
+        try { dismissed = window.localStorage.getItem("dda_cta_cerrado") === "1"; } catch (e) {}
+        var communityVisible = false;
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            communityVisible = entries[0].isIntersecting;
+            update();
+          }).observe(community);
+        }
+        function update() {
+          var show = !dismissed && !communityVisible && window.scrollY > 700;
+          bar.classList.toggle("visible", show);
+        }
+        window.addEventListener("scroll", update, { passive: true });
+        if (closeBtn) {
+          closeBtn.addEventListener("click", function () {
+            dismissed = true;
+            try { window.localStorage.setItem("dda_cta_cerrado", "1"); } catch (e) {}
+            update();
+          });
+        }
+      })();
 
       var modal = document.getElementById("whatsapp-modal");
       var openModalBtn = document.getElementById("open-wa-modal");
