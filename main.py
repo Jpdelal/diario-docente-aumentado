@@ -18,11 +18,12 @@ import logging
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 from xml.sax.saxutils import escape as xml_escape
 
 import feedparser
@@ -59,12 +60,55 @@ SITE_URL = (
 )
 
 USER_AGENT = "Mozilla/5.0 (compatible; DiarioDocenteAumentado/1.0)"
+BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Safari/537.36"
+)
+RSS_READER_USER_AGENT = "FeedFetcher-DiarioDocenteAumentado/1.0 (+https://jpdelal.github.io/diario-docente-aumentado/)"
+
 REQUEST_HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7",
     "Accept-Language": "es-419,es;q=0.9,en;q=0.8",
 }
 HTTP_TIMEOUT = 15
+HTTP_SESSION = requests.Session()
+
+TRACKING_QUERY_PARAMS = {
+    "fbclid",
+    "gclid",
+    "mc_cid",
+    "mc_eid",
+    "igshid",
+    "ref",
+    "ref_src",
+}
+
+NON_ARTICLE_URL_PATTERNS = (
+    "unsubscribe",
+    "optout",
+    "opt-out",
+    "manage-preferences",
+    "preferences",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "w3.org/",
+    "schema.org/",
+)
+NON_ARTICLE_EXTENSIONS = (
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".svg",
+    ".ico",
+    ".css",
+    ".js",
+    ".woff",
+    ".woff2",
+)
 
 TELEGRAM_WINDOW_HOURS = 48
 RSS_WINDOW_DAYS = 7
@@ -154,6 +198,114 @@ def is_external_telegram_link(url: str) -> bool:
     return host not in ("t.me", "telegram.me", "telegram.dog")
 
 
+def canonicalize_url(url: str) -> str:
+    """Normaliza una URL para deduplicación sin alterar parámetros funcionales."""
+    if not is_valid_http_url(url):
+        return (url or "").strip()
+    parsed = urlparse(url.strip())
+    kept_query = [
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+        if not k.lower().startswith("utm_") and k.lower() not in TRACKING_QUERY_PARAMS
+    ]
+    clean_path = parsed.path.rstrip("/") or "/"
+    return urlunparse(
+        (
+            parsed.scheme.lower(),
+            parsed.netloc.lower(),
+            clean_path,
+            "",
+            urlencode(kept_query, doseq=True),
+            "",
+        )
+    )
+
+
+def is_likely_article_url(url: str) -> bool:
+    if not is_valid_http_url(url):
+        return False
+    low = url.lower()
+    if any(pattern in low for pattern in NON_ARTICLE_URL_PATTERNS):
+        return False
+    path_low = (urlparse(url).path or "").lower()
+    if any(path_low.endswith(ext) for ext in NON_ARTICLE_EXTENSIONS):
+        return False
+    return True
+
+
+def _headers_for_profile(kind: str, profile: str) -> dict[str, str]:
+    if kind == "rss":
+        accept = "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5"
+    elif kind == "json":
+        accept = "application/json, text/plain;q=0.8, */*;q=0.5"
+    else:
+        accept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+
+    if profile == "default":
+        return {
+            "User-Agent": USER_AGENT,
+            "Accept": accept,
+            "Accept-Language": "es-419,es;q=0.9,en;q=0.8",
+        }
+    if profile == "browser":
+        headers = {
+            "User-Agent": BROWSER_USER_AGENT,
+            "Accept": accept,
+            "Accept-Language": "en-US,en;q=0.9,es;q=0.8",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+        }
+        if kind != "json":
+            headers["Upgrade-Insecure-Requests"] = "1"
+        return headers
+    return {
+        "User-Agent": RSS_READER_USER_AGENT,
+        "Accept": accept,
+        "Accept-Language": "en-US,en;q=0.9,es;q=0.8",
+    }
+
+
+def fetch_http(url: str, kind: str = "html") -> requests.Response:
+    """Realiza GET con reintento automático ante 403/406/429/5xx cambiando perfil de cabeceras."""
+    profiles = ["default", "browser", "reader"] if kind == "rss" else ["default", "browser"]
+    last_exc: Exception | None = None
+    last_resp: requests.Response | None = None
+
+    for attempt_idx, profile in enumerate(profiles):
+        if attempt_idx > 0:
+            time.sleep(1.2 * attempt_idx)
+        try:
+            resp = HTTP_SESSION.get(
+                url,
+                headers=_headers_for_profile(kind, profile),
+                timeout=HTTP_TIMEOUT,
+                allow_redirects=True,
+            )
+            last_resp = resp
+            if resp.status_code < 400:
+                return resp
+            if resp.status_code in (403, 406, 429, 500, 502, 503, 504):
+                logger.info(
+                    "HTTP %d en %s (perfil=%s); intentando siguiente perfil.",
+                    resp.status_code,
+                    url,
+                    profile,
+                )
+                continue
+            resp.raise_for_status()
+        except requests.RequestException as exc:
+            last_exc = exc
+            logger.info(
+                "Error HTTP en %s (perfil=%s): %s", url, profile, exc
+            )
+
+    if last_resp is not None:
+        last_resp.raise_for_status()
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError(f"No se pudo descargar {url}")
+
+
 def parse_iso_datetime(value: str | None) -> datetime | None:
     if not value:
         return None
@@ -175,23 +327,31 @@ def parse_iso_datetime(value: str | None) -> datetime | None:
 
 
 def fetch_telegram_channel(
-    channel: str, now_utc: datetime
+    channel: str, now_utc: datetime, diag: dict[str, Any] | None = None
 ) -> list[dict[str, Any]]:
     url = f"https://t.me/s/{channel}"
-    resp = requests.get(url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
-    resp.raise_for_status()
+    resp = fetch_http(url, kind="html")
 
     soup = BeautifulSoup(resp.text, "html.parser")
     cutoff = now_utc - timedelta(hours=TELEGRAM_WINDOW_HOURS)
     items: list[dict[str, Any]] = []
 
-    for wrap in soup.select("div.tgme_widget_message_wrap"):
+    wraps = soup.select("div.tgme_widget_message_wrap")
+    in_window = 0
+    latest_dt: datetime | None = None
+
+    for wrap in wraps:
         time_tag = wrap.select_one("time[datetime]")
         if not time_tag or not time_tag.get("datetime"):
             continue
         msg_dt = parse_iso_datetime(time_tag.get("datetime"))
-        if not msg_dt or msg_dt < cutoff:
+        if not msg_dt:
             continue
+        if latest_dt is None or msg_dt > latest_dt:
+            latest_dt = msg_dt
+        if msg_dt < cutoff:
+            continue
+        in_window += 1
 
         date_link = wrap.select_one("a.tgme_widget_message_date")
         msg_url = (
@@ -200,13 +360,36 @@ def fetch_telegram_channel(
             else ""
         )
 
+        text_parts: list[str] = []
         text_div = wrap.select_one("div.tgme_widget_message_text")
-        if not text_div:
+        if text_div:
+            text_parts.append(normalize_whitespace(text_div.get_text(" ", strip=True)))
+
+        preview_title = wrap.select_one("div.tgme_widget_message_link_preview_title")
+        preview_desc = wrap.select_one("div.tgme_widget_message_link_preview_description")
+        if preview_title:
+            pt = normalize_whitespace(preview_title.get_text(" ", strip=True))
+            if pt and pt not in " ".join(text_parts):
+                text_parts.append(pt)
+        if preview_desc:
+            pd = normalize_whitespace(preview_desc.get_text(" ", strip=True))
+            if pd and pd not in " ".join(text_parts):
+                text_parts.append(pd)
+
+        text = normalize_whitespace(" ".join(p for p in text_parts if p))
+        if not text:
             continue
 
-        text = normalize_whitespace(text_div.get_text(" ", strip=True))
         external_links: list[str] = []
-        for anchor in text_div.select("a[href]"):
+        link_anchors: list[Any] = []
+        if text_div:
+            link_anchors.extend(text_div.select("a[href]"))
+        link_anchors.extend(
+            wrap.select(
+                "a.tgme_widget_message_link_preview[href], a.tgme_widget_message_inline_button[href]"
+            )
+        )
+        for anchor in link_anchors:
             href = (anchor.get("href") or "").strip()
             if is_external_telegram_link(href) and href not in external_links:
                 external_links.append(href)
@@ -234,17 +417,104 @@ def fetch_telegram_channel(
             }
         )
 
+    latest_label = latest_dt.strftime("%Y-%m-%d %H:%M UTC") if latest_dt else "sin fecha"
+    logger.info(
+        "Telegram @%s: wraps=%d, en_%dh=%d, retenidos=%d, ultimo_post=%s",
+        channel,
+        len(wraps),
+        TELEGRAM_WINDOW_HOURS,
+        in_window,
+        len(items),
+        latest_label,
+    )
+    if diag is not None:
+        diag["note"] = (
+            f"wraps={len(wraps)}, en {TELEGRAM_WINDOW_HOURS}h={in_window}, "
+            f"último={latest_label}"
+        )
+
     items.sort(key=lambda x: x["published_at"], reverse=True)
     return items
 
 
+def _fetch_substack_api_fallback(
+    feed_url: str, name: str, now_utc: datetime
+) -> list[dict[str, Any]]:
+    parsed_url = urlparse(feed_url)
+    host = (parsed_url.hostname or "").lower()
+    if not host.endswith("substack.com"):
+        return []
+
+    api_url = f"https://{host}/api/v1/posts?limit=5"
+    resp = fetch_http(api_url, kind="json")
+    posts = resp.json()
+    if not isinstance(posts, list):
+        return []
+
+    cutoff = now_utc - timedelta(days=RSS_WINDOW_DAYS)
+    candidates: list[tuple[datetime, dict[str, Any]]] = []
+
+    for post in posts:
+        if not isinstance(post, dict):
+            continue
+        post_dt = parse_iso_datetime(str(post.get("post_date") or "")) or now_utc
+        if post_dt < cutoff:
+            continue
+        link = str(post.get("canonical_url") or "").strip()
+        if not is_valid_http_url(link):
+            slug = str(post.get("slug") or "").strip()
+            if slug:
+                link = f"https://{host}/p/{slug}"
+        if not is_valid_http_url(link):
+            continue
+
+        title = normalize_whitespace(str(post.get("title") or name))
+        body_raw = str(
+            post.get("truncated_body_text")
+            or post.get("description")
+            or post.get("subtitle")
+            or ""
+        )
+        clean_body = truncate_text(clean_html_to_text(body_raw), MAX_TEXT_CHARS) or title
+
+        candidates.append(
+            (
+                post_dt,
+                {
+                    "source_type": "rss",
+                    "source_name": name,
+                    "title": title,
+                    "url": link,
+                    "extra_urls": [link],
+                    "published_at": post_dt.isoformat(),
+                    "content": clean_body,
+                },
+            )
+        )
+
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    return [item for _, item in candidates[:RSS_MAX_ENTRIES_PER_FEED]]
+
+
 def fetch_rss_feed(
-    feed_cfg: dict[str, str], now_utc: datetime
+    feed_cfg: dict[str, str], now_utc: datetime, diag: dict[str, Any] | None = None
 ) -> list[dict[str, Any]]:
     name = feed_cfg["name"]
     feed_url = feed_cfg["url"]
-    resp = requests.get(feed_url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
-    resp.raise_for_status()
+    try:
+        resp = fetch_http(feed_url, kind="rss")
+    except requests.HTTPError as exc:
+        status_code = exc.response.status_code if exc.response is not None else None
+        if status_code == 403 and "substack.com" in feed_url.lower():
+            logger.info(
+                "RSS %s devolvió 403; probando API pública de Substack.", name
+            )
+            fallback_items = _fetch_substack_api_fallback(feed_url, name, now_utc)
+            if fallback_items:
+                if diag is not None:
+                    diag["note"] = "recuperado vía API pública Substack"
+                return fallback_items
+        raise
 
     parsed = feedparser.parse(resp.content)
     cutoff = now_utc - timedelta(days=RSS_WINDOW_DAYS)
@@ -296,16 +566,18 @@ def fetch_rss_feed(
         )
 
     candidates.sort(key=lambda pair: pair[0], reverse=True)
-    return [item for _, item in candidates[:RSS_MAX_ENTRIES_PER_FEED]]
+    retained = [item for _, item in candidates[:RSS_MAX_ENTRIES_PER_FEED]]
+    if diag is not None:
+        diag["note"] = f"entradas={len(parsed.entries)}, en {RSS_WINDOW_DAYS}d={len(candidates)}"
+    return retained
 
 
 def fetch_web_page(
-    page_cfg: dict[str, str], now_utc: datetime
+    page_cfg: dict[str, str], now_utc: datetime, diag: dict[str, Any] | None = None
 ) -> list[dict[str, Any]]:
     name = page_cfg["name"]
     page_url = page_cfg["url"]
-    resp = requests.get(page_url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
-    resp.raise_for_status()
+    resp = fetch_http(page_url, kind="html")
 
     soup = BeautifulSoup(resp.text, "html.parser")
     title = ""
@@ -371,9 +643,10 @@ def fetch_web_page(
     ]
 
 
-def fetch_gmail_json(gmail_url: str, now_utc: datetime) -> list[dict[str, Any]]:
-    resp = requests.get(gmail_url, headers=REQUEST_HEADERS, timeout=HTTP_TIMEOUT)
-    resp.raise_for_status()
+def fetch_gmail_json(
+    gmail_url: str, now_utc: datetime, diag: dict[str, Any] | None = None
+) -> list[dict[str, Any]]:
+    resp = fetch_http(gmail_url, kind="json")
     payload = resp.json()
 
     if isinstance(payload, list):
@@ -384,6 +657,10 @@ def fetch_gmail_json(gmail_url: str, now_utc: datetime) -> list[dict[str, Any]]:
             or payload.get("messages")
             or payload.get("articles")
             or payload.get("entries")
+            or payload.get("emails")
+            or payload.get("newsletters")
+            or payload.get("results")
+            or payload.get("posts")
             or payload.get("data")
             or []
         )
@@ -391,6 +668,7 @@ def fetch_gmail_json(gmail_url: str, now_utc: datetime) -> list[dict[str, Any]]:
         raw_items = []
 
     items: list[dict[str, Any]] = []
+    skipped_no_url = 0
     url_regex = re.compile(r"https?://[^\s<>\"'\)\]]+")
 
     for raw in raw_items:
@@ -415,23 +693,28 @@ def fetch_gmail_json(gmail_url: str, now_utc: datetime) -> list[dict[str, Any]]:
         candidate_urls: list[str] = []
         for key in ("url", "link", "permalink"):
             val = raw.get(key)
-            if isinstance(val, str) and is_valid_http_url(val.strip()):
+            if isinstance(val, str) and is_likely_article_url(val.strip()):
                 candidate_urls.append(val.strip())
 
         for key in ("urls", "links"):
             vals = raw.get(key)
             if isinstance(vals, list):
                 for u in vals:
-                    if isinstance(u, str) and is_valid_http_url(u.strip()):
+                    if isinstance(u, str) and is_likely_article_url(u.strip()):
                         candidate_urls.append(u.strip())
+                    elif isinstance(u, dict):
+                        nested = str(u.get("url") or u.get("href") or u.get("link") or "").strip()
+                        if is_likely_article_url(nested):
+                            candidate_urls.append(nested)
 
         for found in url_regex.findall(raw_body):
             cleaned_u = found.rstrip(".,;:!?")
-            if is_valid_http_url(cleaned_u):
+            if is_likely_article_url(cleaned_u):
                 candidate_urls.append(cleaned_u)
 
         candidate_urls = list(dict.fromkeys(candidate_urls))
         if not candidate_urls:
+            skipped_no_url += 1
             continue
 
         dt_val = (
@@ -450,6 +733,15 @@ def fetch_gmail_json(gmail_url: str, now_utc: datetime) -> list[dict[str, Any]]:
                 "content": clean_body or title,
             }
         )
+
+    logger.info(
+        "Gmail JSON: crudos=%d, sin_url=%d, retenidos=%d",
+        len(raw_items),
+        skipped_no_url,
+        len(items),
+    )
+    if diag is not None:
+        diag["note"] = f"crudos={len(raw_items)}, sin_url={skipped_no_url}"
 
     return items
 
@@ -517,69 +809,94 @@ def select_diverse_pool(items: list[dict[str, Any]], limit: int) -> list[dict[st
 
 def ingest_sources(
     sources_cfg: dict[str, Any], now_utc: datetime
-) -> tuple[list[dict[str, Any]], set[str], list[str]]:
+) -> tuple[list[dict[str, Any]], set[str], list[str], list[dict[str, Any]]]:
     raw_items: list[dict[str, Any]] = []
     failed_sources: list[str] = []
+    source_stats: list[dict[str, Any]] = []
 
     # 1. Telegram
     for channel in sources_cfg.get("telegram_channels", []):
+        diag: dict[str, Any] = {"source": f"Telegram @{channel}", "type": "Telegram", "status": "OK", "items": 0, "note": ""}
         try:
-            tg_items = fetch_telegram_channel(channel, now_utc)
-            logger.info("Telegram @%s: %d ítems retenidos.", channel, len(tg_items))
+            tg_items = fetch_telegram_channel(channel, now_utc, diag=diag)
+            diag["items"] = len(tg_items)
             raw_items.extend(tg_items)
         except Exception as exc:
             msg = f"Telegram @{channel}: {exc}"
             logger.warning("Fallo en fuente -> %s", msg)
             failed_sources.append(msg)
+            diag["status"] = "ERROR"
+            diag["note"] = truncate_text(str(exc), 120)
+        source_stats.append(diag)
 
     # 2. RSS
     for feed_cfg in sources_cfg.get("rss_feeds", []):
+        diag = {"source": feed_cfg["name"], "type": "RSS", "status": "OK", "items": 0, "note": ""}
         try:
-            rss_items = fetch_rss_feed(feed_cfg, now_utc)
-            logger.info("RSS %s: %d ítems retenidos.", feed_cfg["name"], len(rss_items))
+            rss_items = fetch_rss_feed(feed_cfg, now_utc, diag=diag)
+            diag["items"] = len(rss_items)
+            logger.info("RSS %s: %d ítems retenidos (%s).", feed_cfg["name"], len(rss_items), diag.get("note", ""))
             raw_items.extend(rss_items)
         except Exception as exc:
             msg = f"RSS {feed_cfg['name']}: {exc}"
             logger.warning("Fallo en fuente -> %s", msg)
             failed_sources.append(msg)
+            diag["status"] = "ERROR"
+            diag["note"] = truncate_text(str(exc), 120)
+        source_stats.append(diag)
 
     # 3. Web pages
     for page_cfg in sources_cfg.get("web_pages", []):
+        diag = {"source": page_cfg["name"], "type": "Web", "status": "OK", "items": 0, "note": ""}
         try:
-            web_items = fetch_web_page(page_cfg, now_utc)
+            web_items = fetch_web_page(page_cfg, now_utc, diag=diag)
+            diag["items"] = len(web_items)
             logger.info("Web %s: %d ítems retenidos.", page_cfg["name"], len(web_items))
             raw_items.extend(web_items)
         except Exception as exc:
             msg = f"Web {page_cfg['name']}: {exc}"
             logger.warning("Fallo en fuente -> %s", msg)
             failed_sources.append(msg)
+            diag["status"] = "ERROR"
+            diag["note"] = truncate_text(str(exc), 120)
+        source_stats.append(diag)
 
     # 4. Gmail JSON opcional
     gmail_url = (os.getenv("GMAIL_FEED_JSON_URL") or "").strip()
     if gmail_url:
+        diag = {"source": "Gmail JSON", "type": "Gmail", "status": "OK", "items": 0, "note": ""}
         try:
-            gmail_items = fetch_gmail_json(gmail_url, now_utc)
-            logger.info("Gmail JSON: %d ítems retenidos.", len(gmail_items))
+            gmail_items = fetch_gmail_json(gmail_url, now_utc, diag=diag)
+            diag["items"] = len(gmail_items)
             raw_items.extend(gmail_items)
         except Exception as exc:
             msg = f"Gmail JSON: {exc}"
             logger.warning("Fallo en fuente -> %s", msg)
             failed_sources.append(msg)
+            diag["status"] = "ERROR"
+            diag["note"] = truncate_text(str(exc), 120)
+        source_stats.append(diag)
+    else:
+        logger.info("Gmail JSON: GMAIL_FEED_JSON_URL no configurado; se omite.")
+        source_stats.append(
+            {"source": "Gmail JSON", "type": "Gmail", "status": "OMITIDO", "items": 0, "note": "GMAIL_FEED_JSON_URL no configurado"}
+        )
 
-    # Deduplicación interna por URL primaria
+    # Deduplicación interna por URL canónica (sin parámetros utm_*/tracking)
     unique_items: list[dict[str, Any]] = []
     seen_in_run: set[str] = set()
     for item in sorted(raw_items, key=lambda x: x.get("published_at", ""), reverse=True):
-        url = item["url"]
-        if url in seen_in_run:
+        canon = canonicalize_url(item["url"])
+        if canon in seen_in_run:
             continue
-        seen_in_run.add(url)
+        seen_in_run.add(canon)
         unique_items.append(item)
 
-    # Deduplicación contra seen_urls.json con relleno si quedan < 6 ítems nuevos
+    # Deduplicación contra seen_urls.json (comparación canónica) con relleno si quedan < 6 ítems nuevos
     seen_history = load_seen_urls()
-    fresh_items = [it for it in unique_items if it["url"] not in seen_history]
-    reusable_items = [it for it in unique_items if it["url"] in seen_history]
+    seen_history_canon = {canonicalize_url(u) for u in seen_history}
+    fresh_items = [it for it in unique_items if canonicalize_url(it["url"]) not in seen_history_canon]
+    reusable_items = [it for it in unique_items if canonicalize_url(it["url"]) in seen_history_canon]
 
     if len(fresh_items) < MIN_ITEMS_TARGET and reusable_items:
         needed = max(MIN_ITEMS_TARGET - len(fresh_items), 0)
@@ -602,7 +919,7 @@ def ingest_sources(
             if is_valid_http_url(extra):
                 allowed_urls.add(extra)
 
-    return selected_items, allowed_urls, failed_sources
+    return selected_items, allowed_urls, failed_sources, source_stats
 
 
 # =============================================================================
@@ -711,24 +1028,45 @@ def call_gemini_editor(
     prompt = build_llm_prompt(items, fecha_legible, target_cards)
 
     client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.3,
-        ),
-    )
+    backoffs = (0, 3, 8)
+    last_exc: Exception | None = None
 
-    raw_text = (response.text or "").strip()
-    if raw_text.startswith("```"):
-        raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
-        raw_text = re.sub(r"\s*```$", "", raw_text)
+    for attempt, wait_s in enumerate(backoffs, start=1):
+        if wait_s:
+            logger.warning(
+                "Reintentando llamada a Gemini (intento %d/%d) en %ds...",
+                attempt,
+                len(backoffs),
+                wait_s,
+            )
+            time.sleep(wait_s)
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.3,
+                ),
+            )
+            raw_text = (response.text or "").strip()
+            if raw_text.startswith("```"):
+                raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
+                raw_text = re.sub(r"\s*```$", "", raw_text)
 
-    data = json.loads(raw_text)
-    if not isinstance(data, dict):
-        raise ValueError("La respuesta de Gemini no es un objeto JSON válido.")
-    return data
+            data = json.loads(raw_text)
+            if not isinstance(data, dict):
+                raise ValueError("La respuesta de Gemini no es un objeto JSON válido.")
+            return data
+        except Exception as exc:
+            last_exc = exc
+            err_msg = str(exc).upper()
+            if any(code in err_msg for code in ("API_KEY_INVALID", "PERMISSION_DENIED", "401", "403")):
+                raise
+            logger.warning("Error en intento %d de Gemini: %s", attempt, exc)
+
+    assert last_exc is not None
+    raise last_exc
 
 
 def _sanitize_summary(text: str) -> str:
@@ -879,6 +1217,7 @@ def validate_and_normalize_edition(
         raise RuntimeError("No se pudo construir una apertura válida para la edición.")
 
     tarjetas: list[dict[str, Any]] = []
+    used_canon_urls: set[str] = {canonicalize_url(apertura["url_verificada"])}
     raw_tarjetas = raw_edition.get("tarjetas") or []
     if isinstance(raw_tarjetas, list):
         for idx, raw_card in enumerate(raw_tarjetas, start=1):
@@ -886,6 +1225,14 @@ def validate_and_normalize_edition(
                 raw_card, fallback_svg_idx=idx, require_fallback=False
             )
             if card:
+                canon = canonicalize_url(card["url_verificada"])
+                if canon in used_canon_urls:
+                    logger.info(
+                        "Tarjeta omitida por URL duplicada en la misma edición: %s",
+                        card["titulo"],
+                    )
+                    continue
+                used_canon_urls.add(canon)
                 tarjetas.append(card)
             if len(tarjetas) >= 5:
                 break
@@ -1807,6 +2154,44 @@ def publish_to_slack(
         logger.error("Error enviando Mensaje 2 a Slack: %s", exc)
 
 
+def write_github_step_summary(
+    fecha_iso: str,
+    edition: dict[str, Any],
+    source_stats: list[dict[str, Any]],
+    failed_sources: list[str],
+) -> None:
+    summary_path = (os.getenv("GITHUB_STEP_SUMMARY") or "").strip()
+    if not summary_path:
+        return
+
+    lines = [
+        f"## El Diario del Docente Aumentado ({fecha_iso})",
+        "",
+        f"- **Apertura:** {edition['apertura']['titulo']}",
+        f"- **Tarjetas publicadas:** {len(edition['tarjetas'])}",
+        f"- **Fuentes con error:** {len(failed_sources)}",
+        f"- **Portada:** {SITE_URL}",
+        "",
+        "### Salud de fuentes",
+        "",
+        "| Fuente | Tipo | Estado | Ítems | Detalle |",
+        "|---|---|---|---:|---|",
+    ]
+    for st in source_stats:
+        src = str(st.get("source", "")).replace("|", "/")
+        typ = str(st.get("type", ""))
+        status = str(st.get("status", ""))
+        cnt = int(st.get("items", 0))
+        note = str(st.get("note", "")).replace("|", "/")
+        lines.append(f"| {src} | {typ} | {status} | {cnt} | {note} |")
+
+    try:
+        with open(summary_path, "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+    except Exception as exc:
+        logger.warning("No se pudo escribir GITHUB_STEP_SUMMARY: %s", exc)
+
+
 # =============================================================================
 # ORQUESTACIÓN PRINCIPAL
 # =============================================================================
@@ -1829,7 +2214,9 @@ def main() -> int:
     sources_cfg = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
 
     # FASE A
-    items, allowed_urls, failed_sources = ingest_sources(sources_cfg, now_utc)
+    items, allowed_urls, failed_sources, source_stats = ingest_sources(
+        sources_cfg, now_utc
+    )
     logger.info(
         "Fase A completada: %d ítems seleccionados, %d URLs permitidas, %d fuentes con error.",
         len(items),
@@ -1872,6 +2259,7 @@ def main() -> int:
 
     # FASE E
     publish_to_slack(edition, failed_sources)
+    write_github_step_summary(fecha_iso, edition, source_stats, failed_sources)
     logger.info("Pipeline completado con éxito.")
     return 0
 

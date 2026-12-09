@@ -8,18 +8,23 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-edition
+  cancel-in-progress: false
+
 jobs:
   publish-daily-edition:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
@@ -42,6 +47,7 @@ jobs:
           git add .
           if ! git diff --cached --quiet; then
             git commit -m "Edición diaria $(date +%F)"
+            git pull --rebase origin main
             git push
           else
             echo "Sin cambios para publicar."
