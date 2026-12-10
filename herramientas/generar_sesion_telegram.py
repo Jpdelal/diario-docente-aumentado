@@ -9,24 +9,29 @@
 # La sesión da acceso de lectura y escritura a su cuenta de Telegram: no la comparta, no la pegue
 # en chats ni documentos. Si se filtra, ciérrela en Telegram > Ajustes > Dispositivos.
 
+# Colab ya corre un bucle de eventos: por eso se usa la versión asíncrona con "await" directo en la celda.
+# Fuera de Colab (python normal), envuelva el bloque en asyncio.run(main()).
+
 import subprocess
 import sys
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "telethon"], check=True)
 
+from telethon import TelegramClient  # noqa: E402
 from telethon.sessions import StringSession  # noqa: E402
-from telethon.sync import TelegramClient  # noqa: E402
 
 api_id = int(input("api_id: ").strip())
 api_hash = input("api_hash: ").strip()
 
-with TelegramClient(StringSession(), api_id, api_hash) as client:
-    me = client.get_me()
-    print(f"\nSesión creada para: {me.first_name} (@{me.username})")
-    print("\nGrupos y canales disponibles (use el @usuario en sources.json):")
-    for dialog in client.iter_dialogs(limit=200):
-        if dialog.is_group or dialog.is_channel:
-            username = getattr(dialog.entity, "username", None)
-            print(f"  - {dialog.name}: @{username}" if username else f"  - {dialog.name}: (sin @, id {dialog.id})")
-    print("\nCopie esta línea completa en el secret TELEGRAM_SESSION de GitHub:\n")
-    print(client.session.save())
+client = TelegramClient(StringSession(), api_id, api_hash)
+await client.start()  # pide número (+593...), código y contraseña de dos pasos si está activa
+me = await client.get_me()
+print(f"\nSesión creada para: {me.first_name} (@{me.username})")
+print("\nGrupos y canales disponibles (use el @usuario en sources.json):")
+async for dialog in client.iter_dialogs(limit=200):
+    if dialog.is_group or dialog.is_channel:
+        username = getattr(dialog.entity, "username", None)
+        print(f"  - {dialog.name}: @{username}" if username else f"  - {dialog.name}: (sin @, id {dialog.id})")
+print("\nCopie esta línea completa en el secret TELEGRAM_SESSION de GitHub:\n")
+print(client.session.save())
+await client.disconnect()
