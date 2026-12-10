@@ -36,7 +36,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 try:
     from zoneinfo import ZoneInfo
 
-    LOCAL_TZ = ZoneInfo(os.getenv("EDITION_TIMEZONE", "America/Bogota"))
+    LOCAL_TZ = ZoneInfo(os.getenv("EDITION_TIMEZONE", "America/Guayaquil"))
 except Exception:
     LOCAL_TZ = timezone(timedelta(hours=-5))
 
@@ -1995,16 +1995,31 @@ def write_rss_feed(
 def _doppler_request(
     method: str, path: str, api_key: str, **kwargs: Any
 ) -> requests.Response:
+    """Llamada a la API de Doppler con reintentos ante 429, 5xx y fallos de red."""
     headers = kwargs.pop("headers", {})
     headers["Authorization"] = f"token {api_key}"
-    resp = requests.request(
-        method, f"{DOPPLER_API_BASE}{path}", headers=headers, timeout=30, **kwargs
-    )
-    if resp.status_code >= 400:
-        raise RuntimeError(
-            f"Doppler {method} {path} -> {resp.status_code}: {resp.text[:800]}"
-        )
-    return resp
+    last_error = ""
+    for attempt, wait in enumerate((0, 4, 12, 30)):
+        if wait:
+            time.sleep(wait)
+        try:
+            resp = requests.request(
+                method, f"{DOPPLER_API_BASE}{path}", headers=headers, timeout=40, **kwargs
+            )
+        except requests.RequestException as exc:
+            last_error = f"red: {exc}"
+            logger.warning("Doppler %s %s intento %d falló (%s).", method, path, attempt + 1, last_error)
+            continue
+        if resp.status_code in (429, 500, 502, 503, 504):
+            last_error = f"{resp.status_code}: {resp.text[:200]}"
+            logger.warning("Doppler %s %s intento %d devolvió %s.", method, path, attempt + 1, last_error)
+            continue
+        if resp.status_code >= 400:
+            raise RuntimeError(
+                f"Doppler {method} {path} -> {resp.status_code}: {resp.text[:800]}"
+            )
+        return resp
+    raise RuntimeError(f"Doppler {method} {path} sin respuesta válida tras reintentos ({last_error})")
 
 
 def _doppler_find_list_id(account_path: str, api_key: str, list_name: str) -> int:
@@ -2336,6 +2351,56 @@ def write_github_step_summary(
 # =============================================================================
 
 
+def _doppler_already_sent(fecha_iso: str) -> bool:
+    if not DOPPLER_STATE_FILE.exists():
+        return False
+    try:
+        return fecha_iso in json.loads(DOPPLER_STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+
+
+def _doppler_configured() -> bool:
+    return bool(os.getenv("DOPPLER_API_KEY", "").strip() and os.getenv("DOPPLER_ACCOUNT", "").strip())
+
+
+def recover_doppler_send(fecha_iso: str, now_local: datetime) -> int:
+    """La edición del día ya existe pero su campaña no: envía solo la campaña."""
+    from bs4 import BeautifulSoup
+
+    email_path = EDICIONES_DIR / f"{fecha_iso}-correo.html"
+    if not email_path.exists():
+        logger.error("Modo recuperación: falta %s.", email_path.name)
+        return 1
+    email_html = email_path.read_text(encoding="utf-8")
+    soup = BeautifulSoup(email_html, "html.parser")
+    titulo = soup.title.get_text(strip=True).split(" | ")[0] if soup.title else "El Diario del Docente Aumentado"
+    pre = soup.find("div", style=re.compile("display:none"))
+    ctx = {
+        "subject": _truncate_subject(titulo),
+        "preheader": pre.get_text(strip=True) if pre else "",
+    }
+    try:
+        campaign_id = send_doppler_campaign(ctx, email_html, fecha_iso, now_local)
+    except Exception as exc:
+        logger.error("Modo recuperación: la campaña de Doppler falló: %s", exc)
+        _alert_slack(f"El boletín de {fecha_iso} NO se pudo enviar por Doppler: {exc}")
+        return 1
+    logger.info("Modo recuperación: campaña %s de %s enviada.", campaign_id, fecha_iso)
+    _alert_slack(f"Recuperación: el boletín de {fecha_iso} se envió por Doppler (campaña {campaign_id}).")
+    return 0
+
+
+def _alert_slack(text: str) -> None:
+    url = os.getenv("SLACK_WEBHOOK_URL", "").strip()
+    if not url:
+        return
+    try:
+        requests.post(url, json={"text": text}, timeout=20)
+    except Exception as exc:
+        logger.warning("No se pudo enviar la alerta a Slack: %s", exc)
+
+
 def main() -> int:
     now_utc = datetime.now(timezone.utc)
     now_local = now_utc.astimezone(LOCAL_TZ)
@@ -2345,6 +2410,16 @@ def main() -> int:
     logger.info(
         "Iniciando edición %s (%s) -> %s", fecha_iso, fecha_legible, SITE_URL
     )
+
+    # Idempotencia: el workflow corre varias veces cada mañana como respaldo.
+    forzar = os.getenv("FORZAR_REGENERACION", "").strip().lower() in ("1", "true", "yes", "si")
+    edition_file = EDICIONES_DIR / f"{fecha_iso}.html"
+    if edition_file.exists() and not forzar:
+        if _doppler_configured() and not _doppler_already_sent(fecha_iso):
+            logger.info("La edición %s ya existe; falta su campaña: modo recuperación.", fecha_iso)
+            return recover_doppler_send(fecha_iso, now_local)
+        logger.info("La edición %s ya está publicada y enviada; nada que hacer.", fecha_iso)
+        return 0
 
     if not SOURCES_FILE.exists():
         logger.error("No se encontró %s", SOURCES_FILE)

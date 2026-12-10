@@ -2,8 +2,18 @@ name: Edición diaria del Diario del Docente Aumentado
 
 on:
   schedule:
-    - cron: '30 10 * * *'
+    # GitHub puede retrasar u omitir disparos programados; se evitan los minutos :00 y :30
+    # y se agregan dos respaldos. main.py es idempotente: si la edición y la campaña
+    # ya existen, el respaldo termina sin hacer nada; si solo falta la campaña, la envía.
+    - cron: '17 10 * * *'   # 05:17 Ecuador, corrida principal
+    - cron: '47 10 * * *'   # 05:47 Ecuador, respaldo 1
+    - cron: '23 11 * * *'   # 06:23 Ecuador, respaldo 2 (antes del envío de las 07:00)
   workflow_dispatch:
+    inputs:
+      forzar_regeneracion:
+        description: "Regenerar la edición de hoy aunque ya exista"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,6 +51,7 @@ jobs:
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
           DOPPLER_API_KEY: ${{ secrets.DOPPLER_API_KEY }}
           DOPPLER_ACCOUNT: ${{ secrets.DOPPLER_ACCOUNT }}
+          FORZAR_REGENERACION: ${{ inputs.forzar_regeneracion }}
         run: python main.py
 
       - name: Commit and push daily edition
@@ -55,3 +66,13 @@ jobs:
           else
             echo "Sin cambios para publicar."
           fi
+
+      - name: Alertar en Slack si algo falló
+        if: failure()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          curl -sS -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"ALERTA: la edición diaria del Diario del Docente Aumentado falló ($(TZ=America/Guayaquil date '+%Y-%m-%d %H:%M')). Revisar: ${RUN_URL}\"}" \
+            "$SLACK_WEBHOOK_URL" || true

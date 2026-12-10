@@ -3,6 +3,11 @@ name: Diagnóstico de fuentes (sin publicar)
 on:
   workflow_dispatch:
 
+# Comparte grupo con la edición diaria: la sesión de Telegram no debe usarse en paralelo.
+concurrency:
+  group: daily-edition
+  cancel-in-progress: false
+
 jobs:
   diagnostico:
     runs-on: ubuntu-latest
