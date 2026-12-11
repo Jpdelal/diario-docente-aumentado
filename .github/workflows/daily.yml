@@ -5,9 +5,9 @@ on:
     # GitHub puede retrasar u omitir disparos programados; se evitan los minutos :00 y :30
     # y se agregan dos respaldos. main.py es idempotente: si la edición y la campaña
     # ya existen, el respaldo termina sin hacer nada; si solo falta la campaña, la envía.
-    - cron: '17 10 * * *'   # 05:17 Ecuador, corrida principal
-    - cron: '47 10 * * *'   # 05:47 Ecuador, respaldo 1
-    - cron: '23 11 * * *'   # 06:23 Ecuador, respaldo 2 (antes del envío de las 07:00)
+    - cron: '17 10 * * *'
+    - cron: '47 10 * * *'
+    - cron: '23 11 * * *'
   workflow_dispatch:
     inputs:
       forzar_regeneracion:
