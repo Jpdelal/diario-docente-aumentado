@@ -1947,6 +1947,36 @@ def registrar_edicion(fecha_iso: str, numero: int, items: list[dict[str, Any]], 
         logger.warning("No se pudo escribir el registro editorial: %s", exc)
 
 
+def registrar_salud_fuentes(fecha_iso: str, source_stats: list[dict[str, Any]], items: list[dict[str, Any]], published_urls: list[str]) -> None:
+    """Salud de fuentes por día: estado, ítems hallados, al editor y publicados (registro/salud-AAAA-MM.jsonl)."""
+    try:
+        publicadas = {canonicalize_url(u) for u in published_urls if u}
+        al_editor: dict[str, int] = {}
+        pub: dict[str, int] = {}
+        for it in items:
+            f = str(it.get("source_name", ""))
+            al_editor[f] = al_editor.get(f, 0) + 1
+            if canonicalize_url(str(it.get("url") or "")) in publicadas:
+                pub[f] = pub.get(f, 0) + 1
+        filas = []
+        for st in source_stats:
+            f = str(st.get("source", ""))
+            filas.append({
+                "id": f"salud:docente:{fecha_iso}:{f}", "fecha": fecha_iso, "diario": "Diario del Docente Aumentado",
+                "fuente": f, "tipo": st.get("type", ""), "estado": st.get("status", ""),
+                "items": int(st.get("items", 0) or 0), "al_editor": al_editor.get(f, 0), "publicadas": pub.get(f, 0),
+                "fallo": 1 if str(st.get("status", "")).upper() == "ERROR" else 0,
+                "nota": str(st.get("note", ""))[:160],
+            })
+        destino = ROOT_DIR / "registro" / f"salud-{fecha_iso[:7]}.jsonl"
+        destino.parent.mkdir(exist_ok=True)
+        previos = destino.read_text(encoding="utf-8").splitlines() if destino.exists() else []
+        previos = [l for l in previos if f'"salud:docente:{fecha_iso}:' not in l]
+        destino.write_text("\n".join(previos + [json.dumps(f, ensure_ascii=False) for f in filas]) + "\n", encoding="utf-8")
+    except Exception as exc:
+        logger.warning("No se pudo registrar la salud de fuentes: %s", exc)
+
+
 def build_email_context(edition: dict[str, Any], fecha_iso: str) -> dict[str, Any]:
     from urllib.parse import quote
 
@@ -2513,6 +2543,7 @@ def main() -> int:
     ]
     save_seen_urls(load_seen_urls(), published_urls, fecha_iso)
     registrar_edicion(fecha_iso, numero_edicion(fecha_iso), items, edition)
+    registrar_salud_fuentes(fecha_iso, source_stats, items, published_urls)
     logger.info(
         "Fases C y D completadas: index.html, ediciones/%s.html, hemeroteca.html, es/index.html, feed.xml y seen_urls.json actualizados.",
         fecha_iso,
