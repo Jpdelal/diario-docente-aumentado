@@ -1896,6 +1896,57 @@ def _truncate_subject(text: str, max_chars: int = 78) -> str:
     return clean[: max_chars - 1].rsplit(" ", 1)[0] + "…"
 
 
+def numero_edicion(fecha_iso: str) -> int:
+    """N.º de edición = ediciones publicadas antes de esta fecha + 1. Sin estado: regenerar no lo altera."""
+    previas = [
+        p for p in EDICIONES_DIR.glob("????-??-??.html") if p.stem < fecha_iso
+    ]
+    return len(previas) + 1
+
+
+def registrar_edicion(fecha_iso: str, numero: int, items: list[dict[str, Any]], edition: dict[str, Any]) -> None:
+    """Registro editorial: candidatas y publicadas, en JSONL mensual (registro/AAAA-MM.jsonl)."""
+    try:
+        bloques: dict[str, str] = {}
+        ap = edition.get("apertura") or {}
+        if ap.get("url_verificada"):
+            bloques[canonicalize_url(ap["url_verificada"])] = "apertura"
+        for i, t in enumerate(edition.get("tarjetas") or [], 1):
+            if t.get("url_verificada"):
+                bloques[canonicalize_url(t["url_verificada"])] = f"tarjeta {i}"
+        edition_url = f"{SITE_URL}ediciones/{fecha_iso}.html"
+        filas = []
+        vistos = set()
+        for it in items:
+            url = canonicalize_url(str(it.get("url") or ""))
+            if not url or url in vistos:
+                continue
+            vistos.add(url)
+            filas.append({
+                "id": f"docente:{fecha_iso}:{url}",
+                "diario": "Diario del Docente Aumentado",
+                "edicion": "general",
+                "numero": numero,
+                "fecha": fecha_iso,
+                "fuente": it.get("source_name", ""),
+                "tipo_fuente": it.get("source_type", ""),
+                "titulo": normalize_whitespace(str(it.get("title", "")))[:300],
+                "url": url,
+                "publicado_en_fuente": str(it.get("published_at", ""))[:19],
+                "seleccionada": url in bloques,
+                "bloque": bloques.get(url, ""),
+                "url_edicion": edition_url,
+            })
+        destino = ROOT_DIR / "registro" / f"{fecha_iso[:7]}.jsonl"
+        destino.parent.mkdir(exist_ok=True)
+        previos = destino.read_text(encoding="utf-8").splitlines() if destino.exists() else []
+        previos = [l for l in previos if f'"docente:{fecha_iso}:' not in l]
+        destino.write_text("\n".join(previos + [json.dumps(f, ensure_ascii=False) for f in filas]) + "\n", encoding="utf-8")
+        logger.info("Registro editorial: %d filas en %s.", len(filas), destino.name)
+    except Exception as exc:  # el registro nunca debe frenar la edición
+        logger.warning("No se pudo escribir el registro editorial: %s", exc)
+
+
 def build_email_context(edition: dict[str, Any], fecha_iso: str) -> dict[str, Any]:
     from urllib.parse import quote
 
@@ -1922,7 +1973,8 @@ def build_email_context(edition: dict[str, Any], fecha_iso: str) -> dict[str, An
         "total_piezas": 1 + len(tarjetas),
         "minutos_lectura": max(2, round(words / 200)),
         "preheader": _first_sentence(apertura["resumen"], 90),
-        "subject": _truncate_subject(apertura["titulo"]),
+        "numero": numero_edicion(fecha_iso),
+        "subject": _truncate_subject(f"N.º {numero_edicion(fecha_iso)} | {apertura['titulo']}"),
         "whatsapp_share_url": "https://wa.me/?text=" + quote(share_text),
         "linkedin_share_url": "https://www.linkedin.com/sharing/share-offsite/?url="
         + quote(edition_url, safe=""),
@@ -2145,6 +2197,7 @@ def generate_site_files(
         "site_url": SITE_URL,
         "fecha_iso": fecha_iso,
         "fecha_legible": edition["fecha_legible"],
+        "numero": numero_edicion(fecha_iso),
         "apertura": edition["apertura"],
         "tarjetas": edition["tarjetas"],
         "prompt_del_dia": edition["prompt_del_dia"],
@@ -2377,7 +2430,7 @@ def recover_doppler_send(fecha_iso: str, now_local: datetime) -> int:
     titulo = soup.title.get_text(strip=True).split(" | ")[0] if soup.title else "El Diario del Docente Aumentado"
     pre = soup.find("div", style=re.compile("display:none"))
     ctx = {
-        "subject": _truncate_subject(titulo),
+        "subject": _truncate_subject(f"N.º {numero_edicion(fecha_iso)} | {titulo}"),
         "preheader": pre.get_text(strip=True) if pre else "",
     }
     try:
@@ -2459,6 +2512,7 @@ def main() -> int:
         card["url_verificada"] for card in edition["tarjetas"]
     ]
     save_seen_urls(load_seen_urls(), published_urls, fecha_iso)
+    registrar_edicion(fecha_iso, numero_edicion(fecha_iso), items, edition)
     logger.info(
         "Fases C y D completadas: index.html, ediciones/%s.html, hemeroteca.html, es/index.html, feed.xml y seen_urls.json actualizados.",
         fecha_iso,

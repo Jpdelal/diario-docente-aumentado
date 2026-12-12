@@ -24,7 +24,7 @@
   <tr><td class="px" style="background:#061829;padding:22px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
       <td style="font-size:17px;font-weight:bold;color:#FFFFFF;letter-spacing:0.2px;">El Diario del Docente Aumentado</td>
-      <td align="right" style="font-size:12px;color:#9FB3C8;">{{ fecha_legible }}</td>
+      <td align="right" style="font-size:12px;color:#9FB3C8;">{% if numero %}Edición N.º {{ numero }} · {% endif %}{{ fecha_legible }}</td>
     </tr></table>
   </td></tr>
 
