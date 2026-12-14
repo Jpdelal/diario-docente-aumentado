@@ -70,7 +70,7 @@ SLACK_COMUNIDAD_URL = os.getenv(
     "SLACK_COMUNIDAD_URL",
     "https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw",
 )
-TELEGRAM_COMUNIDAD_URL = os.getenv("TELEGRAM_COMUNIDAD_URL", "")
+TELEGRAM_COMUNIDAD_URL = os.getenv("TELEGRAM_COMUNIDAD_URL", "https://t.me/ChatGPTedu")
 DESTINOS_COMUNIDAD = {
     "curso": (CURSO_URL, ""),
     "libro": (SITIO_MOVIMIENTO_URL, "libro"),
