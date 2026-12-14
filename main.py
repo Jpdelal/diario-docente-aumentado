@@ -59,6 +59,57 @@ SITE_URL = (
     + "/"
 )
 
+# Comunidad El Docente Aumentado: el Diario se integra con el libro, el curso
+# y el sitio del movimiento. Todos los enlaces salientes llevan UTM para medir
+# en Mentinno Academy y en el sitio qué visitas e inscripciones llegan del Diario.
+SITIO_MOVIMIENTO_URL = "https://docenteaumentado.delalcazarponce.com/"
+CURSO_URL = "https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente"
+DESTINOS_COMUNIDAD = {
+    "curso": (CURSO_URL, ""),
+    "libro": (SITIO_MOVIMIENTO_URL, "libro"),
+    "comprar": (SITIO_MOVIMIENTO_URL, "comprar"),
+    "movimiento": (SITIO_MOVIMIENTO_URL, "propuesta"),
+}
+ESTRATEGIAS_LIBRO = (
+    "Mentor de lo humano",
+    "Escepticismo experto",
+    "Evaluaciones auténticas",
+    "Sintaxis de la IA",
+    "Equipos profesionales",
+    "Docente aumentado",
+)
+
+
+def enlace_comunidad(destino: str, medio: str, contenido: str) -> str:
+    """URL del libro, el curso o el movimiento con UTM (medio: web | email | hemeroteca)."""
+    base, ancla = DESTINOS_COMUNIDAD[destino]
+    query = urlencode(
+        {
+            "utm_source": "diario-docente-aumentado",
+            "utm_medium": medio,
+            "utm_campaign": "comunidad-docente-aumentado",
+            "utm_content": contenido,
+        }
+    )
+    return f"{base}?{query}" + (f"#{ancla}" if ancla else "")
+
+
+def _clave_estrategia(texto: str) -> str:
+    import unicodedata
+
+    plano = unicodedata.normalize("NFD", texto or "")
+    plano = "".join(c for c in plano if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", plano.lower()).strip()
+
+
+_ESTRATEGIAS_POR_CLAVE = {_clave_estrategia(e): e for e in ESTRATEGIAS_LIBRO}
+
+
+def normalizar_estrategia(valor: Any) -> str:
+    """Devuelve el nombre canónico de una de las seis estrategias del libro, o vacío."""
+    return _ESTRATEGIAS_POR_CLAVE.get(_clave_estrategia(str(valor or "")), "")
+
+
 USER_AGENT = "Mozilla/5.0 (compatible; DiarioDocenteAumentado/1.0)"
 BROWSER_USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -1102,6 +1153,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
     "titulo": "Titular editorial concreto en español (sentence case, sin signos de pregunta innecesarios ni guiones largos)",
     "seccion": "Sección breve en español (ej. Evaluación, Estrategia docente, Política educativa, Didáctica, Investigación)",
     "nivel": "Escolar | Universitario | Transversal",
+    "estrategia": "Una de las seis estrategias del libro El Docente Aumentado (ver regla 10) o cadena vacía",
     "resumen": "Resumen de entre 35 y 45 palabras, oración completa y clara, que NUNCA termine en puntos suspensivos (...).",
     "en_el_aula": "Acción práctica concreta para aplicar en clase en máximo 18 palabras.",
     "fuente_nombre": "Nombre claro de la fuente original",
@@ -1115,6 +1167,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
       "titulo": "...",
       "seccion": "...",
       "nivel": "Escolar | Universitario | Transversal",
+      "estrategia": "...",
       "resumen": "...",
       "en_el_aula": "...",
       "fuente_nombre": "...",
@@ -1147,6 +1200,13 @@ REGLAS OBLIGATORIAS:
 7. `slack_resumen` debe ser una lista de exactamente 4 strings en español.
 8. `whatsapp_capsula` debe tener máximo 120 palabras, incluir *negritas*, 3 puntos numerados (1., 2., 3.), mención al Prompt del día y el enlace {SITE_URL}.
 9. Evita guiones largos (—), clichés vacíos y emojis en títulos o resúmenes del diario.
+10. `estrategia` conecta cada pieza con el libro "El Docente Aumentado". Escribe el nombre EXACTO de la estrategia con la que la pieza ayuda a trabajar en clase, o "" si ninguna encaja con claridad. No fuerces la conexión. Opciones:
+   - "Mentor de lo humano": conversación, retroalimentación y acompañamiento que la IA no reemplaza.
+   - "Escepticismo experto": contrastar, cuestionar y corregir lo que produce la IA; verificación y límites.
+   - "Evaluaciones auténticas": tareas donde el estudiante explica decisiones, aplica criterios y defiende su trabajo.
+   - "Sintaxis de la IA": instrucciones claras a la IA con contexto, objetivos, restricciones y criterios de calidad.
+   - "Equipos profesionales": coordinar personas y herramientas de IA con roles y puntos de revisión.
+   - "Docente aumentado": integrar lo anterior en una rutina docente propia y medir su efecto.
 
 ÍTEMS VERIFICADOS DE ENTRADA:
 {json.dumps(compact_items, ensure_ascii=False, indent=2)}
@@ -1325,6 +1385,7 @@ def validate_and_normalize_edition(
         )
         seccion = normalize_whitespace(str(piece.get("seccion") or "Pedagogía"))
         nivel = normalize_whitespace(str(piece.get("nivel") or "Transversal"))
+        estrategia = normalizar_estrategia(piece.get("estrategia"))
         resumen = _sanitize_summary(str(piece.get("resumen") or ""))
         en_el_aula = _sanitize_max_words(str(piece.get("en_el_aula") or ""), 18)
         fuente_nombre = normalize_whitespace(
@@ -1341,6 +1402,7 @@ def validate_and_normalize_edition(
             "titulo": titulo,
             "seccion": seccion,
             "nivel": nivel,
+            "estrategia": estrategia,
             "resumen": resumen,
             "en_el_aula": en_el_aula,
             "fuente_nombre": fuente_nombre,
@@ -1805,10 +1867,13 @@ def render_svg(svg_tipo: str, labels: list[str], is_hero: bool = False) -> str:
 
 
 def build_jinja_env() -> Environment:
-    return Environment(
+    env = Environment(
         loader=FileSystemLoader(str(ROOT_DIR)),
         autoescape=select_autoescape(["html", "xml"]),
     )
+    env.globals["enlace_comunidad"] = enlace_comunidad
+    env.globals["sitio_movimiento_url"] = SITIO_MOVIMIENTO_URL
+    return env
 
 
 def collect_archived_editions() -> list[dict[str, Any]]:
