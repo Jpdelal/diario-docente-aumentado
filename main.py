@@ -64,11 +64,19 @@ SITE_URL = (
 # en Mentinno Academy y en el sitio qué visitas e inscripciones llegan del Diario.
 SITIO_MOVIMIENTO_URL = "https://docenteaumentado.delalcazarponce.com/"
 CURSO_URL = "https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente"
+# Comunidad de participación. Si el enlace de invitación de Slack vence, se cambia solo aquí.
+# TELEGRAM_COMUNIDAD_URL vacío oculta el enlace de Telegram en web y correo.
+SLACK_COMUNIDAD_URL = os.getenv(
+    "SLACK_COMUNIDAD_URL",
+    "https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw",
+)
+TELEGRAM_COMUNIDAD_URL = os.getenv("TELEGRAM_COMUNIDAD_URL", "")
 DESTINOS_COMUNIDAD = {
     "curso": (CURSO_URL, ""),
     "libro": (SITIO_MOVIMIENTO_URL, "libro"),
     "comprar": (SITIO_MOVIMIENTO_URL, "comprar"),
     "movimiento": (SITIO_MOVIMIENTO_URL, "propuesta"),
+    "comunidad-sitio": (SITIO_MOVIMIENTO_URL, "comunidad"),
 }
 ESTRATEGIAS_LIBRO = (
     "Mentor de lo humano",
@@ -1873,6 +1881,8 @@ def build_jinja_env() -> Environment:
     )
     env.globals["enlace_comunidad"] = enlace_comunidad
     env.globals["sitio_movimiento_url"] = SITIO_MOVIMIENTO_URL
+    env.globals["slack_url"] = SLACK_COMUNIDAD_URL
+    env.globals["telegram_url"] = TELEGRAM_COMUNIDAD_URL
     return env
 
 
