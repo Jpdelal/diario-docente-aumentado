@@ -652,7 +652,8 @@
       }
     }
 
-    .topbar-book {
+    .topbar-book,
+    .topbar-course {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -661,33 +662,158 @@
       background-color: #E86A50;
       color: #FFFFFF !important;
       font-weight: 700;
+      font-size: 12px;
       text-decoration: none;
       white-space: nowrap;
     }
     .topbar-book:hover { background-color: #D2583F; }
-    .book-banner {
-      display: flex;
+    .topbar-course { background-color: #00B8E6; color: #061829 !important; }
+    .topbar-course:hover { background-color: #33C6EB; }
+
+    /* Comunidad El Docente Aumentado: Diario, libro y curso */
+    .strategy-link {
+      display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin: 0 0 28px;
-      padding: 18px 22px;
-      border: 1px solid #F3C2B6;
-      border-left: 5px solid #E86A50;
-      border-radius: 10px;
-      background-color: #FFF6F3;
+      gap: 6px;
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: #52606D;
     }
-    .book-banner strong { display: block; font-size: 16px; color: #061829; }
-    .book-banner span { font-size: 14px; color: #52606D; }
-    .book-banner a {
-      background-color: #E86A50;
+    .strategy-link strong { color: #C2462E; }
+    .strategy-link:hover strong { text-decoration: underline; }
+    .prompt-course { margin: 6px 0 0; font-size: 13px; }
+    .prompt-course a { color: #00B8E6; font-weight: 700; text-decoration: underline; }
+    .community-path {
+      margin: 8px 0 32px;
+      padding: 28px;
+      border-radius: 12px;
+      background-color: #061829;
       color: #FFFFFF;
+    }
+    .community-path-head { max-width: 720px; margin-bottom: 20px; }
+    .community-path-kicker {
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00B8E6;
+    }
+    .community-path-title {
+      margin: 6px 0 8px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 26px;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+    .community-path-intro { margin: 0; font-size: 15px; color: #C9D6E2; }
+    .community-path-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .path-step {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: #0E2A44;
+      border-top: 4px solid #45B5AA;
+    }
+    .path-step.is-book { border-top-color: #E86A50; }
+    .path-step.is-course { border-top-color: #00B8E6; }
+    .path-step-meta {
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9FB3C8;
+    }
+    .path-step h3 {
+      margin: 0;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 18px;
+      color: #FFFFFF;
+    }
+    .path-step p { margin: 0; flex: 1; font-size: 14px; line-height: 1.55; color: #D9E2EC; }
+    .path-step a.path-btn {
+      align-self: flex-start;
+      margin-top: 6px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 13px;
       font-weight: 700;
       text-decoration: none;
+      white-space: nowrap;
+      background-color: #45B5AA;
+      color: #061829;
+    }
+    .path-step.is-book a.path-btn { background-color: #E86A50; color: #FFFFFF; }
+    .path-step.is-course a.path-btn { background-color: #00B8E6; color: #061829; }
+    .path-step a.path-btn:hover { filter: brightness(1.08); }
+    .topbar-community {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background-color: #45B5AA;
+      color: #061829 !important;
+      font-weight: 700;
+      font-size: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .topbar-community:hover { background-color: #5CC6BB; }
+    .community-belong {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 24px;
+      margin-top: 16px;
+      padding: 24px;
+      border-radius: 10px;
+      background-color: #0B3B3A;
+      border: 1px solid #45B5AA;
+    }
+    .community-belong h3 {
+      margin: 6px 0 8px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 21px;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .community-belong p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: #D9E2EC; }
+    .community-belong .path-step-meta { color: #7FD3CA; }
+    .community-belong ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #D9E2EC; }
+    .community-belong ol li { margin-bottom: 6px; }
+    .community-belong-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .community-belong a.path-btn {
       padding: 10px 18px;
       border-radius: 6px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      background-color: #45B5AA;
+      color: #061829;
       white-space: nowrap;
+    }
+    .community-belong a.path-btn:hover { filter: brightness(1.08); }
+    .community-belong .alt-link { font-size: 14px; color: #7FD3CA; font-weight: 700; }
+    .community-motto { margin: 14px 0 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF; }
+    @media (max-width: 900px) {
+      .community-belong { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; }
+    }
+    .community-path-foot { margin: 18px 0 0; font-size: 14px; color: #C9D6E2; }
+    .community-path-foot a { color: #00B8E6; font-weight: 700; }
+    @media (max-width: 900px) {
+      .community-path-grid { grid-template-columns: minmax(0, 1fr); }
+      .community-path { padding: 22px 18px; }
+      .community-path-title { font-size: 22px; }
     }
 
     /* Captación: banda intermedia, barra fija móvil y compartir */
@@ -944,7 +1070,9 @@
       </div>
 
       <div class="topbar-actions">
-        <a class="topbar-book" href="https://docenteaumentado.delalcazarponce.com/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path></svg><span>Libro: El Docente Aumentado</span></a>
+        <a class="topbar-community" href="{{ slack_url }}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Comunidad</span></a>
+        <a class="topbar-course" href="{{ enlace_comunidad('curso', 'web', 'barra-superior') }}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg><span>Curso</span></a>
+        <a class="topbar-book" href="{{ enlace_comunidad('libro', 'web', 'barra-superior') }}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path></svg><span>Libro</span></a>
         <a class="topbar-link" href="{{ asset_prefix }}hemeroteca.html">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -988,6 +1116,7 @@
         <a href="{{ asset_prefix }}index.html">Edición de hoy</a>
         <a href="#lecturas-del-dia">Lecturas clave</a>
         <a href="#comunidad">Suscribirse</a>
+        <a href="#ruta-docente">Comunidad, libro y curso</a>
         <a href="{{ asset_prefix }}hemeroteca.html">Hemeroteca</a>
       </nav>
     </div>
@@ -1017,6 +1146,9 @@
             <span class="classroom-label">En el aula</span>
             <span>{{ apertura.en_el_aula }}</span>
           </div>
+          {% if apertura.estrategia %}
+          <a class="strategy-link" href="{{ enlace_comunidad('libro', 'web', 'estrategia-apertura') }}" target="_blank" rel="noopener">Estrategia del libro: <strong>{{ apertura.estrategia }}</strong></a>
+          {% endif %}
           <div class="source-footer">
             <span class="source-name">Fuente: {{ apertura.fuente_nombre }}</span>
             <a class="source-link" href="{{ apertura.url_verificada }}" target="_blank" rel="noopener noreferrer">
@@ -1048,6 +1180,8 @@
           </button>
           <p class="prompt-upsell" id="prompt-upsell">¿Le sirvió? <a href="#comunidad">Reciba un prompt nuevo cada mañana</a>.</p>
           <p class="prompt-note">Diseñado para adaptarse a su asignatura, nivel y criterio de evaluación.</p>
+          <p class="prompt-note prompt-course">¿Lo probó en clase? <a href="{{ slack_url }}" target="_blank" rel="noopener">Cuente cómo le fue en la comunidad de Slack</a>.</p>
+          <p class="prompt-note prompt-course">¿Quiere rediseñar una clase completa con IA y criterio pedagógico? <a href="{{ enlace_comunidad('curso', 'web', 'prompt-del-dia') }}" target="_blank" rel="noopener">Conozca el curso El Docente Aumentado</a>.</p>
         </div>
       </aside>
     </section>
@@ -1083,6 +1217,9 @@
               <span class="classroom-label">En el aula</span>
               <span>{{ card.en_el_aula }}</span>
             </div>
+            {% if card.estrategia %}
+            <a class="strategy-link" href="{{ enlace_comunidad('libro', 'web', 'estrategia-tarjeta') }}" target="_blank" rel="noopener">Estrategia del libro: <strong>{{ card.estrategia }}</strong></a>
+            {% endif %}
             <div class="source-footer">
               <span class="source-name">{{ card.fuente_nombre }}</span>
               <a class="source-link" href="{{ card.url_verificada }}" target="_blank" rel="noopener noreferrer">
@@ -1109,13 +1246,54 @@
       <button type="button" id="copy-link-btn" data-url="{{ site_url }}ediciones/{{ fecha_iso }}.html">Copiar enlace</button>
     </div>
 
-    <aside class="book-banner" aria-label="Libro El Docente Aumentado">
-      <div>
-        <strong>El Docente Aumentado, el libro</strong>
-        <span>De Juan Pablo Del Alcázar Ponce: cómo enseñar y evaluar con inteligencia artificial sin perder el criterio humano.</span>
+    <section id="ruta-docente" class="community-path" aria-label="Comunidad El Docente Aumentado">
+      <div class="community-path-head">
+        <span class="community-path-kicker">Comunidad El Docente Aumentado</span>
+        <h2 class="community-path-title">Del Diario a su propia clase, en compañía</h2>
+        <p class="community-path-intro">El Diario forma parte de El Docente Aumentado, un movimiento de docentes que quieren que aprender importe. El Diario trae las ideas, el libro ordena la práctica en seis estrategias, el curso lo acompaña a rediseñar una clase propia y la comunidad reúne a quienes ya lo están haciendo.</p>
       </div>
-      <a href="https://docenteaumentado.delalcazarponce.com/" target="_blank" rel="noopener">Conocer el libro</a>
-    </aside>
+      <div class="community-path-grid">
+        <article class="path-step">
+          <span class="path-step-meta">Cada mañana · Gratis</span>
+          <h3>El Diario</h3>
+          <p>Fuentes verificadas, una aplicación concreta por nota y un prompt para probar en clase el mismo día.</p>
+          <a class="path-btn" href="#comunidad">Suscribirme gratis</a>
+        </article>
+        <article class="path-step is-book">
+          <span class="path-step-meta">Seis estrategias · Edición física 2026</span>
+          <h3>El libro</h3>
+          <p>Seis estrategias para enseñar y evaluar con IA sin ceder el criterio docente, cada una con una acción observable en el aula.</p>
+          <a class="path-btn" href="{{ enlace_comunidad('comprar', 'web', 'ruta-docente') }}" target="_blank" rel="noopener">Dónde comprar el libro</a>
+        </article>
+        <article class="path-step is-course">
+          <span class="path-step-meta">6 módulos · 2 horas · Certificado</span>
+          <h3>El curso</h3>
+          <p>Rediseñe una sesión o unidad propia, defina una regla de uso de IA para su programa y salga con un plan de 30 días con métricas.</p>
+          <a class="path-btn" href="{{ enlace_comunidad('curso', 'web', 'ruta-docente') }}" target="_blank" rel="noopener">Ver curso e inscripción</a>
+        </article>
+      </div>
+      <div class="community-belong">
+        <div>
+          <span class="path-step-meta">La comunidad · Inteligencia Docente en Slack</span>
+          <h3>Enseñar mejor es un trabajo colectivo</h3>
+          <p>En Slack nos conectamos, compartimos recursos, discutimos dilemas del aula, proponemos soluciones y creamos juntos con docentes comprometidos con una enseñanza más relevante. En la economía de la superinteligencia, la conexión y la colaboración marcan la diferencia.</p>
+          <div class="community-belong-actions">
+            <a class="path-btn" href="{{ slack_url }}" target="_blank" rel="noopener">Unirme a la comunidad en Slack</a>
+            {% if telegram_url %}<a class="alt-link" href="{{ telegram_url }}" target="_blank" rel="noopener">También en Telegram</a>{% endif %}
+          </div>
+          <p class="community-motto">Automaticemos lo predecible para humanizar lo excepcional.</p>
+        </div>
+        <div>
+          <span class="path-step-meta">Participe desde su primera visita</span>
+          <ol>
+            <li>Preséntese y cuente qué desafío enfrenta en su aula.</li>
+            <li>Comparta un recurso, una prueba de clase o una pregunta para discutir.</li>
+            <li>Proponga una solución y construya sobre las ideas de otros docentes.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="community-path-foot">Conozca el movimiento, al autor y las preguntas frecuentes en <a href="{{ enlace_comunidad('movimiento', 'web', 'ruta-docente') }}" target="_blank" rel="noopener">docenteaumentado.delalcazarponce.com</a>.</p>
+    </section>
 
     <section id="comunidad" class="community-section" aria-label="Comunidad de Docentes Aumentados">
       <div class="community-grid">
@@ -1149,7 +1327,10 @@
         <a href="{{ asset_prefix }}index.html">Portada</a>
         <a href="{{ asset_prefix }}hemeroteca.html">Hemeroteca</a>
         <a href="{{ asset_prefix }}feed.xml">Feed RSS</a>
-        <a href="https://docenteaumentado.delalcazarponce.com/" target="_blank" rel="noopener">Libro El Docente Aumentado</a>
+        <a href="{{ enlace_comunidad('movimiento', 'web', 'pie') }}" target="_blank" rel="noopener">El movimiento</a>
+        <a href="{{ slack_url }}" target="_blank" rel="noopener">Comunidad en Slack</a>
+        <a href="{{ enlace_comunidad('libro', 'web', 'pie') }}" target="_blank" rel="noopener">Libro</a>
+        <a href="{{ enlace_comunidad('curso', 'web', 'pie') }}" target="_blank" rel="noopener">Curso</a>
       </div>
     </div>
   </footer>

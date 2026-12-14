@@ -43,6 +43,9 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E6F7FC;border-left:4px solid #00B8E6;"><tr>
       <td style="padding:12px 14px;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> {{ apertura.en_el_aula }}</td>
     </tr></table>
+    {% if apertura.estrategia %}
+    <p style="margin:10px 0 0 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="{{ enlace_comunidad('libro', 'email', 'estrategia-apertura') }}" style="color:#C2462E;font-weight:bold;text-decoration:none;">{{ apertura.estrategia }}</a></p>
+    {% endif %}
     <p style="margin:12px 0 0 0;font-size:13px;color:#7B8794;">Fuente: {{ apertura.fuente_nombre }} · <a href="{{ apertura.url_verificada }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer la fuente original</a></p>
   </td></tr>
 
@@ -52,7 +55,7 @@
       <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Prompt del día · {{ prompt_del_dia.categoria }}</div>
       <div style="margin:6px 0 10px 0;font-size:17px;line-height:23px;font-weight:bold;color:#FFFFFF;">{{ prompt_del_dia.titulo }}</div>
       <div style="font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;line-height:20px;color:#D9E2EC;background:#0E2A44;border-radius:4px;padding:12px 14px;">{{ prompt_del_dia.instruccion }}</div>
-      <div style="margin-top:10px;font-size:12px;color:#9FB3C8;">Cópielo y ajústelo a su asignatura, nivel y criterio de evaluación.</div>
+      <div style="margin-top:10px;font-size:12px;color:#9FB3C8;">Cópielo y ajústelo a su asignatura, nivel y criterio de evaluación. ¿Lo probó en clase? <a href="{{ slack_url }}" style="color:#00B8E6;font-weight:bold;text-decoration:none;">Cuente cómo le fue en la comunidad de Slack</a>.</div>
     </td></tr></table>
   </td></tr>
 
@@ -67,6 +70,9 @@
     <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="{{ card.url_verificada }}" style="color:#061829;text-decoration:none;">{{ card.titulo }}</a></div>
     <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">{{ card.resumen }}</p>
     <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> {{ card.en_el_aula }}</p>
+    {% if card.estrategia %}
+    <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="{{ enlace_comunidad('libro', 'email', 'estrategia-tarjeta') }}" style="color:#C2462E;font-weight:bold;text-decoration:none;">{{ card.estrategia }}</a></p>
+    {% endif %}
     <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">{{ card.fuente_nombre }} · <a href="{{ card.url_verificada }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
   </td></tr>
   {% endfor %}
@@ -85,10 +91,26 @@
     <a href="{{ site_url }}#comunidad" style="color:#0091B5;font-weight:bold;text-decoration:none;">Enlace de suscripción</a>
   </td></tr>
 
+  <!-- Comunidad El Docente Aumentado -->
+  <tr><td class="px" style="padding:0 32px 26px 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#061829;border-radius:6px;"><tr><td style="padding:20px 22px;">
+      <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Comunidad El Docente Aumentado</div>
+      <div style="margin:6px 0 8px 0;font-size:18px;line-height:24px;font-weight:bold;color:#FFFFFF;">Enseñar mejor es un trabajo colectivo</div>
+      <p style="margin:0 0 14px 0;font-size:14px;line-height:21px;color:#C9D6E2;">En Slack nos conectamos, compartimos recursos, discutimos dilemas del aula y creamos soluciones con otros docentes. El libro ordena la práctica en seis estrategias y el curso lo acompaña a rediseñar una sesión o unidad propia, con un plan de 30 días con métricas.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td class="btn" style="padding:0 10px 8px 0;"><a href="{{ slack_url }}" style="display:inline-block;background:#45B5AA;color:#061829;font-size:14px;font-weight:bold;text-decoration:none;padding:11px 20px;border-radius:4px;">Unirme en Slack</a></td>
+        <td class="btn" style="padding:0 10px 8px 0;"><a href="{{ enlace_comunidad('curso', 'email', 'bloque-comunidad') }}" style="display:inline-block;background:#00B8E6;color:#061829;font-size:14px;font-weight:bold;text-decoration:none;padding:11px 20px;border-radius:4px;">Ver el curso</a></td>
+        <td class="btn" style="padding:0 0 8px 0;"><a href="{{ enlace_comunidad('comprar', 'email', 'bloque-comunidad') }}" style="display:inline-block;background:#E86A50;color:#FFFFFF;font-size:14px;font-weight:bold;text-decoration:none;padding:11px 20px;border-radius:4px;">Conseguir el libro</a></td>
+      </tr></table>
+      <div style="font-size:12px;line-height:18px;color:#9FB3C8;">{% if telegram_url %}La comunidad también está en <a href="{{ telegram_url }}" style="color:#7FD3CA;font-weight:bold;text-decoration:none;">Telegram</a>. {% endif %}Curso: 6 módulos, 2 horas, certificado verificable en Mentinno Academy.</div>
+      <div style="margin-top:10px;font-size:14px;font-weight:bold;color:#FFFFFF;">Automaticemos lo predecible para humanizar lo excepcional.</div>
+    </td></tr></table>
+  </td></tr>
+
   <!-- Pie -->
   <tr><td class="px" style="background:#F5F7FA;padding:18px 32px;font-size:12px;line-height:18px;color:#7B8794;">
     Recibe este boletín porque se suscribió a la Comunidad Docentes Aumentados. Curaduría editorial de Juan Pablo Del Alcázar Ponce con fuentes académicas e institucionales verificadas.<br>
-    <a href="{{ site_url }}hemeroteca.html" style="color:#52606D;">Hemeroteca</a> · <a href="{{ site_url }}feed.xml" style="color:#52606D;">RSS</a> · Responda este correo para sugerir fuentes o temas.
+    <a href="{{ site_url }}hemeroteca.html" style="color:#52606D;">Hemeroteca</a> · <a href="{{ site_url }}feed.xml" style="color:#52606D;">RSS</a> · <a href="{{ enlace_comunidad('movimiento', 'email', 'pie') }}" style="color:#52606D;">El Docente Aumentado</a> · Responda este correo para sugerir fuentes o temas.
   </td></tr>
 
 </table>
