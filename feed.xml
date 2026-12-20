@@ -6,26 +6,25 @@
     <description>IA, pedagogía y futuros de la educación para docentes universitarios y escolares en Iberoamérica.</description>
     <language>es</language>
     <ttl>720</ttl>
-    <lastBuildDate>Sat, 19 Dec 2026 05:20:55 -0500</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 05:21:04 -0500</lastBuildDate>
     <atom:link href="https://jpdelal.github.io/diario-docente-aumentado/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Estudiantes universitarios alertan sobre los límites de integrar inteligencia artificial en el sistema educativo actual | Edición Sábado, 19 de diciembre de 2026</title>
-      <link>https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-19.html</link>
-      <guid isPermaLink="false">edicion-2026-12-19</guid>
-      <pubDate>Sat, 19 Dec 2026 05:20:55 -0500</pubDate>
+      <title>Llegada oficial de Gemini Helium y su impacto educativo | Edición Domingo, 20 de diciembre de 2026</title>
+      <link>https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-20.html</link>
+      <guid isPermaLink="false">edicion-2026-12-20</guid>
+      <pubDate>Sun, 20 Dec 2026 05:21:04 -0500</pubDate>
       <category>Didáctica</category>
       <category>Estrategia docente</category>
-      <category>Evaluación</category>
       <category>Investigación</category>
       <category>Política educativa</category>
-      <description>Dos estudiantes universitarios reflexionan en un pódcast reciente sobre la integración de la inteligencia artificial en la educación superior, advirtiendo que los modelos actuales corren el riesgo de distanciar al alumnado del contacto humano y del aprendizaje significativo con sus profesores. También hoy: Claude descubre secretos ocultos de la biología y avanza en la investigación científica; El Parlamento Europeo impulsa la reflexión sobre el uso de pantallas y el ejemplo adulto; Creación de veintiún tutoriales sin abrir editores de vídeo mediante la delegación inteligente; Descalifican a una inteligencia artificial tras ganar un concurso literario local por fraude automatizado; Propuesta práctica multisivel para integrar la inteligencia artificial en asignaturas de matemáticas. Prompt del día: Diseño de rúbricas para pensamiento crítico frente a contenidos generados por IA.</description>
+      <description>Google DeepMind libera globalmente el nuevo modelo ultrarrápido y multimodal Gemini Helium, transformando la economía real de los flujos automatizados de trabajo educativo y exigiendo a los docentes actualizar sus estrategias de diseño instruccional y prompt engineering cotidiano. También hoy: El valor de la inteligencia artificial con sentido crítico; Creacion de fichas interactivas de divisiones con DeepSeek; Maletas pedagogicas y series numericas mediante NotebookLM; Visualizadores de endevinalles en catalan para el aula; Cambios en Anthropic y restricciones de preentrenamiento. Prompt del día: Diseño de consignas con restricciones críticas.</description>
       <content:encoded><![CDATA[<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="x-apple-disable-message-reformatting">
-<title>Estudiantes universitarios alertan sobre los límites de integrar inteligencia artificial en el sistema educativo actual | El Diario del Docente Aumentado</title>
+<title>Llegada oficial de Gemini Helium y su impacto educativo | El Diario del Docente Aumentado</title>
 <style>
   @media only screen and (max-width: 620px) {
     .wrap { width: 100% !important; }
@@ -36,7 +35,7 @@
 </style>
 </head>
 <body style="margin:0;padding:0;background:#EEF2F6;">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EEF2F6;">Dos estudiantes universitarios reflexionan en un pódcast reciente sobre la integración…</div>
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EEF2F6;">Google DeepMind libera globalmente el nuevo modelo ultrarrápido y multimodal Gemini…</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF2F6;">
 <tr><td align="center" style="padding:20px 10px;">
 <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#FFFFFF;border-radius:6px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1F2933;">
@@ -45,7 +44,7 @@
   <tr><td class="px" style="background:#061829;padding:22px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
       <td style="font-size:17px;font-weight:bold;color:#FFFFFF;letter-spacing:0.2px;">El Diario del Docente Aumentado</td>
-      <td align="right" style="font-size:12px;color:#9FB3C8;">Edición N.º 11 · Sábado, 19 de diciembre de 2026</td>
+      <td align="right" style="font-size:12px;color:#9FB3C8;">Edición N.º 12 · Domingo, 20 de diciembre de 2026</td>
     </tr></table>
   </td></tr>
 
@@ -56,26 +55,26 @@
 
   <!-- Apertura -->
   <tr><td class="px" style="padding:20px 32px 8px 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#0091B5;">Apertura · Política educativa · Universitario</div>
+    <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#0091B5;">Apertura · Política educativa · Transversal</div>
     <h1 class="h1" style="margin:8px 0 10px 0;font-size:26px;line-height:33px;color:#061829;font-weight:bold;">
-      <a href="https://stefanbauschard.substack.com/p/podcast-with-two-college-freshman" style="color:#061829;text-decoration:none;">Estudiantes universitarios alertan sobre los límites de integrar inteligencia artificial en el sistema educativo actual</a>
+      <a href="https://proyectotictac.com/2026/12/19/gemini-helium-google-deepmind-novedades-diciembre-2026/" style="color:#061829;text-decoration:none;">Llegada oficial de Gemini Helium y su impacto educativo</a>
     </h1>
-    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1F2933;">Dos estudiantes universitarios reflexionan en un pódcast reciente sobre la integración de la inteligencia artificial en la educación superior, advirtiendo que los modelos actuales corren el riesgo de distanciar al alumnado del contacto humano y del aprendizaje significativo con sus profesores.</p>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1F2933;">Google DeepMind libera globalmente el nuevo modelo ultrarrápido y multimodal Gemini Helium, transformando la economía real de los flujos automatizados de trabajo educativo y exigiendo a los docentes actualizar sus estrategias de diseño instruccional y prompt engineering cotidiano.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E6F7FC;border-left:4px solid #00B8E6;"><tr>
-      <td style="padding:12px 14px;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Debata en clase sobre el aislamiento digital y fomente el diálogo cara a cara.</td>
+      <td style="padding:12px 14px;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Compara la velocidad de respuesta de Gemini Helium frente a versiones anteriores.</td>
     </tr></table>
     
-    <p style="margin:10px 0 0 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-apertura#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Mentor de lo humano</a></p>
+    <p style="margin:10px 0 0 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-apertura#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Sintaxis de la IA</a></p>
     
-    <p style="margin:12px 0 0 0;font-size:13px;color:#7B8794;">Fuente: Stefan Bauschard from Education Disrupted · <a href="https://stefanbauschard.substack.com/p/podcast-with-two-college-freshman" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer la fuente original</a></p>
+    <p style="margin:12px 0 0 0;font-size:13px;color:#7B8794;">Fuente: ProyectoTicTac · <a href="https://proyectotictac.com/2026/12/19/gemini-helium-google-deepmind-novedades-diciembre-2026/" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer la fuente original</a></p>
   </td></tr>
 
   <!-- Prompt del día -->
   <tr><td class="px" style="padding:22px 32px 6px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#061829;border-radius:6px;"><tr><td style="padding:18px 20px;">
-      <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Prompt del día · Evaluación</div>
-      <div style="margin:6px 0 10px 0;font-size:17px;line-height:23px;font-weight:bold;color:#FFFFFF;">Diseño de rúbricas para pensamiento crítico frente a contenidos generados por IA</div>
-      <div style="font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;line-height:20px;color:#D9E2EC;background:#0E2A44;border-radius:4px;padding:12px 14px;">Actúa como experto en pedagogía universitaria. Diseña una rúbrica de tres niveles (inicial, en proceso, experto) para evaluar cómo los estudiantes contrastan, verifican y argumentan sobre un texto generado por inteligencia artificial en nuestra asignatura.</div>
+      <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Prompt del día · Diseño de actividades</div>
+      <div style="margin:6px 0 10px 0;font-size:17px;line-height:23px;font-weight:bold;color:#FFFFFF;">Diseño de consignas con restricciones críticas</div>
+      <div style="font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;line-height:20px;color:#D9E2EC;background:#0E2A44;border-radius:4px;padding:12px 14px;">Actúa como experto en pedagogía universitaria. Diseña una consigna para una actividad práctica donde los estudiantes deban resolver un problema profesional complejo y argumentar por qué descartaron al menos una solución generada por inteligencia artificial, priorizando el criterio humano y la toma de decisiones éticas justificadas.</div>
       <div style="margin-top:10px;font-size:12px;color:#9FB3C8;">Cópielo y ajústelo a su asignatura, nivel y criterio de evaluación. ¿Lo probó en clase? <a href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" style="color:#00B8E6;font-weight:bold;text-decoration:none;">Cuente cómo le fue en la comunidad de Slack</a>.</div>
     </td></tr></table>
   </td></tr>
@@ -87,72 +86,72 @@
   </td></tr>
   
   <tr><td class="px" style="padding:16px 32px 0 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Investigación · Transversal</div>
-    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://therundownai.beehiiv.com/p/claude-digs-up-biology-s-hidden-secrets?_bhlid=4eaa234680798ad3bdb45514b5705f029891f88c&amp;jwt_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWJzY3JpYmVyX2lkIjoiMTIyOGIzNzMtNzRhYS00NjFhLTkxOWUtMDczMjBiZTVjMzM5IiwicHVibGljYXRpb25faWQiOiI0ZDAzMzkwZC0yNDgxLTQyOTktYjk0OS1mZmQ4YjM4YjRjMzgiLCJhY2Nlc3NfdHlwZSI6InJlYWQtb25seSIsImV4cCI6MTc5ODE5Njg4MiwiaXNzIjoiaHR0cHM6Ly9hcHAuYmVlaGlpdi5jb20iLCJpYXQiOjE3OTc1OTIwODJ9.jsKz46NOjyuE5VJaAsZ3do8UZb2rBHsXptGETSnZgPk" style="color:#061829;text-decoration:none;">Claude descubre secretos ocultos de la biología y avanza en la investigación científica</a></div>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">La compañía Anthropic revela que nuevos agentes basados en inteligencia artificial lograron extraer miles de posibles descubrimientos biológicos a partir de bases de datos públicas en cuestión de meses, abriendo debates cruciales sobre la validación científica rigurosa.</p>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Analice con sus alumnos la fiabilidad de las fuentes científicas generadas por sistemas automatizados.</p>
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Estrategia docente · Transversal</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://salamancartvaldia.es/noticia/2026-12-18-el-valor-de-la-ia-depende-de-nuestra-capacidad-para-integrarla-con-sentido-critico-rigor-etico-y-vocacion-pedagogica-402887" style="color:#061829;text-decoration:none;">El valor de la inteligencia artificial con sentido crítico</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">El valor real de las herramientas tecnológicas depende estrictamente de nuestra capacidad docente para integrarlas mediante un profundo sentido crítico, rigor ético innegociable y una marcada vocación pedagógica centrada siempre en el aprendizaje humano.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Debate los límites éticos del uso de modelos de lenguaje.</p>
     
     <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Escepticismo experto</a></p>
     
-    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">The Rundown AI · <a href="https://therundownai.beehiiv.com/p/claude-digs-up-biology-s-hidden-secrets?_bhlid=4eaa234680798ad3bdb45514b5705f029891f88c&amp;jwt_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWJzY3JpYmVyX2lkIjoiMTIyOGIzNzMtNzRhYS00NjFhLTkxOWUtMDczMjBiZTVjMzM5IiwicHVibGljYXRpb25faWQiOiI0ZDAzMzkwZC0yNDgxLTQyOTktYjk0OS1mZmQ4YjM4YjRjMzgiLCJhY2Nlc3NfdHlwZSI6InJlYWQtb25seSIsImV4cCI6MTc5ODE5Njg4MiwiaXNzIjoiaHR0cHM6Ly9hcHAuYmVlaGlpdi5jb20iLCJpYXQiOjE3OTc1OTIwODJ9.jsKz46NOjyuE5VJaAsZ3do8UZb2rBHsXptGETSnZgPk" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Salamanca RTV Al Día · <a href="https://salamancartvaldia.es/noticia/2026-12-18-el-valor-de-la-ia-depende-de-nuestra-capacidad-para-integrarla-con-sentido-critico-rigor-etico-y-vocacion-pedagogica-402887" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
   </td></tr>
   
   <tr><td class="px" style="padding:16px 32px 0 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Estrategia docente · Escolar</div>
-    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://x.com/Europarl_ES/status/2133857267502006493?s=35" style="color:#061829;text-decoration:none;">El Parlamento Europeo impulsa la reflexión sobre el uso de pantallas y el ejemplo adulto</a></div>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Instituciones europeas recuerdan que antes de establecer restricciones estrictas sobre el consumo digital de los menores resulta indispensable examinar los hábitos tecnológicos de los propios adultos para ofrecer una guía responsable, coherente y cercana en el día a día.</p>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Evalúe el propio tiempo de conexión docente y dialogue sobre hábitos digitales saludables.</p>
-    
-    <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Mentor de lo humano</a></p>
-    
-    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Telegram @ChatGPTedu · <a href="https://x.com/Europarl_ES/status/2133857267502006493?s=35" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
-  </td></tr>
-  
-  <tr><td class="px" style="padding:16px 32px 0 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Didáctica · Transversal</div>
-    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://blog.edumind.es/181-365-veintiun-tutoriales-sin-abrir-el-editor-de-video/" style="color:#061829;text-decoration:none;">Creación de veintiún tutoriales sin abrir editores de vídeo mediante la delegación inteligente</a></div>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Un docente comparte su experiencia organizando la producción de múltiples materiales audiovisuales educativos mediante instrucciones precisas y claras, demostrando cómo optimizar el tiempo de planificación sin necesidad de dominar complejos programas técnicos de edición.</p>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Redacte instrucciones claras para automatizar tareas repetitivas de producción didáctica.</p>
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Didáctica · Escolar</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://jpainous.github.io/mates/FM_divisio.html" style="color:#061829;text-decoration:none;">Creacion de fichas interactivas de divisiones con DeepSeek</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Docentes demuestran cómo emplear instrucciones precisas para generar un archivo interactivo único en formato HTML destinado a enseñar la división escolar, combinando manipulación visual, validación automática y explicaciones guiadas redactadas por el propio alumno.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Pide a la IA que cree una simulación matemática básica.</p>
     
     <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Sintaxis de la IA</a></p>
     
-    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Telegram @vceduca · <a href="https://blog.edumind.es/181-365-veintiun-tutoriales-sin-abrir-el-editor-de-video/" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Telegram ChatGPTedu · <a href="https://jpainous.github.io/mates/FM_divisio.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
   </td></tr>
   
   <tr><td class="px" style="padding:16px 32px 0 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Evaluación · Transversal</div>
-    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://www.3cat.cat/3catinfo/una-ia-guanya-un-concurs-literari-de-torredembarra-es-el-frau-automatitzat-global/noticia/3445638/" style="color:#061829;text-decoration:none;">Descalifican a una inteligencia artificial tras ganar un concurso literario local por fraude automatizado</a></div>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Los organizadores de un certamen literario detectaron que el texto galardonado había sido redactado íntegramente por un sistema artificial, evidenciando los crecientes retos de autenticidad a los que se enfrentan los concursos y las evaluaciones académicas tradicionales.</p>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Exija defensas orales y procesos de trabajo visibles para asegurar la autoría real.</p>
-    
-    <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Evaluaciones auténticas</a></p>
-    
-    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Telegram @ChatGPTedu · <a href="https://www.3cat.cat/3catinfo/una-ia-guanya-un-concurs-literari-de-torredembarra-es-el-frau-automatitzat-global/noticia/3445638/" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
-  </td></tr>
-  
-  <tr><td class="px" style="padding:16px 32px 0 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Estrategia docente · Escolar</div>
-    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://jpainous.github.io/mates/document-resum.html" style="color:#061829;text-decoration:none;">Propuesta práctica multisivel para integrar la inteligencia artificial en asignaturas de matemáticas</a></div>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Una iniciativa didáctica reciente ofrece múltiples versiones adaptadas para distintos niveles educativos con el fin de guiar al alumnado en el uso pedagógico de herramientas inteligentes, fomentando al mismo tiempo la comprensión lectora y la expresión escrita.</p>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Adapte una tarea matemática en cuatro niveles de dificultad guiados por IA.</p>
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Investigación · Universitario</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://jpainous.github.io/mates/FM_series_profe.html" style="color:#061829;text-decoration:none;">Maletas pedagogicas y series numericas mediante NotebookLM</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Un profesor universitario transforma maletas pedagógicas y documentos en PDF utilizando Google NotebookLM para estructurar interfaces web adaptadas específicamente al seguimiento del progreso académico y la personalización del aprendizaje autónomo en matemáticas.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Sube un PDF denso a NotebookLM para extraer actividades.</p>
     
     <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Docente aumentado</a></p>
     
-    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Telegram @vceduca · <a href="https://jpainous.github.io/mates/document-resum.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Telegram vceduca · <a href="https://jpainous.github.io/mates/FM_series_profe.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+  </td></tr>
+  
+  <tr><td class="px" style="padding:16px 32px 0 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Didáctica · Escolar</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://jpainous.github.io/catala/FLLC_arxivador_endevinalles.html" style="color:#061829;text-decoration:none;">Visualizadores de endevinalles en catalan para el aula</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Nuevas herramientas digitales permiten organizar reculles de acertijos lingüísticos fomentando que el propio alumnado sea completamente capaz de crear, estructurar y verificar sus propios contenidos interactivos dentro de entornos educativos multilingües.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Diseña un recopilador digital de adivinanzas propias.</p>
+    
+    <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Evaluaciones auténticas</a></p>
+    
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">Telegram vceduca · <a href="https://jpainous.github.io/catala/FLLC_arxivador_endevinalles.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+  </td></tr>
+  
+  <tr><td class="px" style="padding:16px 32px 0 32px;">
+    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">Política educativa · Transversal</div>
+    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="https://community.aifire.co/c/welcome-checklist/" style="color:#061829;text-decoration:none;">Cambios en Anthropic y restricciones de preentrenamiento</a></div>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">Análisis recientes revelan modificaciones técnicas donde futuros modelos avanzados redirigen ciertas tareas de entrenamiento a versiones anteriores, evidenciando la necesidad de comprender las limitaciones cambiantes de la infraestructura de inteligencia artificial disponible.</p>
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> Comprueba variaciones de rendimiento entre versiones de modelos.</p>
+    
+    <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#C2462E;font-weight:bold;text-decoration:none;">Escepticismo experto</a></p>
+    
+    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">AI Fire · <a href="https://community.aifire.co/c/welcome-checklist/" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
   </td></tr>
   
   
 
   <!-- Llamado principal -->
   <tr><td align="center" class="px btn" style="padding:26px 32px 8px 32px;">
-    <a href="https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-19.html" style="display:inline-block;background:#00B8E6;color:#061829;font-size:15px;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:4px;">Ver la edición completa con diagramas</a>
+    <a href="https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-20.html" style="display:inline-block;background:#00B8E6;color:#061829;font-size:15px;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:4px;">Ver la edición completa con diagramas</a>
   </td></tr>
 
   <!-- Compartir -->
   <tr><td align="center" class="px" style="padding:10px 32px 26px 32px;font-size:13px;line-height:20px;color:#52606D;">
     ¿Le sirvió? Compártalo con su equipo docente:
-    <a href="https://wa.me/?text=El%20Diario%20del%20Docente%20Aumentado%3A%20Estudiantes%20universitarios%20alertan%20sobre%20los%20l%C3%ADmites%20de%20integrar%20inteligencia%20artificial%20en%20el%20sistema%20educativo%20actual.%20https%3A//jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-19.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">WhatsApp</a> ·
-    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjpdelal.github.io%2Fdiario-docente-aumentado%2Fediciones%2F2026-12-19.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">LinkedIn</a> ·
+    <a href="https://wa.me/?text=El%20Diario%20del%20Docente%20Aumentado%3A%20Llegada%20oficial%20de%20Gemini%20Helium%20y%20su%20impacto%20educativo.%20https%3A//jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-20.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">WhatsApp</a> ·
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjpdelal.github.io%2Fdiario-docente-aumentado%2Fediciones%2F2026-12-20.html" style="color:#0091B5;font-weight:bold;text-decoration:none;">LinkedIn</a> ·
     <a href="https://jpdelal.github.io/diario-docente-aumentado/#comunidad" style="color:#0091B5;font-weight:bold;text-decoration:none;">Enlace de suscripción</a>
   </td></tr>
 
