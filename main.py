@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-El Diario del Docente Aumentado
+Diario Docente Aumentado
 Pipeline editorial automatizado (Fases A - E):
   A. Ingesta determinista (Telegram, RSS, Web, Gmail JSON) y deduplicación
   B. Curaduría y redacción mediante una única llamada a gemini-3.5-flash-lite
@@ -1181,7 +1181,7 @@ def build_llm_prompt(
         )
 
     schema_instructions = f"""
-Eres el Editor Jefe de "El Diario del Docente Aumentado", una publicación diaria en español para docentes universitarios y escolares en Iberoamérica.
+Eres el Editor Jefe de "Diario Docente Aumentado", una publicación diaria en español para docentes universitarios y escolares en Iberoamérica.
 Tu criterio editorial prioriza: criterio humano sobre automatización ciega, evaluación auténtica, pensamiento crítico y aplicabilidad real en el aula.
 
 Fecha de la edición de hoy: "{fecha_legible}"
@@ -1526,7 +1526,7 @@ def validate_and_normalize_edition(
     whatsapp_capsula = str(raw_edition.get("whatsapp_capsula") or "").strip()
     if not whatsapp_capsula:
         whatsapp_capsula = (
-            f"*El Diario del Docente Aumentado*\n"
+            f"*Diario Docente Aumentado*\n"
             f"1. {apertura['titulo']}\n"
             f"2. Prompt del día: {prompt_del_dia['titulo']}\n"
             f"Lee la edición completa en {SITE_URL}"
@@ -1664,12 +1664,12 @@ def write_es_redirect() -> None:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Redirigiendo | El Diario del Docente Aumentado</title>
+  <title>Redirigiendo | Diario Docente Aumentado</title>
   <meta http-equiv="refresh" content="0; url=../index.html">
   <script>window.location.replace("../index.html");</script>
 </head>
 <body>
-  <p>Redirigiendo a <a href="../index.html">El Diario del Docente Aumentado</a>...</p>
+  <p>Redirigiendo a <a href="../index.html">Diario Docente Aumentado</a>...</p>
 </body>
 </html>
 """
@@ -1791,7 +1791,7 @@ def build_email_context(edition: dict[str, Any], fecha_iso: str) -> dict[str, An
         for p in [apertura] + tarjetas
     ) + len(prompt_dia["instruccion"].split())
     share_text = (
-        f"El Diario del Docente Aumentado: {apertura['titulo']}. {edition_url}"
+        f"Diario Docente Aumentado: {apertura['titulo']}. {edition_url}"
     )
     return {
         "site_url": SITE_URL,
@@ -1856,7 +1856,7 @@ def write_rss_feed(
     rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>El Diario del Docente Aumentado</title>
+    <title>Diario Docente Aumentado</title>
     <link>{xml_escape(SITE_URL)}</link>
     <description>IA, pedagogía y futuros de la educación para docentes universitarios y escolares en Iberoamérica.</description>
     <language>es</language>
@@ -2151,7 +2151,7 @@ def publish_to_slack(
         r1 = requests.post(
             webhook_url,
             json={
-                "text": f"El Diario del Docente Aumentado | {apertura['titulo']}",
+                "text": f"Diario Docente Aumentado | {apertura['titulo']}",
                 "blocks": blocks,
             },
             timeout=HTTP_TIMEOUT,
@@ -2190,7 +2190,7 @@ def write_github_step_summary(
         return
 
     lines = [
-        f"## El Diario del Docente Aumentado ({fecha_iso})",
+        f"## Diario Docente Aumentado ({fecha_iso})",
         "",
         f"- **Apertura:** {edition['apertura']['titulo']}",
         f"- **Tarjetas publicadas:** {len(edition['tarjetas'])}",
@@ -2245,7 +2245,7 @@ def recover_doppler_send(fecha_iso: str, now_local: datetime) -> int:
         return 1
     email_html = email_path.read_text(encoding="utf-8")
     soup = BeautifulSoup(email_html, "html.parser")
-    titulo = soup.title.get_text(strip=True).split(" | ")[0] if soup.title else "El Diario del Docente Aumentado"
+    titulo = soup.title.get_text(strip=True).split(" | ")[0] if soup.title else "Diario Docente Aumentado"
     pre = soup.find("div", style=re.compile("display:none"))
     ctx = {
         "subject": _truncate_subject(f"N.º {numero_edicion(fecha_iso)} | {titulo}"),
