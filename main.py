@@ -102,6 +102,40 @@ def enlace_comunidad(destino: str, medio: str, contenido: str) -> str:
     return f"{base}?{query}" + (f"#{ancla}" if ancla else "")
 
 
+def limpiar_fuente(nombre: str) -> str:
+    """Los boletines de Substack firman 'Autor from Publicación': se muestra 'Autor, Publicación'."""
+    nombre = re.sub(r"\s+from\s+", ", ", re.sub(r"\s+", " ", nombre).strip())
+    return re.sub(r"^Telegram (?=[A-Za-z])", "Telegram @", nombre)
+
+
+TILDES = {
+    "analisis": "análisis", "critico": "crítico", "critica": "crítica", "didactico": "didáctico",
+    "didactica": "didáctica", "ensenanza": "enseñanza", "ensenar": "enseñar", "guia": "guía",
+    "guias": "guías", "pedagogico": "pedagógico", "pedagogica": "pedagógica", "pedagogicos": "pedagógicos",
+    "pedagogicas": "pedagógicas", "academico": "académico", "academica": "académica", "practicas": "prácticas",
+    "tecnologia": "tecnología", "tecnologias": "tecnologías", "metodologia": "metodología", "autentica": "auténtica",
+    "unesco": "UNESCO", "ocde": "OCDE",
+}
+
+
+def corregir_tildes(texto: str) -> str:
+    """Repara palabras que el modelo a veces escribe sin tilde ('educacion', 'ensenanza')."""
+    def arreglar(m: re.Match[str]) -> str:
+        palabra = m.group(0)
+        nueva = TILDES.get(palabra.lower())
+        if nueva is None:
+            if palabra.endswith("cion"):
+                return palabra[:-3] + "ión"
+            # '-sion' con mayúscula a mitad de frase suele ser un nombre propio en inglés (Vision, Fusion).
+            if re.search(r"[^s]sion$", palabra) and (palabra.islower() or m.start() == 0):
+                return palabra[:-3] + "ión"
+            return palabra
+        return nueva[0].upper() + nueva[1:] if palabra[0].isupper() else nueva
+
+    # No toca palabras con @, puntos o barras (usuarios, dominios y direcciones).
+    return re.sub(r"(?<![\w@./-])[a-zA-Z]+(?![\w@/-]|\.\w)", arreglar, texto)
+
+
 def _clave_estrategia(texto: str) -> str:
     import unicodedata
 
@@ -209,16 +243,6 @@ SPANISH_MONTHS = (
 )
 
 # Paleta oficial para diagramas SVG paramétricos
-PALETTE = {
-    "bg": "#061829",
-    "blue": "#1E4A72",
-    "cyan": "#00B8E6",
-    "teal": "#45B5AA",
-    "coral": "#E86A50",
-    "white": "#FFFFFF",
-}
-
-
 def format_spanish_date(dt: datetime) -> str:
     weekday = SPANISH_WEEKDAYS[dt.weekday()]
     month = SPANISH_MONTHS[dt.month]
@@ -1125,6 +1149,19 @@ def ingest_sources(
 # =============================================================================
 
 
+def prompts_recientes(maximo: int = 14) -> list[str]:
+    """Títulos de los últimos prompts publicados, para que el editor no los repita."""
+    try:
+        return [
+            f"{ed['prompt']['titulo']} ({ed['prompt'].get('categoria', '')})"
+            for ed in collect_archived_editions()[:maximo]
+            if ed["prompt"].get("titulo")
+        ]
+    except Exception as exc:  # nunca debe frenar la edición
+        logger.warning("No se pudieron leer los prompts recientes: %s", exc)
+        return []
+
+
 def build_llm_prompt(
     items: list[dict[str, Any]], fecha_legible: str, target_cards: int
 ) -> str:
@@ -1163,7 +1200,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
     "nivel": "Escolar | Universitario | Transversal",
     "estrategia": "Una de las seis estrategias del libro El Docente Aumentado (ver regla 10) o cadena vacía",
     "resumen": "Resumen de entre 35 y 45 palabras, oración completa y clara, que NUNCA termine en puntos suspensivos (...).",
-    "en_el_aula": "Acción práctica concreta para aplicar en clase en máximo 18 palabras.",
+    "en_el_aula": "Acción práctica concreta para aplicar en clase en máximo 18 palabras, dirigida al docente de tú (ej. Pide a tus estudiantes...).",
     "fuente_nombre": "Nombre claro de la fuente original",
     "url_verificada": "URL exacta tomada del ítem de entrada",
     "svg_tipo": "tres_niveles | circulo_central | dos_nodos | caja_dato",
@@ -1215,6 +1252,9 @@ REGLAS OBLIGATORIAS:
    - "Sintaxis de la IA": instrucciones claras a la IA con contexto, objetivos, restricciones y criterios de calidad.
    - "Equipos profesionales": coordinar personas y herramientas de IA con roles y puntos de revisión.
    - "Docente aumentado": integrar lo anterior en una rutina docente propia y medir su efecto.
+
+11. `prompt_del_dia` debe aportar algo distinto a los prompts recientes. No repitas su tema ni su título y alterna la categoría: {json.dumps(prompts_recientes(), ensure_ascii=False)}
+12. Escribe en español correcto, con todas las tildes y eñes, también en los títulos.
 
 ÍTEMS VERIFICADOS DE ENTRADA:
 {json.dumps(compact_items, ensure_ascii=False, indent=2)}
@@ -1394,11 +1434,10 @@ def validate_and_normalize_edition(
         seccion = normalize_whitespace(str(piece.get("seccion") or "Pedagogía"))
         nivel = normalize_whitespace(str(piece.get("nivel") or "Transversal"))
         estrategia = normalizar_estrategia(piece.get("estrategia"))
-        resumen = _sanitize_summary(str(piece.get("resumen") or ""))
-        en_el_aula = _sanitize_max_words(str(piece.get("en_el_aula") or ""), 18)
-        fuente_nombre = normalize_whitespace(
-            str(piece.get("fuente_nombre") or "Fuente verificada")
-        )
+        titulo = corregir_tildes(titulo)
+        resumen = corregir_tildes(_sanitize_summary(str(piece.get("resumen") or "")))
+        en_el_aula = corregir_tildes(_sanitize_max_words(str(piece.get("en_el_aula") or ""), 18))
+        fuente_nombre = limpiar_fuente(str(piece.get("fuente_nombre") or "Fuente verificada"))
 
         svg_tipo = str(piece.get("svg_tipo") or "").strip()
         if svg_tipo not in VALID_SVG_TYPES:
@@ -1508,370 +1547,25 @@ def validate_and_normalize_edition(
 
 
 # =============================================================================
-# FASE C: PLANTILLAS SVG PARAMÉTRICAS (CERO SVG GENERADO POR IA)
-# =============================================================================
-
-
-def _wrap_svg_label(label: str, max_chars_per_line: int) -> list[str]:
-    clean = normalize_whitespace(label)
-    if len(clean) <= max_chars_per_line:
-        return [clean]
-
-    words = clean.split()
-    lines: list[str] = []
-    current = ""
-    for word in words:
-        if not current:
-            current = word
-        elif len(current) + 1 + len(word) <= max_chars_per_line:
-            current = f"{current} {word}"
-        else:
-            lines.append(current)
-            current = word
-    if current:
-        lines.append(current)
-
-    if len(lines) > 2:
-        lines = [lines[0], " ".join(lines[1:])]
-    return [line[: max_chars_per_line + 4] for line in lines]
-
-
-def _svg_centered_text(
-    x: float,
-    y: float,
-    label: str,
-    max_chars: int,
-    font_size: float,
-    fill: str = PALETTE["white"],
-    font_weight: str = "700",
-) -> str:
-    lines = _wrap_svg_label(label, max_chars)
-    longest = max((len(line) for line in lines), default=1)
-    adjusted_size = font_size
-    if longest > max_chars:
-        adjusted_size = max(font_size * (max_chars / longest), font_size * 0.78)
-
-    line_height = adjusted_size * 1.25
-    start_y = y - ((len(lines) - 1) * line_height) / 2.0
-
-    tspans = []
-    for idx, line in enumerate(lines):
-        dy = "0" if idx == 0 else f"{line_height:.1f}"
-        tspans.append(
-            f'<tspan x="{x:.1f}" dy="{dy}">{html.escape(line, quote=True)}</tspan>'
-        )
-
-    return (
-        f'<text x="{x:.1f}" y="{start_y:.1f}" fill="{fill}" '
-        f'font-family="Montserrat, Arial, sans-serif" '
-        f'font-size="{adjusted_size:.1f}" font-weight="{font_weight}" '
-        f'text-anchor="middle" dominant-baseline="central">'
-        f'{"".join(tspans)}</text>'
-    )
-
-
-def render_svg(svg_tipo: str, labels: list[str], is_hero: bool = False) -> str:
-    """Genera un diagrama SVG editorial plano en formato 16:9 sin texto desbordado."""
-    safe_labels = _sanitize_svg_labels(labels, "Docencia aumentada")
-    l1, l2, l3 = safe_labels[0], safe_labels[1], safe_labels[2]
-    kind = svg_tipo if svg_tipo in VALID_SVG_TYPES else "tres_niveles"
-
-    w, h = (480, 270) if is_hero else (320, 180)
-    s = 1.5 if is_hero else 1.0  # Factor de escala proporcional 480/320 = 1.5
-
-    bg = PALETTE["bg"]
-    blue = PALETTE["blue"]
-    cyan = PALETTE["cyan"]
-    teal = PALETTE["teal"]
-    coral = PALETTE["coral"]
-    white = PALETTE["white"]
-
-    # Marco base plano con sutil geometría editorial
-    inner = [
-        f'<rect width="{w}" height="{h}" rx="12" fill="{bg}"/>',
-        f'<rect x="{10*s:.1f}" y="{10*s:.1f}" width="{w-20*s:.1f}" height="{h-20*s:.1f}" '
-        f'rx="12" fill="none" stroke="{blue}" stroke-width="1" stroke-opacity="0.55"/>',
-    ]
-
-    if kind == "tres_niveles":
-        # Tres niveles escalonados ascendentes con acentos sólidos
-        tiers = [
-            (28 * s, 26 * s, 168 * s, 36 * s, cyan, bg, "01", l1),
-            (66 * s, 72 * s, 184 * s, 36 * s, teal, bg, "02", l2),
-            (104 * s, 118 * s, 188 * s, 36 * s, blue, white, "03", l3),
-        ]
-        # Línea vertical guía a la izquierda
-        inner.append(
-            f'<line x1="{20*s:.1f}" y1="{44*s:.1f}" x2="{20*s:.1f}" y2="{136*s:.1f}" '
-            f'stroke="{coral}" stroke-width="{2*s:.1f}" stroke-linecap="round"/>'
-        )
-        for tx, ty, tw, th, fill_c, text_c, num, lbl in tiers:
-            cy = ty + th / 2.0
-            inner.append(
-                f'<circle cx="{20*s:.1f}" cy="{cy:.1f}" r="{4*s:.1f}" fill="{coral}"/>'
-            )
-            inner.append(
-                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tw:.1f}" height="{th:.1f}" '
-                f'rx="12" fill="{fill_c}"/>'
-            )
-            inner.append(
-                f'<text x="{tx + 18*s:.1f}" y="{cy:.1f}" fill="{text_c}" '
-                f'fill-opacity="0.72" font-family="Montserrat, Arial, sans-serif" '
-                f'font-size="{10*s:.1f}" font-weight="800" text-anchor="middle" '
-                f'dominant-baseline="central">{num}</text>'
-            )
-            inner.append(
-                _svg_centered_text(
-                    tx + tw * 0.56,
-                    cy,
-                    lbl,
-                    max_chars=16,
-                    font_size=11.5 * s,
-                    fill=text_c,
-                )
-            )
-
-    elif kind == "circulo_central":
-        # Nodo central conectado con dos satélites laterales simétricos
-        cx, cy = w / 2.0, h / 2.0
-        r_main = 42 * s
-        sat_w, sat_h = 92 * s, 44 * s
-        left_x = 18 * s
-        right_x = w - 18 * s - sat_w
-        sat_y = cy - sat_h / 2.0
-
-        # Anillo orbital decorativo y conectores
-        inner.append(
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{62*s:.1f}" fill="none" '
-            f'stroke="{blue}" stroke-width="{1.2*s:.1f}" stroke-opacity="0.8"/>'
-        )
-        inner.append(
-            f'<line x1="{left_x + sat_w:.1f}" y1="{cy:.1f}" x2="{cx - r_main:.1f}" '
-            f'y2="{cy:.1f}" stroke="{teal}" stroke-width="{2.5*s:.1f}"/>'
-        )
-        inner.append(
-            f'<line x1="{cx + r_main:.1f}" y1="{cy:.1f}" x2="{right_x:.1f}" '
-            f'y2="{cy:.1f}" stroke="{coral}" stroke-width="{2.5*s:.1f}"/>'
-        )
-
-        # Satélite izquierdo
-        inner.append(
-            f'<rect x="{left_x:.1f}" y="{sat_y:.1f}" width="{sat_w:.1f}" '
-            f'height="{sat_h:.1f}" rx="12" fill="{blue}" stroke="{teal}" '
-            f'stroke-width="{2*s:.1f}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                left_x + sat_w / 2.0,
-                cy,
-                l2,
-                max_chars=12,
-                font_size=10.5 * s,
-                fill=white,
-            )
-        )
-
-        # Satélite derecho
-        inner.append(
-            f'<rect x="{right_x:.1f}" y="{sat_y:.1f}" width="{sat_w:.1f}" '
-            f'height="{sat_h:.1f}" rx="12" fill="{blue}" stroke="{coral}" '
-            f'stroke-width="{2*s:.1f}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                right_x + sat_w / 2.0,
-                cy,
-                l3,
-                max_chars=12,
-                font_size=10.5 * s,
-                fill=white,
-            )
-        )
-
-        # Círculo central
-        inner.append(
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r_main:.1f}" '
-            f'fill="{blue}" stroke="{cyan}" stroke-width="{3.5*s:.1f}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                cx, cy, l1, max_chars=11, font_size=11.5 * s, fill=white
-            )
-        )
-
-    elif kind == "dos_nodos":
-        # Dos bloques comparativos unidos por un puente editorial central
-        box_w, box_h = 116 * s, 82 * s
-        left_x = 22 * s
-        right_x = w - 22 * s - box_w
-        box_y = 26 * s
-        bridge_w, bridge_h = 152 * s, 32 * s
-        bridge_x = (w - bridge_w) / 2.0
-        bridge_y = h - 22 * s - bridge_h
-
-        # Conectores desde ambos nodos al puente inferior
-        inner.append(
-            f'<line x1="{left_x + box_w/2:.1f}" y1="{box_y + box_h:.1f}" '
-            f'x2="{left_x + box_w/2:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
-            f'stroke="{cyan}" stroke-width="{2*s:.1f}"/>'
-        )
-        inner.append(
-            f'<line x1="{left_x + box_w/2:.1f}" y1="{bridge_y + bridge_h/2:.1f}" '
-            f'x2="{bridge_x:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
-            f'stroke="{cyan}" stroke-width="{2*s:.1f}"/>'
-        )
-        inner.append(
-            f'<line x1="{right_x + box_w/2:.1f}" y1="{box_y + box_h:.1f}" '
-            f'x2="{right_x + box_w/2:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
-            f'stroke="{teal}" stroke-width="{2*s:.1f}"/>'
-        )
-        inner.append(
-            f'<line x1="{bridge_x + bridge_w:.1f}" y1="{bridge_y + bridge_h/2:.1f}" '
-            f'x2="{right_x + box_w/2:.1f}" y2="{bridge_y + bridge_h/2:.1f}" '
-            f'stroke="{teal}" stroke-width="{2*s:.1f}"/>'
-        )
-        # Línea horizontal entre nodos
-        inner.append(
-            f'<line x1="{left_x + box_w:.1f}" y1="{box_y + box_h/2:.1f}" '
-            f'x2="{right_x:.1f}" y2="{box_y + box_h/2:.1f}" '
-            f'stroke="{coral}" stroke-width="{2.5*s:.1f}" stroke-dasharray="{4*s:.1f} {4*s:.1f}"/>'
-        )
-
-        # Nodo izquierdo
-        inner.append(
-            f'<rect x="{left_x:.1f}" y="{box_y:.1f}" width="{box_w:.1f}" '
-            f'height="{box_h:.1f}" rx="12" fill="{blue}"/>'
-        )
-        inner.append(
-            f'<rect x="{left_x + 16*s:.1f}" y="{box_y + 10*s:.1f}" width="{box_w - 32*s:.1f}" '
-            f'height="{4*s:.1f}" rx="{2*s:.1f}" fill="{cyan}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                left_x + box_w / 2.0,
-                box_y + box_h * 0.56,
-                l1,
-                max_chars=13,
-                font_size=11.5 * s,
-                fill=white,
-            )
-        )
-
-        # Nodo derecho
-        inner.append(
-            f'<rect x="{right_x:.1f}" y="{box_y:.1f}" width="{box_w:.1f}" '
-            f'height="{box_h:.1f}" rx="12" fill="{blue}"/>'
-        )
-        inner.append(
-            f'<rect x="{right_x + 16*s:.1f}" y="{box_y + 10*s:.1f}" width="{box_w - 32*s:.1f}" '
-            f'height="{4*s:.1f}" rx="{2*s:.1f}" fill="{teal}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                right_x + box_w / 2.0,
-                box_y + box_h * 0.56,
-                l2,
-                max_chars=13,
-                font_size=11.5 * s,
-                fill=white,
-            )
-        )
-
-        # Puente inferior (l3)
-        inner.append(
-            f'<rect x="{bridge_x:.1f}" y="{bridge_y:.1f}" width="{bridge_w:.1f}" '
-            f'height="{bridge_h:.1f}" rx="12" fill="{coral}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                bridge_x + bridge_w / 2.0,
-                bridge_y + bridge_h / 2.0,
-                l3,
-                max_chars=18,
-                font_size=10.5 * s,
-                fill=white,
-            )
-        )
-
-    else:  # caja_dato
-        # Caja protagonista superior + dos indicadores inferiores
-        pad = 22 * s
-        top_w = w - 2 * pad
-        top_h = 68 * s
-        top_y = 22 * s
-
-        inner.append(
-            f'<rect x="{pad:.1f}" y="{top_y:.1f}" width="{top_w:.1f}" '
-            f'height="{top_h:.1f}" rx="12" fill="{blue}"/>'
-        )
-        inner.append(
-            f'<rect x="{pad + 18*s:.1f}" y="{top_y + 10*s:.1f}" width="{44*s:.1f}" '
-            f'height="{4*s:.1f}" rx="{2*s:.1f}" fill="{cyan}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                w / 2.0,
-                top_y + top_h * 0.56,
-                l1,
-                max_chars=22,
-                font_size=14.5 * s,
-                fill=white,
-                font_weight="800",
-            )
-        )
-
-        gap = 14 * s
-        sub_w = (top_w - gap) / 2.0
-        sub_h = 54 * s
-        sub_y = top_y + top_h + 14 * s
-
-        # Sub-caja izquierda (teal)
-        inner.append(
-            f'<rect x="{pad:.1f}" y="{sub_y:.1f}" width="{sub_w:.1f}" '
-            f'height="{sub_h:.1f}" rx="12" fill="{teal}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                pad + sub_w / 2.0,
-                sub_y + sub_h / 2.0,
-                l2,
-                max_chars=14,
-                font_size=11 * s,
-                fill=bg,
-                font_weight="700",
-            )
-        )
-
-        # Sub-caja derecha (coral)
-        right_sub_x = pad + sub_w + gap
-        inner.append(
-            f'<rect x="{right_sub_x:.1f}" y="{sub_y:.1f}" width="{sub_w:.1f}" '
-            f'height="{sub_h:.1f}" rx="12" fill="{coral}"/>'
-        )
-        inner.append(
-            _svg_centered_text(
-                right_sub_x + sub_w / 2.0,
-                sub_y + sub_h / 2.0,
-                l3,
-                max_chars=14,
-                font_size=11 * s,
-                fill=white,
-                font_weight="700",
-            )
-        )
-
-    aria_label = html.escape(f"{l1} · {l2} · {l3}", quote=True)
-    svg_body = "".join(inner)
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
-        f'width="100%" height="100%" role="img" aria-label="{aria_label}">'
-        f"{svg_body}</svg>"
-    )
-
-
-# =============================================================================
 # FASE D: GENERACIÓN DE ARCHIVOS HTML, HEMEROTECA, /es/ Y feed.xml
 # =============================================================================
+
+
+ICONOS_SECCION = (
+    ("evaluac", "evaluacion"),
+    ("estrategia", "estrategia"),
+    ("politica", "politica"),
+    ("didactica", "foco"),
+    ("investigac", "investigacion"),
+    ("tecnolog", "laptop"),
+    ("herramienta", "laptop"),
+    ("comunidad", "personas"),
+)
+
+
+def icono_seccion(seccion: str) -> str:
+    clave = _clave_estrategia(seccion)
+    return next((icono for raiz, icono in ICONOS_SECCION if raiz in clave), "libro")
 
 
 def build_jinja_env() -> Environment:
@@ -1880,6 +1574,7 @@ def build_jinja_env() -> Environment:
         autoescape=select_autoescape(["html", "xml"]),
     )
     env.globals["enlace_comunidad"] = enlace_comunidad
+    env.globals["icono_seccion"] = icono_seccion
     env.globals["sitio_movimiento_url"] = SITIO_MOVIMIENTO_URL
     env.globals["slack_url"] = SLACK_COMUNIDAD_URL
     env.globals["telegram_url"] = TELEGRAM_COMUNIDAD_URL
@@ -1903,25 +1598,36 @@ def collect_archived_editions() -> list[dict[str, Any]]:
                     return normalize_whitespace(tag["content"])
                 return default
 
-            fecha_legible = meta_val("edition-date-legible", date_iso)
             headline = meta_val("edition-headline")
             if not headline and soup.find("h1"):
                 headline = normalize_whitespace(soup.find("h1").get_text(" ", strip=True))
-            if not headline:
-                headline = f"Edición del {date_iso}"
 
+            # Datos completos de la edición (lecturas, fuentes y prompt) incrustados en la página.
+            datos: dict[str, Any] = {}
+            bloque = soup.find("script", id="edicion-datos")
+            if bloque and bloque.string:
+                datos = json.loads(bloque.string)
+            tarjetas = datos.get("tarjetas") or []
+            piezas = ([datos["apertura"]] if datos.get("apertura") else []) + tarjetas
+            prompt = datos.get("prompt_del_dia") or {}
             seccion = meta_val("edition-section", "Edición diaria")
-            resumen = meta_val("edition-summary", "")
-            count = meta_val("edition-count", "")
 
             editions.append(
                 {
                     "fecha_iso": date_iso,
-                    "fecha_legible": fecha_legible,
-                    "titulo": headline,
-                    "seccion": seccion,
-                    "resumen": resumen,
-                    "piezas": count,
+                    "fecha_legible": meta_val("edition-date-legible", date_iso),
+                    "mes_corto": SPANISH_MONTHS[int(date_iso[5:7])][:3],
+                    "numero": numero_edicion(date_iso),
+                    "titulo": headline or f"Edición del {date_iso}",
+                    "resumen": meta_val("edition-summary", ""),
+                    "piezas": meta_val("edition-count", ""),
+                    "secciones": list(dict.fromkeys([seccion] + [p["seccion"] for p in piezas])),
+                    "titulos": [t["titulo"] for t in tarjetas],
+                    "prompt": prompt,
+                    "buscar": " ".join(
+                        [date_iso, prompt.get("titulo", "")]
+                        + [f"{p['titulo']} {p['fuente_nombre']} {p['seccion']} {p['nivel']}" for p in piezas]
+                    ),
                     "href": f"ediciones/{html_file.name}",
                 }
             )
@@ -1929,6 +1635,26 @@ def collect_archived_editions() -> list[dict[str, Any]]:
             logger.warning("No se pudo indexar %s en hemeroteca: %s", html_file.name, exc)
 
     return editions
+
+
+def write_hemeroteca(env: Environment, year: int) -> None:
+    ediciones = collect_archived_editions()
+    conteo: dict[str, int] = {}
+    for ed in ediciones:
+        for s in ed["secciones"]:
+            conteo[s] = conteo.get(s, 0) + 1
+    prompts = [{**ed["prompt"], "numero": ed["numero"]} for ed in ediciones if ed["prompt"].get("instruccion")]
+    html_out = env.get_template("hemeroteca_template.html").render(
+        site_url=SITE_URL,
+        ediciones=ediciones,
+        total_ediciones=len(ediciones),
+        total_lecturas=sum(int(ed["piezas"] or 0) for ed in ediciones),
+        total_prompts=len(prompts),
+        secciones=sorted(conteo, key=lambda s: -conteo[s])[:6],
+        prompts=prompts[:30],
+        year=year,
+    )
+    (ROOT_DIR / "hemeroteca.html").write_text(html_out, encoding="utf-8")
 
 
 def write_es_redirect() -> None:
@@ -2284,16 +2010,11 @@ def send_doppler_campaign(
 def generate_site_files(
     edition: dict[str, Any], fecha_iso: str, now_local: datetime
 ) -> tuple[str, dict[str, Any]]:
-    # Inyectar SVGs paramétricos en apertura y tarjetas
-    edition["apertura"]["svg_html"] = render_svg(
-        edition["apertura"]["svg_tipo"],
-        edition["apertura"]["svg_labels"],
-        is_hero=True,
-    )
-    for card in edition["tarjetas"]:
-        card["svg_html"] = render_svg(
-            card["svg_tipo"], card["svg_labels"], is_hero=False
-        )
+    datos_edicion = {
+        "fecha_legible": edition["fecha_legible"],
+        "numero": numero_edicion(fecha_iso),
+        **{k: edition[k] for k in ("apertura", "tarjetas", "prompt_del_dia", "whatsapp_capsula")},
+    }
 
     env = build_jinja_env()
     page_template = env.get_template("template.html")
@@ -2308,6 +2029,7 @@ def generate_site_files(
         "prompt_del_dia": edition["prompt_del_dia"],
         "whatsapp_capsula": edition["whatsapp_capsula"],
         "year": now_local.year,
+        "datos_edicion": datos_edicion,
     }
 
     # 1. Portada raíz: index.html
@@ -2328,16 +2050,7 @@ def generate_site_files(
     (EDICIONES_DIR / f"{fecha_iso}.html").write_text(archive_html, encoding="utf-8")
 
     # 3. Hemeroteca: hemeroteca.html
-    editions_list = collect_archived_editions()
-    hemeroteca_template = env.get_template("hemeroteca_template.html")
-    hemeroteca_html = hemeroteca_template.render(
-        site_url=SITE_URL,
-        fecha_legible=edition["fecha_legible"],
-        ediciones=editions_list,
-        total_ediciones=len(editions_list),
-        year=now_local.year,
-    )
-    (ROOT_DIR / "hemeroteca.html").write_text(hemeroteca_html, encoding="utf-8")
+    write_hemeroteca(env, now_local.year)
 
     # 4. Redirección /es/index.html
     write_es_redirect()

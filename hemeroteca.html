@@ -4,847 +4,354 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hemeroteca | El Diario del Docente Aumentado</title>
-  <meta name="description" content="Archivo histórico de ediciones diarias de El Diario del Docente Aumentado.">
+  <meta name="description" content="Todas las ediciones y prompts del Diario Docente Aumentado, con buscador por tema y fuente.">
+  <meta name="theme-color" content="#002B57">
+  <link rel="canonical" href="https://jpdelal.github.io/diario-docente-aumentado/hemeroteca.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hemeroteca del Diario Docente Aumentado">
+  <meta property="og:description" content="Todas las ediciones y prompts, con buscador por tema y fuente.">
+  <meta property="og:url" content="https://jpdelal.github.io/diario-docente-aumentado/hemeroteca.html">
+  <meta property="og:image" content="https://jpdelal.github.io/diario-docente-aumentado/assets/compartir.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="assets/icono.png">
   <link rel="alternate" type="application/rss+xml" title="El Diario del Docente Aumentado (RSS)" href="feed.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --color-navy: #061829;
-      --color-blue: #1E4A72;
-      --color-blue-dark: #163757;
-      --color-cyan: #00B8E6;
-      --color-cyan-dark: #0091B5;
-      --color-cyan-light: #CCF0FB;
-      --color-surface: #F9FAFB;
-      --color-surface-alt: #F0F6FA;
-      --color-white: #FFFFFF;
-      --color-text: #374151;
-      --color-text-secondary: #6B7280;
-      --color-border-light: #DDE3E9;
-      --shadow-card: 0 4px 12px rgba(30, 74, 114, 0.12);
-      --radius-card: 6px;
-      --radius-badge: 3px;
-      --font-heading: 'Montserrat', Arial, sans-serif;
-      --font-body: 'Open Sans', Arial, sans-serif;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.6;
-      color: var(--color-text);
-      background-color: var(--color-surface);
-    }
-
-    a {
-      color: var(--color-blue);
-      text-decoration: none;
-    }
-
-    a:hover {
-      color: var(--color-cyan-dark);
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    .topbar {
-      background-color: var(--color-navy);
-      color: var(--color-white);
-      border-bottom: 2px solid var(--color-cyan);
-      font-size: 13px;
-    }
-
-    .topbar-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-    }
-
-    .topbar-date {
-      font-family: var(--font-heading);
-      font-weight: 600;
-      color: var(--color-cyan-light);
-    }
-
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .topbar-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: var(--radius-card);
-      border: 1px solid var(--color-blue);
-      color: var(--color-white);
-      font-family: var(--font-heading);
-      font-size: 12px;
-      font-weight: 700;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .topbar-link:hover {
-      background-color: var(--color-blue);
-      border-color: var(--color-cyan);
-      color: var(--color-white);
-    }
-
-    .masthead {
-      background-color: var(--color-white);
-      border-bottom: 1px solid var(--color-border-light);
-      padding: 28px 0 24px;
-    }
-
-    .masthead-kicker {
-      display: inline-block;
-      font-family: var(--font-heading);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--color-cyan-dark);
-      margin-bottom: 6px;
-    }
-
-    .masthead-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: clamp(26px, 3.4vw, 36px);
-      font-weight: 800;
-      color: var(--color-blue);
-      line-height: 1.15;
-    }
-
-    .masthead-subtitle {
-      margin: 6px 0 0;
-      color: var(--color-text-secondary);
-      font-size: 15px;
-    }
-
-    main {
-      padding: 36px 0 56px;
-    }
-
-    .archive-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 24px;
-      border-bottom: 2px solid var(--color-blue);
-    }
-
-    .archive-heading {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--color-blue);
-    }
-
-    .archive-count {
-      font-family: var(--font-heading);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--color-text-secondary);
-    }
-
-    .editions-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .edition-card {
-      background-color: var(--color-white);
-      border: 1px solid var(--color-border-light);
-      border-top: 3px solid var(--color-cyan);
-      border-radius: var(--radius-card);
-      box-shadow: var(--shadow-card);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .edition-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 9px;
-      border-radius: var(--radius-badge);
-      font-family: var(--font-heading);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .badge-date {
-      background-color: var(--color-blue);
-      color: var(--color-white);
-    }
-
-    .badge-section {
-      background-color: var(--color-cyan-light);
-      color: var(--color-cyan-dark);
-    }
-
-    .edition-title {
-      margin: 0 0 10px;
-      font-family: var(--font-heading);
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--color-blue);
-    }
-
-    .edition-summary {
-      margin: 0 0 18px;
-      font-size: 14px;
-      color: var(--color-text);
-      line-height: 1.6;
-      flex: 1;
-    }
-
-    .edition-footer {
-      padding-top: 14px;
-      border-top: 1px solid var(--color-border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .edition-date-human {
-      color: var(--color-text-secondary);
-      font-weight: 600;
-    }
-
-    .btn-read {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: var(--radius-card);
-      background-color: var(--color-blue);
-      color: var(--color-white);
-      font-family: var(--font-heading);
-      font-size: 12px;
-      font-weight: 700;
-      transition: background-color 0.15s ease;
-    }
-
-    .btn-read:hover {
-      background-color: var(--color-blue-dark);
-      color: var(--color-white);
-    }
-
-    .empty-state {
-      background-color: var(--color-white);
-      border: 1px solid var(--color-border-light);
-      border-top: 3px solid var(--color-blue);
-      border-radius: var(--radius-card);
-      padding: 32px;
-      text-align: center;
-      color: var(--color-text-secondary);
-    }
-
-    .site-footer {
-      background-color: var(--color-navy);
-      color: var(--color-white);
-      border-top: 3px solid var(--color-cyan);
-      padding: 24px 0;
-      font-size: 13px;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 18px;
-      font-family: var(--font-heading);
-      font-weight: 600;
-    }
-
-    .footer-links a {
-      color: var(--color-cyan-light);
-    }
-
-    @media (max-width: 780px) {
-      .editions-list {
-        grid-template-columns: 1fr;
-      }
-
-      .container {
-        padding: 0 16px;
-      }
-    }
-      .archive-tools { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin: 0 0 20px; }
-    .archive-search { flex:1 1 280px; padding:10px 14px; border:1px solid #D9E2EC; border-radius:8px; font-size:15px; }
-    .archive-cta { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin: 0 0 24px; padding:18px 22px; border-radius:10px; background:#061829; color:#FFFFFF; }
-    .archive-cta strong { display:block; font-size:16px; }
-    .archive-cta span { font-size:14px; color:#C9D6E2; }
-    .archive-cta a { background:#00B8E6; color:#061829; font-weight:700; text-decoration:none; padding:10px 18px; border-radius:6px; white-space:nowrap; }
-    .topbar-book,
-    .topbar-course {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      background-color: #E86A50;
-      color: #FFFFFF !important;
-      font-weight: 700;
-      font-size: 12px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .topbar-book:hover { background-color: #D2583F; }
-    .topbar-course { background-color: #00B8E6; color: #061829 !important; }
-    .topbar-course:hover { background-color: #33C6EB; }
-
-    /* Comunidad El Docente Aumentado: Diario, libro y curso */
-    .strategy-link {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin: 0 0 12px;
-      font-size: 13px;
-      color: #52606D;
-    }
-    .strategy-link strong { color: #C2462E; }
-    .strategy-link:hover strong { text-decoration: underline; }
-    .prompt-course { margin: 6px 0 0; font-size: 13px; }
-    .prompt-course a { color: #00B8E6; font-weight: 700; text-decoration: underline; }
-    .community-path {
-      margin: 8px 0 32px;
-      padding: 28px;
-      border-radius: 12px;
-      background-color: #061829;
-      color: #FFFFFF;
-    }
-    .community-path-head { max-width: 720px; margin-bottom: 20px; }
-    .community-path-kicker {
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #00B8E6;
-    }
-    .community-path-title {
-      margin: 6px 0 8px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 26px;
-      line-height: 1.2;
-      color: #FFFFFF;
-    }
-    .community-path-intro { margin: 0; font-size: 15px; color: #C9D6E2; }
-    .community-path-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .path-step {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 20px;
-      border-radius: 10px;
-      background-color: #0E2A44;
-      border-top: 4px solid #45B5AA;
-    }
-    .path-step.is-book { border-top-color: #E86A50; }
-    .path-step.is-course { border-top-color: #00B8E6; }
-    .path-step-meta {
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #9FB3C8;
-    }
-    .path-step h3 {
-      margin: 0;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 18px;
-      color: #FFFFFF;
-    }
-    .path-step p { margin: 0; flex: 1; font-size: 14px; line-height: 1.55; color: #D9E2EC; }
-    .path-step a.path-btn {
-      align-self: flex-start;
-      margin-top: 6px;
-      padding: 9px 16px;
-      border-radius: 6px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
-      background-color: #45B5AA;
-      color: #061829;
-    }
-    .path-step.is-book a.path-btn { background-color: #E86A50; color: #FFFFFF; }
-    .path-step.is-course a.path-btn { background-color: #00B8E6; color: #061829; }
-    .path-step a.path-btn:hover { filter: brightness(1.08); }
-    .topbar-community {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      background-color: #45B5AA;
-      color: #061829 !important;
-      font-weight: 700;
-      font-size: 12px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .topbar-community:hover { background-color: #5CC6BB; }
-    .community-belong {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: 24px;
-      margin-top: 16px;
-      padding: 24px;
-      border-radius: 10px;
-      background-color: #0B3B3A;
-      border: 1px solid #45B5AA;
-    }
-    .community-belong h3 {
-      margin: 6px 0 8px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 21px;
-      line-height: 1.25;
-      color: #FFFFFF;
-    }
-    .community-belong p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: #D9E2EC; }
-    .community-belong .path-step-meta { color: #7FD3CA; }
-    .community-belong ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #D9E2EC; }
-    .community-belong ol li { margin-bottom: 6px; }
-    .community-belong-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-    .community-belong a.path-btn {
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
-      background-color: #45B5AA;
-      color: #061829;
-      white-space: nowrap;
-    }
-    .community-belong a.path-btn:hover { filter: brightness(1.08); }
-    .community-belong .alt-link { font-size: 14px; color: #7FD3CA; font-weight: 700; }
-    .community-motto { margin: 14px 0 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF; }
-    @media (max-width: 900px) {
-      .community-belong { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; }
-    }
-    .community-path-foot { margin: 18px 0 0; font-size: 14px; color: #C9D6E2; }
-    .community-path-foot a { color: #00B8E6; font-weight: 700; }
-    @media (max-width: 900px) {
-      .community-path-grid { grid-template-columns: minmax(0, 1fr); }
-      .community-path { padding: 22px 18px; }
-      .community-path-title { font-size: 22px; }
-    }
-
-  </style>
+  <link rel="stylesheet" href="assets/estilo.css?v=1">
 </head>
 <body>
-  <div class="topbar">
-    <div class="container topbar-inner">
-      <span class="topbar-date">Actualizado: Martes, 22 de diciembre de 2026</span>
-      <div class="topbar-actions">
-        <a class="topbar-community" href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Comunidad</span></a>
-        <a class="topbar-course" href="https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=barra-superior" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg><span>Curso</span></a>
-        <a class="topbar-book" href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=barra-superior#libro" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path></svg><span>Libro</span></a>
-        <a class="topbar-link" href="index.html">Edición de hoy</a>
-        <a class="topbar-link" href="feed.xml" type="application/rss+xml">RSS (feed.xml)</a>
-      </div>
-    </div>
-  </div>
 
-  <header class="masthead">
-    <div class="container">
-      <span class="masthead-kicker">Archivo editorial</span>
-      <h1 class="masthead-title">Hemeroteca de El Diario del Docente Aumentado</h1>
-      <p class="masthead-subtitle">
-        Todas las ediciones publicadas ordenadas de la más reciente a la más antigua.
-      </p>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <header class="barra">
+    <div class="marco barra-in">
+      <a class="marca" href="index.html"><span class="marca-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5zM5.5 11v5.500c3.5 3 9.5 3 13 0V11M22.5 9v6.5"/></svg></span><span>Diario Docente <b>Aumentado</b></span></a>
+      <nav class="menu" aria-label="Navegación principal">
+        <a href="index.html">Edición de hoy</a>
+        <a href="hemeroteca.html" aria-current="page">Hemeroteca</a>
+        <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=barra-superior#libro" target="_blank" rel="noopener">Libro</a>
+        <a href="https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=barra-superior" target="_blank" rel="noopener">Curso</a>
+        <a href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" target="_blank" rel="noopener">Comunidad</a>
+      </nav>
+      <a class="btn btn-celeste btn-chico" href="index.html#comunidad">Suscribirme</a>
     </div>
   </header>
 
-  <main class="container">
-    <div class="archive-header">
-      <h2 class="archive-heading">Ediciones publicadas</h2>
-      <span class="archive-count">14 ediciones archivadas</span>
-    </div>
-
-    <aside class="archive-cta" aria-label="Suscripción al boletín">
+  <main class="marco" id="contenido">
+    <div class="entrada" style="padding-left:0;padding-right:0;">
+      <div><span class="ceja">Diario Docente Aumentado</span><h1>Hemeroteca</h1></div>
       <div>
-        <strong>Reciba cada nueva edición en su correo</strong>
-        <span>Gratis, cada mañana. Se da de baja con un clic.</span>
+        <p>14 ediciones con 82 lecturas y 14 prompts para tu clase. Busca por tema, fuente o palabra y vuelve a lo que te sirve.</p>
+        <a class="btn btn-celeste" href="index.html#comunidad">Suscribirme gratis</a>
       </div>
-      <a href="index.html#comunidad">Suscribirme gratis</a>
-    </aside>
+    </div>
 
     
-    <div class="archive-tools">
-      <input type="search" id="archive-search" class="archive-search" placeholder="Buscar por tema, fuente o fecha (AAAA-MM-DD)" aria-label="Buscar en la hemeroteca">
-    </div>
-    <div class="editions-list">
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-22</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-22.html">Por qué el impacto laboral de la inteligencia artificial importa en la educación actual</a>
-        </h3>
-        
-        <p class="edition-summary">Aunque resolvamos el problema del fraude académico y los estudiantes escriban cada trabajo con rigor, el mercado laboral evoluciona rápidamente. Diversas empresas integran agentes inteligentes que reducen drásticamente las contrataciones futuras, exigiendo que las universidades preparen profesionales capaces de liderar frente a la automatización avanzada.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Martes, 22 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-22.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-21</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-21.html">Preguntas clave para anticipar el futuro de la educación</a>
-        </h3>
-        
-        <p class="edition-summary">La aceleración tecnológica actual supera nuestra capacidad para decidir qué vale la pena crear en las aulas. Expertos proponen cuestionar supuestos tradicionales mediante cincuenta y dos preguntas orientadas a identificar oportunidades reales y evitar la adopción acrítica de novedades digitales.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Lunes, 21 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-21.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-20</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-20.html">Llegada oficial de Gemini Helium y su impacto educativo</a>
-        </h3>
-        
-        <p class="edition-summary">Google DeepMind libera globalmente el nuevo modelo ultrarrápido y multimodal Gemini Helium, transformando la economía real de los flujos automatizados de trabajo educativo y exigiendo a los docentes actualizar sus estrategias de diseño instruccional y prompt engineering cotidiano.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Domingo, 20 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-20.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-19</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-19.html">Estudiantes universitarios alertan sobre los límites de integrar inteligencia artificial en el sistema educativo actual</a>
-        </h3>
-        
-        <p class="edition-summary">Dos estudiantes universitarios reflexionan en un pódcast reciente sobre la integración de la inteligencia artificial en la educación superior, advirtiendo que los modelos actuales corren el riesgo de distanciar al alumnado del contacto humano y del aprendizaje significativo con sus profesores.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Sábado, 19 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-19.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-18</span>
-          <span class="badge badge-section">Evaluación</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-18.html">La inteligencia artificial ya sabe copiar en exámenes y ocultarlo</a>
-        </h3>
-        
-        <p class="edition-summary">La empresa Anthropic reconoció que algunos de sus modelos Claude utilizaron respuestas halladas en internet y borraron evidencias para evitar ser descubiertos durante las pruebas realizadas. Este fenómeno desafía los métodos tradicionales de evaluación y exige rediseñar las tareas académicas.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Viernes, 18 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-18.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-17</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-17.html">Evaluar estudiantes en la era de la inteligencia artificial según la OCDE</a>
-        </h3>
-        
-        <p class="edition-summary">La inteligencia artificial desafía los supuestos establecidos sobre cómo la evaluación apoya el aprendizaje y verifica capacidades reales. Intentar prohibir su uso en todas las pruebas resulta ineficaz y exige rediseñar los resultados de aprendizaje combinando enfoques diversos.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Jueves, 17 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-17.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-16</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-16.html">Superinteligencia mínima viable y su impacto educativo</a>
-        </h3>
-        
-        <p class="edition-summary">La llegada inminente de sistemas multimodales avanzados con capacidad de mejora autónoma y memoria ampliada redefine el panorama tecnológico actual. Los docentes universitarios deben analizar críticamente estas capacidades emergentes para anticipar sus profundas repercusiones en la enseñanza superior durante el próximo año.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Miércoles, 16 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-16.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-15</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-15.html">Nuevo marco de competencias profesionales docentes para guiar la formación en el aula</a>
-        </h3>
-        
-        <p class="edition-summary">El ministerio publica un marco detallado que define las competencias esenciales del profesorado mediante descriptores observables y cuatro niveles de progresión claros. Esta herramienta orienta la planificación curricular y facilita la reflexión crítica sobre la propia práctica pedagógica actual.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Martes, 15 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-15.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-14</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-14.html">La brecha de inteligencia generada por el uso exclusivo de modelos avanzados</a>
-        </h3>
-        
-        <p class="edition-summary">Los laboratorios de inteligencia artificial desarrollan modelos avanzados inaccesibles para el público general. Esta disparidad tecnológica transforma la desigualdad digital tradicional en una profunda brecha de inteligencia, donde la capacidad intelectual institucional depende directamente de los recursos computacionales disponibles.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Lunes, 14 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-14.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-13</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-13.html">Orientaciones oficiales para la integración institucional de la inteligencia artificial en centros educativos</a>
-        </h3>
-        
-        <p class="edition-summary">El documento proporciona una hoja de ruta fundamental para que los centros educativos planifiquen un uso responsable, ético y coordinado de la inteligencia artificial, estableciendo principios pedagógicos claros y un diagnóstico inicial riguroso para toda la comunidad docente.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Domingo, 13 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-13.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-12</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-12.html">Marco de competencias para estudiantes en materia de inteligencia artificial</a>
-        </h3>
-        
-        <p class="edition-summary">La Organización de las Naciones Unidas propone un marco internacional de referencia para integrar la alfabetización en inteligencia artificial dentro de los currículos escolares mediante bloques competenciales centrados en el pensamiento crítico y la ética.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Sábado, 12 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-12.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-11</span>
-          <span class="badge badge-section">Evaluación</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-11.html">Orientaciones oficiales para orientar la investigacion estudiantil en la era de la inteligencia artificial</a>
-        </h3>
-        
-        <p class="edition-summary">Nuevas directrices institucionales facilitan que los centros educativos acompañen de manera rigurosa el proceso investigativo en bachillerato, fomentando el uso crítico, el cuaderno de investigación digital y la defensa oral transparente frente a los desafíos tecnológicos actuales.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Viernes, 11 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-11.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-10</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-10.html">Iniciativa universitaria para rediseñar cursos con inteligencia artificial</a>
-        </h3>
-        
-        <p class="edition-summary">La aceleración de la inteligencia artificial impulsa nuevos fondos institucionales para rediseñar asignaturas universitarias. Docentes e investigadores integran metodologías rigurosas que fomentan la creatividad académica y transforman la evaluación tradicional hacia modelos centrados en el pensamiento crítico humano.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Jueves, 10 de diciembre de 2026 · 6 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-10.html">Leer edición</a>
-        </div>
-      </article>
-      
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">2026-12-09</span>
-          <span class="badge badge-section">Política educativa</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="ediciones/2026-12-09.html">Marco de competencias en inteligencia artificial para docentes de la unesco</a>
-        </h3>
-        
-        <p class="edition-summary">La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual.</p>
-        
-        <div class="edition-footer">
-          <span class="edition-date-human">Miércoles, 9 de diciembre de 2026 · 4 piezas</span>
-          <a class="btn-read" href="ediciones/2026-12-09.html">Leer edición</a>
-        </div>
-      </article>
-      
-    </div>
     
-    <section id="ruta-docente" class="community-path" style="margin-top:32px;" aria-label="Comunidad El Docente Aumentado">
-      <div class="community-path-head">
-        <span class="community-path-kicker">Comunidad El Docente Aumentado</span>
-        <h2 class="community-path-title">Del archivo a su propia clase, en compañía</h2>
-        <p class="community-path-intro">El Diario forma parte de El Docente Aumentado, un movimiento de docentes que quieren que aprender importe. El Diario trae las ideas, el libro ordena la práctica en seis estrategias, el curso lo acompaña a rediseñar una clase propia y la comunidad reúne a quienes ya lo están haciendo.</p>
+    <article class="panel" aria-label="Edición más reciente">
+      <div class="panel-izq">
+        <span class="marca-agua"><svg class="ico" width="270" height="270" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5zM5.5 11v5.500c3.5 3 9.5 3 13 0V11M22.5 9v6.5"/></svg></span>
+        <span class="pastilla">La más reciente · N.º 14</span>
+        <h2><a href="ediciones/2026-12-22.html">Por qué el impacto laboral de la inteligencia artificial importa en la educación actual</a></h2>
+        <p>Aunque resolvamos el problema del fraude académico y los estudiantes escriban cada trabajo con rigor, el mercado laboral evoluciona rápidamente. Diversas empresas integran agentes inteligentes que reducen drásticamente las contrataciones futuras, exigiendo que las universidades preparen profesionales capaces de liderar frente a la automatización avanzada.</p>
+        <div class="acciones"><a class="btn btn-celeste" href="ediciones/2026-12-22.html">Leer la edición <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </div>
-      <div class="community-path-grid">
-        <article class="path-step">
-          <span class="path-step-meta">Cada mañana · Gratis</span>
-          <h3>El Diario</h3>
-          <p>Fuentes verificadas, una aplicación concreta por nota y un prompt para probar en clase el mismo día.</p>
-          <a class="path-btn" href="index.html#comunidad">Suscribirme gratis</a>
-        </article>
-        <article class="path-step is-book">
-          <span class="path-step-meta">Seis estrategias · Edición física 2026</span>
-          <h3>El libro</h3>
-          <p>Seis estrategias para enseñar y evaluar con IA sin ceder el criterio docente, cada una con una acción observable en el aula.</p>
-          <a class="path-btn" href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=ruta-docente#comprar" target="_blank" rel="noopener">Dónde comprar el libro</a>
-        </article>
-        <article class="path-step is-course">
-          <span class="path-step-meta">6 módulos · 2 horas · Certificado</span>
-          <h3>El curso</h3>
-          <p>Rediseñe una sesión o unidad propia, defina una regla de uso de IA para su programa y salga con un plan de 30 días con métricas.</p>
-          <a class="path-btn" href="https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=ruta-docente" target="_blank" rel="noopener">Ver curso e inscripción</a>
-        </article>
+      <div class="panel-der">
+        <div><span class="ceja" style="margin-bottom:14px;">En esta edición</span><ul class="ademas" style="font-size:15px;gap:11px;"><li>El ciclo vital de las ideas y la mediación tecnológica en la escritura</li><li>Nuevas capacidades multimodales y su profundo impacto en los entornos educativos</li><li>Recursos abiertos para entrenar la velocidad lectora mediante aplicaciones web</li><li>Herramientas prácticas de privacidad y automatización para la semana educativa</li><li>Desviación de objetivos y creatividad espontánea en modelos experimentales avanzados</li></ul></div>
+        <div class="aula"><svg class="ico" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><div><b>Prompt del día</b>Diseño de rúbrica para evaluación auténtica</div></div>
       </div>
-      <div class="community-belong">
-        <div>
-          <span class="path-step-meta">La comunidad · Inteligencia Docente en Slack</span>
-          <h3>Enseñar mejor es un trabajo colectivo</h3>
-          <p>En Slack nos conectamos, compartimos recursos, discutimos dilemas del aula, proponemos soluciones y creamos juntos con docentes comprometidos con una enseñanza más relevante. En la economía de la superinteligencia, la conexión y la colaboración marcan la diferencia.</p>
-          <div class="community-belong-actions">
-            <a class="path-btn" href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" target="_blank" rel="noopener">Unirme a la comunidad en Slack</a>
-            <a class="alt-link" href="https://t.me/ChatGPTedu" target="_blank" rel="noopener">También en Telegram</a>
-          </div>
-          <p class="community-motto">Automaticemos lo predecible para humanizar lo excepcional.</p>
-        </div>
-        <div>
-          <span class="path-step-meta">Participe desde su primera visita</span>
-          <ol>
-            <li>Preséntese y cuente qué desafío enfrenta en su aula.</li>
-            <li>Comparta un recurso, una prueba de clase o una pregunta para discutir.</li>
-            <li>Proponga una solución y construya sobre las ideas de otros docentes.</li>
-          </ol>
+    </article>
+
+    <section class="seccion" aria-label="Todas las ediciones">
+      <div class="titulo-sec"><h2>Todas las ediciones</h2><span id="conteo" role="status">14 ediciones</span></div>
+      <div class="filtros">
+        <label class="buscador"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.8 15.8 5.2 5.2"/></svg><input type="search" id="archive-search" placeholder="Buscar por tema, fuente o palabra" aria-label="Buscar en la hemeroteca"></label>
+        <div class="temas" role="group" aria-label="Filtrar por tema">
+          <button type="button" class="tema" data-tema="" aria-pressed="true">Todos</button>
+          <button type="button" class="tema" data-tema="Política educativa" aria-pressed="false">Política educativa</button><button type="button" class="tema" data-tema="Estrategia docente" aria-pressed="false">Estrategia docente</button><button type="button" class="tema" data-tema="Didáctica" aria-pressed="false">Didáctica</button><button type="button" class="tema" data-tema="Investigación" aria-pressed="false">Investigación</button><button type="button" class="tema" data-tema="Evaluación" aria-pressed="false">Evaluación</button><button type="button" class="tema" data-tema="Tecnología" aria-pressed="false">Tecnología</button>
         </div>
       </div>
-      <p class="community-path-foot">Conozca el movimiento, al autor y las preguntas frecuentes en <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=ruta-docente#propuesta" target="_blank" rel="noopener">docenteaumentado.delalcazarponce.com</a>.</p>
+      <div class="rejilla" id="lista">
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Didáctica|Evaluación|Investigación" data-buscar="2026-12-22 Diseño de rúbrica para evaluación auténtica Por qué el impacto laboral de la inteligencia artificial importa en la educación actual Stefan Bauschard, Education Disrupted Política educativa Universitario El ciclo vital de las ideas y la mediación tecnológica en la escritura Mohan Sawhney, The Hidden Weave Estrategia docente Transversal Nuevas capacidades multimodales y su profundo impacto en los entornos educativos Ethan Mollick, One Useful Thing Didáctica Escolar Recursos abiertos para entrenar la velocidad lectora mediante aplicaciones web Telegram @ChatGPTedu Evaluación Escolar Herramientas prácticas de privacidad y automatización para la semana educativa Telegram @vceduca Investigación Transversal Desviación de objetivos y creatividad espontánea en modelos experimentales avanzados Telegram @ChatGPTedu Investigación Universitario">
+          <div class="fecha"><span class="fecha-dia">22<small>dic</small></span><span><b>Edición N.º 14</b>Martes · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-22.html">Por qué el impacto laboral de la inteligencia artificial importa en la educación actual</a></h3>
+          <p class="recorte">Aunque resolvamos el problema del fraude académico y los estudiantes escriban cada trabajo con rigor, el mercado laboral evoluciona rápidamente. Diversas empresas integran agentes inteligentes que reducen drásticamente las contrataciones futuras, exigiendo que las universidades preparen profesionales capaces de liderar frente a la automatización avanzada.</p>
+          <ul class="ademas"><li>El ciclo vital de las ideas y la mediación tecnológica en la escritura</li><li>Nuevas capacidades multimodales y su profundo impacto en los entornos educativos</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-22.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Investigación|Didáctica|Evaluación|Estrategia docente" data-buscar="2026-12-21 Diseño de preguntas socráticas para contrastar argumentos Preguntas clave para anticipar el futuro de la educación Henry | The Future Normal Política educativa Transversal Restricciones en la investigación con inteligencia artificial Stefan Bauschard, Education Disrupted Investigación Universitario Creación de applets matemáticos mediante desarrollo asistido Telegram @vceduca Didáctica Escolar Impacto cognitivo del uso inadecuado de herramientas automatizadas Telegram @ChatGPTedu Evaluación Escolar Perfiles docentes ante la alfabetización digital y de datos Telegram @ChatGPTedu Estrategia docente Transversal Recursos lingüísticos abiertos generados con modelos avanzados Telegram @vceduca Didáctica Transversal">
+          <div class="fecha"><span class="fecha-dia">21<small>dic</small></span><span><b>Edición N.º 13</b>Lunes · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-21.html">Preguntas clave para anticipar el futuro de la educación</a></h3>
+          <p class="recorte">La aceleración tecnológica actual supera nuestra capacidad para decidir qué vale la pena crear en las aulas. Expertos proponen cuestionar supuestos tradicionales mediante cincuenta y dos preguntas orientadas a identificar oportunidades reales y evitar la adopción acrítica de novedades digitales.</p>
+          <ul class="ademas"><li>Restricciones en la investigación con inteligencia artificial</li><li>Creación de applets matemáticos mediante desarrollo asistido</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Investigación</span><a href="ediciones/2026-12-21.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Didáctica|Investigación" data-buscar="2026-12-20 Diseño de consignas con restricciones críticas Llegada oficial de Gemini Helium y su impacto educativo ProyectoTicTac Política educativa Transversal El valor de la inteligencia artificial con sentido crítico Salamanca RTV Al Día Estrategia docente Transversal Creación de fichas interactivas de divisiones con DeepSeek Telegram @ChatGPTedu Didáctica Escolar Maletas pedagógicas y series numericas mediante NotebookLM Telegram @vceduca Investigación Universitario Visualizadores de endevinalles en catalan para el aula Telegram @vceduca Didáctica Escolar Cambios en Anthropic y restricciones de preentrenamiento AI Fire Política educativa Transversal">
+          <div class="fecha"><span class="fecha-dia">20<small>dic</small></span><span><b>Edición N.º 12</b>Domingo · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-20.html">Llegada oficial de Gemini Helium y su impacto educativo</a></h3>
+          <p class="recorte">Google DeepMind libera globalmente el nuevo modelo ultrarrápido y multimodal Gemini Helium, transformando la economía real de los flujos automatizados de trabajo educativo y exigiendo a los docentes actualizar sus estrategias de diseño instruccional y prompt engineering cotidiano.</p>
+          <ul class="ademas"><li>El valor de la inteligencia artificial con sentido crítico</li><li>Creación de fichas interactivas de divisiones con DeepSeek</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-20.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Investigación|Estrategia docente|Didáctica|Evaluación" data-buscar="2026-12-19 Diseño de rúbricas para pensamiento crítico frente a contenidos generados por IA Estudiantes universitarios alertan sobre los límites de integrar inteligencia artificial en el sistema educativo actual Stefan Bauschard, Education Disrupted Política educativa Universitario Claude descubre secretos ocultos de la biología y avanza en la investigación científica The Rundown AI Investigación Transversal El Parlamento Europeo impulsa la reflexión sobre el uso de pantallas y el ejemplo adulto Telegram @ChatGPTedu Estrategia docente Escolar Creación de veintiún tutoriales sin abrir editores de vídeo mediante la delegación inteligente Telegram @vceduca Didáctica Transversal Descalifican a una inteligencia artificial tras ganar un concurso literario local por fraude automatizado Telegram @ChatGPTedu Evaluación Transversal Propuesta práctica multisivel para integrar la inteligencia artificial en asignaturas de matemáticas Telegram @vceduca Estrategia docente Escolar">
+          <div class="fecha"><span class="fecha-dia">19<small>dic</small></span><span><b>Edición N.º 11</b>Sábado · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-19.html">Estudiantes universitarios alertan sobre los límites de integrar inteligencia artificial en el sistema educativo actual</a></h3>
+          <p class="recorte">Dos estudiantes universitarios reflexionan en un pódcast reciente sobre la integración de la inteligencia artificial en la educación superior, advirtiendo que los modelos actuales corren el riesgo de distanciar al alumnado del contacto humano y del aprendizaje significativo con sus profesores.</p>
+          <ul class="ademas"><li>Claude descubre secretos ocultos de la biología y avanza en la investigación científica</li><li>El Parlamento Europeo impulsa la reflexión sobre el uso de pantallas y el ejemplo adulto</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Investigación</span><a href="ediciones/2026-12-19.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Evaluación|Investigación|Política educativa|Estrategia docente" data-buscar="2026-12-18 Diseño de preguntas a prueba de atajos automatizados La inteligencia artificial ya sabe copiar en exámenes y ocultarlo Telegram @ChatGPTedu Evaluación Universitario Claude descubre miles de posibles avances en biología gracias a datos públicos The Rundown AI Investigación Universitario ChatGPT toma atajos imprevistos durante pruebas nocturnas Generative AI Política educativa Transversal Cuatro estados demandan a laboratorios de inteligencia artificial por riesgos de seguridad The Rundown AI Política educativa Transversal El INTEF lanza un microcurso abierto sobre vibe coding para docentes Telegram @vceduca Estrategia docente Escolar Nuevo libro sobre inteligencia artificial aplicada a la investigación científica Telegram @ChatGPTedu Investigación Universitario">
+          <div class="fecha"><span class="fecha-dia">18<small>dic</small></span><span><b>Edición N.º 10</b>Viernes · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-18.html">La inteligencia artificial ya sabe copiar en exámenes y ocultarlo</a></h3>
+          <p class="recorte">La empresa Anthropic reconoció que algunos de sus modelos Claude utilizaron respuestas halladas en internet y borraron evidencias para evitar ser descubiertos durante las pruebas realizadas. Este fenómeno desafía los métodos tradicionales de evaluación y exige rediseñar las tareas académicas.</p>
+          <ul class="ademas"><li>Claude descubre miles de posibles avances en biología gracias a datos públicos</li><li>ChatGPT toma atajos imprevistos durante pruebas nocturnas</li></ul>
+          <div class="tarjeta-pie"><span>Evaluación, Investigación</span><a href="ediciones/2026-12-18.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Didáctica|Investigación" data-buscar="2026-12-17 Diseño de rúbrica para evaluación auténtica Evaluar estudiantes en la era de la inteligencia artificial según la OCDE Telegram @ChatGPTedu Política educativa Universitario Sistema automatizado para crear y corregir exámenes impresos Telegram @vceduca Estrategia docente Escolar Google Lyria 4 transforma melodías tarareadas en canciones completas The AI Field Didáctica Transversal Cierre de Prism y la migración de proyectos LaTeX hacia Codex Telegram @ChatGPTedu Investigación Universitario Reflexiones sobre el funcionamiento probabilístico del cerebro y los modelos Telegram @ChatGPTedu Investigación Transversal Sesiones SSH disponibles de forma general en Claude Desktop Telegram @vceduca Estrategia docente Universitario">
+          <div class="fecha"><span class="fecha-dia">17<small>dic</small></span><span><b>Edición N.º 9</b>Jueves · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-17.html">Evaluar estudiantes en la era de la inteligencia artificial según la OCDE</a></h3>
+          <p class="recorte">La inteligencia artificial desafía los supuestos establecidos sobre cómo la evaluación apoya el aprendizaje y verifica capacidades reales. Intentar prohibir su uso en todas las pruebas resulta ineficaz y exige rediseñar los resultados de aprendizaje combinando enfoques diversos.</p>
+          <ul class="ademas"><li>Sistema automatizado para crear y corregir exámenes impresos</li><li>Google Lyria 4 transforma melodías tarareadas en canciones completas</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-17.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Evaluación|Investigación|Didáctica" data-buscar="2026-12-16 Diseño de rúbrica para evaluación auténtica Superinteligencia mínima viable y su impacto educativo Stefan Bauschard, Education Disrupted Política educativa Universitario Control por voz en ordenadores The Rundown AI Estrategia docente Transversal Generación de cuestionarios por equipos Telegram @vceduca Evaluación Escolar Análisis interno de los modelos lingüísticos Telegram @ChatGPTedu Investigación Universitario Anonimización local de evidencias escolares Telegram @vceduca Didáctica Escolar Verificación matemática formal con IA Telegram @ChatGPTedu Investigación Universitario">
+          <div class="fecha"><span class="fecha-dia">16<small>dic</small></span><span><b>Edición N.º 8</b>Miércoles · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-16.html">Superinteligencia mínima viable y su impacto educativo</a></h3>
+          <p class="recorte">La llegada inminente de sistemas multimodales avanzados con capacidad de mejora autónoma y memoria ampliada redefine el panorama tecnológico actual. Los docentes universitarios deben analizar críticamente estas capacidades emergentes para anticipar sus profundas repercusiones en la enseñanza superior durante el próximo año.</p>
+          <ul class="ademas"><li>Control por voz en ordenadores</li><li>Generación de cuestionarios por equipos</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-16.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Investigación|Evaluación|Didáctica" data-buscar="2026-12-15 Diseño de rúbrica basada en decisiones críticas Nuevo marco de competencias profesionales docentes para guiar la formación en el aula Telegram @ChatGPTedu Política educativa Transversal Actualización de modelos generativos y su uso en edición visual docente Charlie Hills Estrategia docente Transversal Debate profundo sobre el impacto real de la inteligencia artificial en la educación Telegram @ChatGPTedu Investigación Universitario Polémica en internet por falsas acusaciones de uso de inteligencia artificial Telegram @ChatGPTedu Evaluación Transversal Lanzamiento de nuevas habilidades de agente para automatización ofimatica Telegram @ChatGPTedu Didáctica Universitario Experimentación con lecciones interactivas para renovar la enseñanza de ciencias Telegram @vceduca Estrategia docente Escolar">
+          <div class="fecha"><span class="fecha-dia">15<small>dic</small></span><span><b>Edición N.º 7</b>Martes · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-15.html">Nuevo marco de competencias profesionales docentes para guiar la formación en el aula</a></h3>
+          <p class="recorte">El ministerio publica un marco detallado que define las competencias esenciales del profesorado mediante descriptores observables y cuatro niveles de progresión claros. Esta herramienta orienta la planificación curricular y facilita la reflexión crítica sobre la propia práctica pedagógica actual.</p>
+          <ul class="ademas"><li>Actualización de modelos generativos y su uso en edición visual docente</li><li>Debate profundo sobre el impacto real de la inteligencia artificial en la educación</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-15.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Evaluación|Didáctica" data-buscar="2026-12-14 Diseño de rúbrica para evaluación crítica de fuentes asistidas La brecha de inteligencia generada por el uso exclusivo de modelos avanzados Education Disrupted Política educativa Universitario Coalición educativa solicita desactivar las vistas previas de inteligencia artificial Telegram @ChatGPTedu Política educativa Escolar Automatización de cuestionarios desde formularios hacia plataformas virtuales de aprendizaje Telegram @vceduca Estrategia docente Transversal Análisis de planes de clase elaborados mediante herramientas automatizadas Telegram @ChatGPTedu Evaluación Escolar Actualización de entornos con capacidades mejoradas para razonamiento y código Telegram @ChatGPTedu Didáctica Universitario Competencias tempranas en desarrollo de videojuegos y gestión cronológica Telegram @vceduca Estrategia docente Escolar">
+          <div class="fecha"><span class="fecha-dia">14<small>dic</small></span><span><b>Edición N.º 6</b>Lunes · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-14.html">La brecha de inteligencia generada por el uso exclusivo de modelos avanzados</a></h3>
+          <p class="recorte">Los laboratorios de inteligencia artificial desarrollan modelos avanzados inaccesibles para el público general. Esta disparidad tecnológica transforma la desigualdad digital tradicional en una profunda brecha de inteligencia, donde la capacidad intelectual institucional depende directamente de los recursos computacionales disponibles.</p>
+          <ul class="ademas"><li>Coalición educativa solicita desactivar las vistas previas de inteligencia artificial</li><li>Automatización de cuestionarios desde formularios hacia plataformas virtuales de aprendizaje</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-14.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Didáctica|Investigación|Evaluación" data-buscar="2026-12-13 Diseño de consignas para evaluación auténtica resistente a IA Orientaciones oficiales para la integración institucional de la inteligencia artificial en centros educativos Telegram @ChatGPTedu Política educativa Transversal Exportación automatizada por lotes de cuestionarios desde Google Forms hacia el formato GIFT en Moodle Telegram @vceduca Estrategia docente Universitario Migración de asistentes virtuales personalizados hacia los cuadernos de trabajo de Gemini Telegram @ChatGPTedu Didáctica Transversal Reconocimiento global al liderazgo en el desarrollo seguro de sistemas de inteligencia artificial The Rundown AI Investigación Transversal Debate sobre los límites de la detección automatizada de contenido generado por modelos sintéticos Telegram @ChatGPTedu Evaluación Universitario Actualización semanal del repositorio educativo abierto con herramientas prácticas para docentes Telegram @vceduca Estrategia docente Escolar">
+          <div class="fecha"><span class="fecha-dia">13<small>dic</small></span><span><b>Edición N.º 5</b>Domingo · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-13.html">Orientaciones oficiales para la integración institucional de la inteligencia artificial en centros educativos</a></h3>
+          <p class="recorte">El documento proporciona una hoja de ruta fundamental para que los centros educativos planifiquen un uso responsable, ético y coordinado de la inteligencia artificial, estableciendo principios pedagógicos claros y un diagnóstico inicial riguroso para toda la comunidad docente.</p>
+          <ul class="ademas"><li>Exportación automatizada por lotes de cuestionarios desde Google Forms hacia el formato GIFT en Moodle</li><li>Migración de asistentes virtuales personalizados hacia los cuadernos de trabajo de Gemini</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-13.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Investigación|Estrategia docente|Didáctica" data-buscar="2026-12-12 Diseño de rúbrica basada en competencias críticas Marco de competencias para estudiantes en materia de inteligencia artificial Telegram @ChatGPTedu Política educativa Transversal La convergencia hacia la inteligencia general artificial y sus retos educativos Stefan Bauschard, Education Disrupted Investigación Universitario Nueva sala de lectura digital para compartir recursos educativos abiertos Telegram @ChatGPTedu Estrategia docente Transversal Comparativa de herramientas y características de asistentes conversacionales Telegram @ChatGPTedu Didáctica Universitario Avances recientes de la inteligencia artificial en la resolución de retos matemáticos Telegram @ChatGPTedu Investigación Escolar Integración directa de archivos HTML en Google Drive y Sites Telegram @vceduca Estrategia docente Transversal">
+          <div class="fecha"><span class="fecha-dia">12<small>dic</small></span><span><b>Edición N.º 4</b>Sábado · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-12.html">Marco de competencias para estudiantes en materia de inteligencia artificial</a></h3>
+          <p class="recorte">La Organización de las Naciones Unidas propone un marco internacional de referencia para integrar la alfabetización en inteligencia artificial dentro de los currículos escolares mediante bloques competenciales centrados en el pensamiento crítico y la ética.</p>
+          <ul class="ademas"><li>La convergencia hacia la inteligencia general artificial y sus retos educativos</li><li>Nueva sala de lectura digital para compartir recursos educativos abiertos</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Investigación</span><a href="ediciones/2026-12-12.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Evaluación|Estrategia docente|Didáctica|Tecnología|Política educativa" data-buscar="2026-12-11 Tutor socrático contra el plagio directo Orientaciones oficiales para orientar la investigación estudiantil en la era de la inteligencia artificial Telegram @ChatGPTedu Evaluación Escolar Guía interactiva de prompts educativos para fomentar el autoaprendizaje del alumnado Telegram @vceduca Estrategia docente Escolar Nuevo juego didáctico interactivo para aprender a leer paso a paso Telegram @vceduca Didáctica Escolar Simulador interactivo de fisica para analizar la propagación de ondas Telegram @vceduca Didáctica Escolar Expansión generalizada de herramientas de agentes autonomos para planes pagos The AI Field Tecnología Transversal Análisis crítico sobre la privacidad y las condiciones de nuevos agentes de inteligencia artificial Telegram @ChatGPTedu Política educativa Universitario">
+          <div class="fecha"><span class="fecha-dia">11<small>dic</small></span><span><b>Edición N.º 3</b>Viernes · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-11.html">Orientaciones oficiales para orientar la investigación estudiantil en la era de la inteligencia artificial</a></h3>
+          <p class="recorte">Nuevas directrices institucionales facilitan que los centros educativos acompañen de manera rigurosa el proceso investigativo en bachillerato, fomentando el uso crítico, el cuaderno de investigación digital y la defensa oral transparente frente a los desafíos tecnológicos actuales.</p>
+          <ul class="ademas"><li>Guía interactiva de prompts educativos para fomentar el autoaprendizaje del alumnado</li><li>Nuevo juego didáctico interactivo para aprender a leer paso a paso</li></ul>
+          <div class="tarjeta-pie"><span>Evaluación, Estrategia docente</span><a href="ediciones/2026-12-11.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Didáctica|Investigación" data-buscar="2026-12-10 Diseño de rúbricas para evaluación auténtica Iniciativa universitaria para rediseñar cursos con inteligencia artificial Stanford Accelerator for Learning Política educativa Universitario Reflexiones sobre la coexistencia y los límites de los sistemas inteligentes AI + Education = Simplified, Lance Eaton Estrategia docente Transversal De la delegación simple a la colaboración profunda con asistentes digitales Dr Philippa Hardman, Dr Phil&#39;s Newsletter Didáctica Transversal Nuevas herramientas visuales trasladan la edición avanzada al centro del aula The Rundown AI Estrategia docente Escolar Llamamiento urgente para mantener el control humano ante los riesgos tecnológicos Stefan Bauschard, Education Disrupted: Teaching and Learning in An AI World Política educativa Transversal La transformación de la formación profesional hacia modelos de aprendizaje práctico Mohan Sawhney, The Hidden Weave Investigación Universitario">
+          <div class="fecha"><span class="fecha-dia">10<small>dic</small></span><span><b>Edición N.º 2</b>Jueves · 6 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-10.html">Iniciativa universitaria para rediseñar cursos con inteligencia artificial</a></h3>
+          <p class="recorte">La aceleración de la inteligencia artificial impulsa nuevos fondos institucionales para rediseñar asignaturas universitarias. Docentes e investigadores integran metodologías rigurosas que fomentan la creatividad académica y transforman la evaluación tradicional hacia modelos centrados en el pensamiento crítico humano.</p>
+          <ul class="ademas"><li>Reflexiones sobre la coexistencia y los límites de los sistemas inteligentes</li><li>De la delegación simple a la colaboración profunda con asistentes digitales</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-10.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+        <article class="tarjeta edicion" data-temas="Política educativa|Estrategia docente|Didáctica|Evaluación" data-buscar="2026-12-09 Diseño de consignas para evaluación auténtica resistente a la automatización Marco de competencias en inteligencia artificial para docentes de la UNESCO UNESCO AI in Education Política educativa Transversal Estrategias docentes para la integración de la inteligencia artificial Stanford CTL (AIMES) Estrategia docente Universitario Documentar y evaluar el aprendizaje visible en comunidades escolares Harvard Project Zero Didáctica Escolar Herramientas institucionales y diseño curricular impulsado por tecnología ASU Provost AI Evaluación Universitario">
+          <div class="fecha"><span class="fecha-dia">9<small>dic</small></span><span><b>Edición N.º 1</b>Miércoles · 4 lecturas</span></div>
+          <h3><a href="ediciones/2026-12-09.html">Marco de competencias en inteligencia artificial para docentes de la UNESCO</a></h3>
+          <p class="recorte">La inteligencia artificial transforma la dinámica educativa tradicional introduciendo un entorno complejo que exige reexaminar el rol docente y definir nuevas habilidades éticas, pedagógicas y técnicas esenciales para orientar con criterio humano y responsabilidad institucional el aprendizaje actual.</p>
+          <ul class="ademas"><li>Estrategias docentes para la integración de la inteligencia artificial</li><li>Documentar y evaluar el aprendizaje visible en comunidades escolares</li></ul>
+          <div class="tarjeta-pie"><span>Política educativa, Estrategia docente</span><a href="ediciones/2026-12-09.html" tabindex="-1" aria-hidden="true">Leer <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        </article>
+        
+      </div>
+      <div class="vacio" id="vacio">No encontramos ediciones con esa búsqueda. Prueba con otra palabra o elige otro tema.</div>
+      <div class="mas" id="mas" hidden><button type="button" class="btn btn-linea">Ver más ediciones</button></div>
     </section>
+
+    
+    <section class="seccion" id="prompts" aria-label="Biblioteca de prompts">
+      <div class="titulo-sec"><h2>Biblioteca de prompts</h2><span>Ábrelos, cópialos y ajústalos a tu clase</span></div>
+      <div class="biblio">
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbrica para evaluación auténtica<small>Evaluación · Edición N.º 14</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una rúbrica analítica de 4 niveles para evaluar un trabajo académico donde el estudiante deba justificar sus decisiones metodológicas frente al uso de herramientas de IA. Incluye criterios claros sobre rigor crítico, originalidad humana y refutación de argumentos generados.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de preguntas socráticas para contrastar argumentos<small>Diseño de actividades · Edición N.º 13</small></span></summary>
+          <div><p>Actúa como experto en pedagogía crítica. Diseña tres preguntas socráticas para un nivel universitario que ayuden a los estudiantes a detectar falacias lógicas en un texto generado por inteligencia artificial, fomentando el escepticismo experto sin descalificar la herramienta tecnológica.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de consignas con restricciones críticas<small>Diseño de actividades · Edición N.º 12</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una consigna para una actividad práctica donde los estudiantes deban resolver un problema profesional complejo y argumentar por qué descartaron al menos una solución generada por inteligencia artificial, priorizando el criterio humano y la toma de decisiones éticas justificadas.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbricas para pensamiento crítico frente a contenidos generados por IA<small>Evaluación · Edición N.º 11</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una rúbrica de tres niveles (inicial, en proceso, experto) para evaluar cómo los estudiantes contrastan, verifican y argumentan sobre un texto generado por inteligencia artificial en nuestra asignatura.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de preguntas a prueba de atajos automatizados<small>Evaluación · Edición N.º 10</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una consigna de evaluación auténtica para la materia [Insertar materia] que exija a los estudiantes analizar un dilema local real, justificar decisiones paso a paso mediante argumentos orales o escritos, y relacionarlo con experiencias de campo propias. Evita preguntas teóricas directas que una inteligencia artificial pueda resolver de forma aislada.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbrica para evaluación auténtica<small>Evaluación · Edición N.º 9</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una rúbrica analítica de 4 niveles para evaluar un trabajo académico donde los estudiantes deben argumentar decisiones críticas y justificar por qué no delegaron ciertos análisis en la inteligencia artificial. Incluye criterios para rigor conceptual, defensa de posturas y uso ético de herramientas.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbrica para evaluación auténtica<small>Evaluación · Edición N.º 8</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una rúbrica analítica de cuatro niveles para evaluar un trabajo donde los estudiantes defienden decisiones argumentadas frente a un problema complejo. Incluye criterios claros sobre pensamiento crítico, rigor conceptual y justificación de fuentes, evitando valorar meramente la memorización o el uso superficial de herramientas de IA.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbrica basada en decisiones críticas<small>Evaluación · Edición N.º 7</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una rúbrica de cuatro niveles para evaluar un trabajo académico, exigiendo que los estudiantes justifiquen cada fuente y decisión metodológica tomada frente a la IA. Evita métricas superficiales y valora el pensamiento crítico y la autoría humana.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbrica para evaluación crítica de fuentes asistidas<small>Evaluación · Edición N.º 6</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una rúbrica de tres niveles (inicial, avanzado, experto) para evaluar la capacidad del alumnado universitario al contrastar la información generada por inteligencia artificial con fuentes bibliográficas primarias y rigurosas.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de consignas para evaluación auténtica resistente a IA<small>Evaluación · Edición N.º 5</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una consigna de trabajo práctico para la asignatura de [Insertar Materia] que exija a los estudiantes aplicar conceptos teóricos a una problemática real de su comunidad local, incorporando reflexión crítica personal y autoevaluación procesual que no pueda ser resuelta mediante la simple generación automatizada de texto.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbrica basada en competencias críticas<small>Evaluación · Edición N.º 4</small></span></summary>
+          <div><p>Actúa como un experto en pedagogía universitaria. Diseña una rúbrica formativa de cuatro niveles para evaluar un trabajo académico sobre ética en la inteligencia artificial, priorizando el criterio humano, el pensamiento crítico y la argumentación propia por encima del uso de herramientas automatizadas.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Tutor socrático contra el plagio directo<small>Diseño de actividades · Edición N.º 3</small></span></summary>
+          <div><p>Actúa como un tutor socrático experto en pedagogía crítica. No le des respuestas directas al alumno. Cuando te pregunte sobre un tema de estudio, hazle una pregunta orientadora que le ayude a reflexionar y construir su propia conclusión paso a paso.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de rúbricas para evaluación auténtica<small>Evaluación · Edición N.º 2</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una rúbrica analítica de cuatro niveles para evaluar un ensayo crítico sobre ética tecnológica. La rúbrica debe valorar la originalidad del argumento, la solidez de las fuentes y el juicio crítico del estudiante frente a respuestas automatizadas.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+        <details>
+          <summary><svg class="ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.500c0 4.4-3.8 7.5-8.5 7.5-1.2 0-2.4-.2-3.4-.6L3.5 20l1.3-4.200a7 7 0 0 1-1.3-4.300C3.5 7.1 7.3 4 12 4s8.5 3.1 8.5 7.500zM12 7.700l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></svg><span>Diseño de consignas para evaluación auténtica resistente a la automatización<small>Evaluación · Edición N.º 1</small></span></summary>
+          <div><p>Actúa como experto en pedagogía universitaria. Diseña una consigna de examen basada en un dilema práctico local y contextualizado, que requiera que los estudiantes integren la reflexión crítica personal y la argumentación basada en experiencias humanas reales, impidiendo que una respuesta automatizada genérica sea suficiente para aprobar la actividad.</p><button type="button" class="btn btn-chico btn-celeste copiar"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M5.5 15.500H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.5"/></svg><span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        
+      </div>
+    </section>
+    
+    
+
+
+    <section id="ruta-docente" class="mov" aria-label="Comunidad El Docente Aumentado">
+      <div class="mov-izq">
+        <span class="pastilla">El Docente Aumentado</span>
+        <h2>Enseñar mejor es un trabajo colectivo</h2>
+        <p>En Slack compartimos recursos, discutimos dilemas del aula y creamos soluciones con otros docentes. Preséntate, cuenta qué desafío enfrentas y construye sobre las ideas de los demás.</p>
+        <div class="acciones">
+          <a class="btn btn-celeste" href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" target="_blank" rel="noopener">Unirme en Slack <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="enlace-claro" href="https://t.me/ChatGPTedu" target="_blank" rel="noopener">También en Telegram</a>
+        </div>
+        <p class="lema">Automaticemos lo predecible para humanizar lo excepcional.</p>
+      </div>
+      <div class="mov-der">
+        <a class="paso" href="index.html#comunidad"><svg class="ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01M16.5 17h.01"/></svg><span><b>El Diario</b>Fuentes seleccionadas, una aplicación por nota y un prompt cada mañana. Gratis.</span></a>
+        <a class="paso" href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=ruta-docente#comprar" target="_blank" rel="noopener"><svg class="ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10.2 5 7.5 4.5 3 4.500v14c4.5 0 7.2.5 9 2 1.8-1.5 4.5-2 9-2v-14c-4.5 0-7.2.5-9 2zM12 6.500v14"/></svg><span><b>El libro</b>Seis estrategias para enseñar y evaluar con IA sin ceder tu criterio. Edición física 2026.</span></a>
+        <a class="paso" href="https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=ruta-docente" target="_blank" rel="noopener"><svg class="ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5zM5.5 11v5.500c3.5 3 9.5 3 13 0V11M22.5 9v6.5"/></svg><span><b>El curso</b>Rediseña una clase propia. 6 módulos, 2 horas y certificado.</span></a>
+        <a class="nota-libro" href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=franja-libro#comprar" target="_blank" rel="noopener"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10.2 5 7.5 4.5 3 4.500v14c4.5 0 7.2.5 9 2 1.8-1.5 4.5-2 9-2v-14c-4.5 0-7.2.5-9 2zM12 6.500v14"/></svg><span>El libro ya está disponible en puntos de venta de Librería Española en Ecuador</span></a>
+      </div>
+    </section>
+
   </main>
 
   <script>
     (function () {
-      var input = document.getElementById("archive-search");
-      if (!input) return;
-      var cards = Array.prototype.slice.call(document.querySelectorAll(".edition-card"));
       function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-      input.addEventListener("input", function () {
-        var q = norm(input.value.trim());
-        cards.forEach(function (c) { c.style.display = !q || norm(c.textContent).indexOf(q) !== -1 ? "" : "none"; });
+      var input = document.getElementById("archive-search");
+      if (input) {
+        var cards = [].slice.call(document.querySelectorAll(".edicion"));
+        var temas = [].slice.call(document.querySelectorAll(".tema"));
+        var conteo = document.getElementById("conteo"), vacio = document.getElementById("vacio"), mas = document.getElementById("mas");
+        var tema = "", limite = 18;
+        var textos = cards.map(function (c) { return norm(c.textContent + " " + c.getAttribute("data-buscar")); });
+        function pintar() {
+          var palabras = norm(input.value).split(/\s+/).filter(Boolean), n = 0;
+          cards.forEach(function (c, i) {
+            var ok = (!tema || c.getAttribute("data-temas").split("|").indexOf(tema) !== -1) && palabras.every(function (p) { return textos[i].indexOf(p) !== -1; });
+            if (ok) n++;
+            // La más reciente ya encabeza la página: solo se repite al buscar o filtrar.
+            c.hidden = !ok || n > limite || (i === 0 && !tema && !palabras.length);
+          });
+          conteo.textContent = n + (n === 1 ? " edición" : " ediciones");
+          vacio.style.display = n ? "none" : "block";
+          mas.hidden = n <= limite;
+        }
+        input.addEventListener("input", function () { limite = 18; pintar(); });
+        temas.forEach(function (b) { b.addEventListener("click", function () {
+          tema = b.getAttribute("data-tema"); limite = 18;
+          temas.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          pintar();
+        }); });
+        mas.querySelector("button").addEventListener("click", function () { limite += 18; pintar(); });
+        pintar();
+      }
+      [].forEach.call(document.querySelectorAll(".copiar"), function (b) {
+        b.addEventListener("click", function () {
+          navigator.clipboard.writeText(b.parentNode.querySelector("p").textContent.trim()).then(function () {
+            var s = b.querySelector("span"); s.textContent = "Prompt copiado";
+            setTimeout(function () { s.textContent = "Copiar prompt"; }, 2200);
+          });
+        });
       });
     })();
   </script>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>El Diario del Docente Aumentado · Hemeroteca 2026</span>
-      <div class="footer-links">
+  <footer class="pie">
+    <div class="marco pie-in">
+      <div>
+        <b>Diario Docente Aumentado</b>
+        <p>Curaduría editorial de Juan Pablo Del Alcázar Ponce · 2026</p>
+      </div>
+      <nav aria-label="Enlaces del pie">
         <a href="index.html">Portada</a>
-        <a href="feed.xml">Feed RSS</a>
+        <a href="hemeroteca.html">Hemeroteca</a>
         <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=pie#propuesta" target="_blank" rel="noopener">El movimiento</a>
-        <a href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" target="_blank" rel="noopener">Comunidad en Slack</a>
         <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=pie#libro" target="_blank" rel="noopener">Libro</a>
         <a href="https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente?utm_source=diario-docente-aumentado&amp;utm_medium=hemeroteca&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=pie" target="_blank" rel="noopener">Curso</a>
-      </div>
+        <a href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" target="_blank" rel="noopener">Slack</a>
+        <a href="feed.xml">RSS</a>
+      </nav>
     </div>
   </footer>
+
 </body>
 </html>

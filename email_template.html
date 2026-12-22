@@ -1,116 +1,145 @@
+{%- macro ico(nombre, tam=44, alt='') -%}<img src="{{ site_url }}assets/correo/{{ nombre }}.png" width="{{ tam }}" height="{{ tam }}" alt="{{ alt }}" style="display:block;border:0;width:{{ tam }}px;height:{{ tam }}px;">{%- endmacro -%}
+{%- set T = "font-family:Montserrat,'Segoe UI',Arial,Helvetica,sans-serif;" -%}
+{%- set C = "font-family:'Open Sans','Segoe UI',Arial,Helvetica,sans-serif;" -%}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:v="urn:schemas-microsoft-com:vml">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
 <title>{{ apertura.titulo }} | El Diario del Docente Aumentado</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap');
+  :root { color-scheme: light only; }
   @media only screen and (max-width: 620px) {
     .wrap { width: 100% !important; }
-    .px { padding-left: 20px !important; padding-right: 20px !important; }
-    .h1 { font-size: 23px !important; line-height: 30px !important; }
-    .btn a { display: block !important; }
+    .px { padding-left: 22px !important; padding-right: 22px !important; }
+    .cab { padding: 28px 22px 30px 22px !important; background-position: left center !important; }
+    .cab-hueco { display: none !important; width: 0 !important; }
+    .marca { font-size: 30px !important; line-height: 35px !important; }
+    .h1 { font-size: 24px !important; line-height: 31px !important; }
+    .dato { padding: 0 4px !important; }
+    .dato-txt { font-size: 13px !important; }
+    .apila { display: block !important; width: 100% !important; padding: 0 0 10px 0 !important; }
+    .btn a { display: block !important; text-align: center !important; }
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background:#EEF2F6;">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EEF2F6;">{{ preheader }}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF2F6;">
-<tr><td align="center" style="padding:20px 10px;">
-<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#FFFFFF;border-radius:6px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1F2933;">
+<body style="margin:0;padding:0;background:#F4F7FA;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F4F7FA;">{{ preheader }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F7FA;">
+<tr><td align="center" style="padding:24px 10px;">
+<table role="presentation" class="wrap" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;background:#FFFFFF;border-radius:18px;overflow:hidden;{{ C }}color:#40536A;">
 
   <!-- Cabecera -->
-  <tr><td class="px" style="background:#061829;padding:22px 32px;">
+  <tr><td class="cab" bgcolor="#002B57" background="{{ site_url }}assets/correo/cabecera.png" style="background-color:#002B57;background-image:url('{{ site_url }}assets/correo/cabecera.png');background-size:auto 100%;background-position:right center;background-repeat:no-repeat;padding:34px 36px 36px 36px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="font-size:17px;font-weight:bold;color:#FFFFFF;letter-spacing:0.2px;">El Diario del Docente Aumentado</td>
-      <td align="right" style="font-size:12px;color:#9FB3C8;">{% if numero %}Edición N.º {{ numero }} · {% endif %}{{ fecha_legible }}</td>
+      <td valign="middle">
+        <span style="display:inline-block;border:1px solid #00B8E6;border-radius:20px;padding:5px 13px;{{ T }}font-size:12px;line-height:16px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#5AD6F5;">{% if numero %}Edición N.º {{ numero }}{% else %}Edición diaria{% endif %}</span>
+        <div class="marca" style="margin:14px 0 8px 0;{{ T }}font-size:33px;line-height:38px;font-weight:bold;color:#FFFFFF;"><a href="{{ site_url }}" style="color:#FFFFFF;text-decoration:none;">Diario Docente<br>Aumentado</a></div>
+        <div style="font-size:15px;line-height:22px;color:#DCEAF6;">{{ fecha_legible }}</div>
+      </td>
+      <td class="cab-hueco" width="225" style="width:225px;font-size:0;line-height:0;">&nbsp;</td>
     </tr></table>
   </td></tr>
 
-  <!-- Saludo y guía de lectura -->
-  <tr><td class="px" style="padding:24px 32px 4px 32px;font-size:14px;line-height:21px;color:#52606D;">
-    Buenos días. Esta es la edición de hoy: {{ total_piezas }} lecturas verificadas, una aplicación concreta para clase en cada una y un prompt listo para usar. Lectura estimada: {{ minutos_lectura }} minutos.
+  <!-- Datos de la edición -->
+  <tr><td class="px" style="padding:24px 30px 22px 30px;border-bottom:1px solid #DFE7EF;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      {% for i, a, b in [('libro', total_piezas ~ ' lecturas', 'con aplicación en clase'), ('prompt', '1 prompt', 'listo para copiar'), ('rayo', minutos_lectura ~ ' minutos', 'de lectura')] %}
+      <td class="dato" width="33%" align="center" valign="top" style="width:33%;padding:0 8px;{% if not loop.first %}border-left:1px solid #DFE7EF;{% endif %}">
+        {{ ico(i, 40) | replace('display:block', 'display:inline-block') }}
+        <div style="margin-top:5px;{{ T }}font-size:15px;line-height:20px;font-weight:bold;color:#07182E;">{{ a }}</div>
+        <div class="dato-txt" style="font-size:13px;line-height:18px;color:#5C6B80;">{{ b }}</div>
+      </td>
+      {% endfor %}
+    </tr></table>
   </td></tr>
 
   <!-- Apertura -->
-  <tr><td class="px" style="padding:20px 32px 8px 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#0091B5;">Apertura · {{ apertura.seccion }} · {{ apertura.nivel }}</div>
-    <h1 class="h1" style="margin:8px 0 10px 0;font-size:26px;line-height:33px;color:#061829;font-weight:bold;">
-      <a href="{{ apertura.url_verificada }}" style="color:#061829;text-decoration:none;">{{ apertura.titulo }}</a>
-    </h1>
-    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1F2933;">{{ apertura.resumen }}</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E6F7FC;border-left:4px solid #00B8E6;"><tr>
-      <td style="padding:12px 14px;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> {{ apertura.en_el_aula }}</td>
+  <tr><td class="px" style="padding:32px 36px 8px 36px;">
+    <div style="{{ T }}font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">{{ apertura.seccion }} · {{ apertura.nivel }}</div>
+    <h1 class="h1" style="margin:8px 0 12px 0;{{ T }}font-size:28px;line-height:36px;color:#07182E;font-weight:bold;"><a href="{{ apertura.url_verificada }}" style="color:#07182E;text-decoration:none;">{{ apertura.titulo }}</a></h1>
+    <p style="margin:0 0 18px 0;font-size:16px;line-height:26px;color:#40536A;">{{ apertura.resumen }}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:14px;"><tr>
+      <td width="44" valign="top" style="padding:16px 0 16px 18px;">{{ ico('birrete', 40) }}</td>
+      <td style="padding:16px 18px 16px 14px;font-size:15px;line-height:23px;color:#1E3550;"><strong style="{{ T }}color:#07182E;">En el aula</strong><br>{{ apertura.en_el_aula }}</td>
     </tr></table>
-    {% if apertura.estrategia %}
-    <p style="margin:10px 0 0 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="{{ enlace_comunidad('libro', 'email', 'estrategia-apertura') }}" style="color:#C2462E;font-weight:bold;text-decoration:none;">{{ apertura.estrategia }}</a></p>
-    {% endif %}
-    <p style="margin:12px 0 0 0;font-size:13px;color:#7B8794;">Fuente: {{ apertura.fuente_nombre }} · <a href="{{ apertura.url_verificada }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer la fuente original</a></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr>
+      <td class="apila btn" width="235" valign="middle"><a href="{{ apertura.url_verificada }}" style="display:inline-block;background:#00B8E6;color:#07182E;{{ T }}font-size:14px;line-height:18px;font-weight:bold;text-decoration:none;padding:13px 22px;border-radius:9px;white-space:nowrap;">Leer la fuente original</a></td>
+      <td class="apila" valign="middle" style="padding-left:16px;font-size:13px;line-height:20px;color:#5C6B80;">{{ apertura.fuente_nombre }}{% if apertura.estrategia %}<br>Estrategia del libro: <a href="{{ enlace_comunidad('libro', 'email', 'estrategia-apertura') }}" style="color:#1E4A72;font-weight:bold;text-decoration:none;">{{ apertura.estrategia }}</a>{% endif %}</td>
+    </tr></table>
   </td></tr>
 
   <!-- Prompt del día -->
-  <tr><td class="px" style="padding:22px 32px 6px 32px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#061829;border-radius:6px;"><tr><td style="padding:18px 20px;">
-      <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Prompt del día · {{ prompt_del_dia.categoria }}</div>
-      <div style="margin:6px 0 10px 0;font-size:17px;line-height:23px;font-weight:bold;color:#FFFFFF;">{{ prompt_del_dia.titulo }}</div>
-      <div style="font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;line-height:20px;color:#D9E2EC;background:#0E2A44;border-radius:4px;padding:12px 14px;">{{ prompt_del_dia.instruccion }}</div>
-      <div style="margin-top:10px;font-size:12px;color:#9FB3C8;">Cópielo y ajústelo a su asignatura, nivel y criterio de evaluación. ¿Lo probó en clase? <a href="{{ slack_url }}" style="color:#00B8E6;font-weight:bold;text-decoration:none;">Cuente cómo le fue en la comunidad de Slack</a>.</div>
+  <tr><td class="px" style="padding:28px 36px 8px 36px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#002B57" style="background:#002B57;border-radius:16px;"><tr><td style="padding:26px 26px 24px 26px;">
+      <div style="{{ T }}font-size:13px;line-height:18px;font-weight:bold;color:#5AD6F5;">Prompt del día · {{ prompt_del_dia.categoria }}</div>
+      <div style="margin:6px 0 16px 0;{{ T }}font-size:20px;line-height:27px;font-weight:bold;color:#FFFFFF;">{{ prompt_del_dia.titulo }}</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:12px;"><tr><td style="padding:18px 20px;font-size:15px;line-height:24px;color:#07182E;">{{ prompt_del_dia.instruccion }}</td></tr></table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr>
+        <td class="apila btn" width="155" valign="middle"><a href="{{ edition_url }}#prompt" style="display:inline-block;background:#00B8E6;color:#07182E;{{ T }}font-size:14px;line-height:18px;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:9px;">Abrir y copiar</a></td>
+        <td class="apila" valign="middle" style="padding-left:14px;font-size:13px;line-height:20px;color:#DCEAF6;">Ajústalo a tu asignatura. ¿Ya lo probaste? <a href="{{ slack_url }}" style="color:#5AD6F5;font-weight:bold;text-decoration:none;">Cuéntalo en Slack</a></td>
+      </tr></table>
     </td></tr></table>
   </td></tr>
 
   <!-- Selección del día -->
   {% if tarjetas %}
-  <tr><td class="px" style="padding:24px 32px 0 32px;">
-    <div style="font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#061829;border-bottom:2px solid #061829;padding-bottom:6px;">Selección del día</div>
+  <tr><td class="px" style="padding:32px 36px 0 36px;">
+    <div style="{{ T }}font-size:23px;line-height:30px;font-weight:bold;color:#1E4A72;">Selección del día</div>
   </td></tr>
   {% for card in tarjetas %}
-  <tr><td class="px" style="padding:16px 32px 0 32px;">
-    <div style="font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#45B5AA;">{{ card.seccion }} · {{ card.nivel }}</div>
-    <div style="margin:4px 0 6px 0;font-size:17px;line-height:23px;font-weight:bold;"><a href="{{ card.url_verificada }}" style="color:#061829;text-decoration:none;">{{ card.titulo }}</a></div>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#323F4B;">{{ card.resumen }}</p>
-    <p style="margin:0 0 6px 0;font-size:14px;line-height:21px;color:#163757;"><strong>En el aula:</strong> {{ card.en_el_aula }}</p>
-    {% if card.estrategia %}
-    <p style="margin:0 0 6px 0;font-size:13px;color:#52606D;">Estrategia del libro: <a href="{{ enlace_comunidad('libro', 'email', 'estrategia-tarjeta') }}" style="color:#C2462E;font-weight:bold;text-decoration:none;">{{ card.estrategia }}</a></p>
-    {% endif %}
-    <p style="margin:0;padding-bottom:16px;border-bottom:1px solid #E4E7EB;font-size:13px;color:#7B8794;">{{ card.fuente_nombre }} · <a href="{{ card.url_verificada }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">Leer</a></p>
+  <tr><td class="px" style="padding:22px 36px 0 36px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="{% if not loop.last %}border-bottom:1px solid #DFE7EF;{% endif %}"><tr>
+      <td class="apila" width="60" valign="top" style="width:60px;">{{ ico(icono_seccion(card.seccion), 44) }}</td>
+      <td class="apila" valign="top" style="padding-bottom:22px;">
+        <div style="{{ T }}font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">{{ card.seccion }} · {{ card.nivel }}</div>
+        <div style="margin:4px 0 8px 0;{{ T }}font-size:18px;line-height:25px;font-weight:bold;"><a href="{{ card.url_verificada }}" style="color:#07182E;text-decoration:none;">{{ card.titulo }}</a></div>
+        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">{{ card.resumen }}</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> {{ card.en_el_aula }}</td></tr></table>
+        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="{{ card.url_verificada }}" style="{{ T }}font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · {{ card.fuente_nombre }}{% if card.estrategia %}<br>Estrategia: <a href="{{ enlace_comunidad('libro', 'email', 'estrategia-tarjeta') }}" style="color:#1E4A72;font-weight:bold;text-decoration:none;">{{ card.estrategia }}</a>{% endif %}</p>
+      </td>
+    </tr></table>
   </td></tr>
   {% endfor %}
   {% endif %}
 
-  <!-- Llamado principal -->
-  <tr><td align="center" class="px btn" style="padding:26px 32px 8px 32px;">
-    <a href="{{ edition_url }}" style="display:inline-block;background:#00B8E6;color:#061829;font-size:15px;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:4px;">Ver la edición completa con diagramas</a>
-  </td></tr>
-
   <!-- Compartir -->
-  <tr><td align="center" class="px" style="padding:10px 32px 26px 32px;font-size:13px;line-height:20px;color:#52606D;">
-    ¿Le sirvió? Compártalo con su equipo docente:
-    <a href="{{ whatsapp_share_url }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">WhatsApp</a> ·
-    <a href="{{ linkedin_share_url }}" style="color:#0091B5;font-weight:bold;text-decoration:none;">LinkedIn</a> ·
-    <a href="{{ site_url }}#comunidad" style="color:#0091B5;font-weight:bold;text-decoration:none;">Enlace de suscripción</a>
+  <tr><td class="px" style="padding:8px 36px 30px 36px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background:#F4F7FA;border-radius:14px;"><tr>
+      <td align="center" style="padding:20px 20px;font-size:14px;line-height:24px;color:#40536A;">
+        <strong style="{{ T }}font-size:16px;color:#07182E;">¿Le sirve a alguien de tu equipo?</strong><br>
+        Compártelo por <a href="{{ whatsapp_share_url }}" style="color:#00769B;font-weight:bold;text-decoration:none;">WhatsApp</a> o <a href="{{ linkedin_share_url }}" style="color:#00769B;font-weight:bold;text-decoration:none;">LinkedIn</a>, o <a href="{{ edition_url }}" style="color:#00769B;font-weight:bold;text-decoration:none;">abre la edición en la web</a>.<br>
+        ¿Te lo reenviaron? <a href="{{ site_url }}#comunidad" style="color:#00769B;font-weight:bold;text-decoration:none;">Suscríbete gratis</a>
+      </td>
+    </tr></table>
   </td></tr>
 
-  <!-- Comunidad El Docente Aumentado -->
-  <tr><td class="px" style="padding:0 32px 26px 32px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#061829;border-radius:6px;"><tr><td style="padding:20px 22px;">
-      <div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#00B8E6;">Comunidad El Docente Aumentado</div>
-      <div style="margin:6px 0 8px 0;font-size:18px;line-height:24px;font-weight:bold;color:#FFFFFF;">Enseñar mejor es un trabajo colectivo</div>
-      <p style="margin:0 0 14px 0;font-size:14px;line-height:21px;color:#C9D6E2;">En Slack nos conectamos, compartimos recursos, discutimos dilemas del aula y creamos soluciones con otros docentes. El libro ordena la práctica en seis estrategias y el curso lo acompaña a rediseñar una sesión o unidad propia, con un plan de 30 días con métricas.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td class="btn" style="padding:0 10px 8px 0;"><a href="{{ slack_url }}" style="display:inline-block;background:#45B5AA;color:#061829;font-size:14px;font-weight:bold;text-decoration:none;padding:11px 20px;border-radius:4px;">Unirme en Slack</a></td>
-        <td class="btn" style="padding:0 10px 8px 0;"><a href="{{ enlace_comunidad('curso', 'email', 'bloque-comunidad') }}" style="display:inline-block;background:#00B8E6;color:#061829;font-size:14px;font-weight:bold;text-decoration:none;padding:11px 20px;border-radius:4px;">Ver el curso</a></td>
-        <td class="btn" style="padding:0 0 8px 0;"><a href="{{ enlace_comunidad('comprar', 'email', 'bloque-comunidad') }}" style="display:inline-block;background:#E86A50;color:#FFFFFF;font-size:14px;font-weight:bold;text-decoration:none;padding:11px 20px;border-radius:4px;">Conseguir el libro</a></td>
-      </tr></table>
-      <div style="font-size:12px;line-height:18px;color:#9FB3C8;">{% if telegram_url %}La comunidad también está en <a href="{{ telegram_url }}" style="color:#7FD3CA;font-weight:bold;text-decoration:none;">Telegram</a>. {% endif %}Curso: 6 módulos, 2 horas, certificado verificable en Mentinno Academy.</div>
-      <div style="margin-top:10px;font-size:14px;font-weight:bold;color:#FFFFFF;">Automaticemos lo predecible para humanizar lo excepcional.</div>
-    </td></tr></table>
+  <!-- El Docente Aumentado -->
+  <tr><td class="px" bgcolor="#002B57" style="background:#002B57;padding:34px 36px 32px 36px;">
+    <div style="{{ T }}font-size:13px;line-height:18px;font-weight:bold;color:#5AD6F5;">El Docente Aumentado</div>
+    <div style="margin:6px 0 20px 0;{{ T }}font-size:23px;line-height:30px;font-weight:bold;color:#FFFFFF;">Enseñar mejor es un trabajo colectivo</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      {% for i, t, d, u in [
+        ('personas', 'Únete en Slack', 'Comparte recursos y resuelve dilemas del aula con otros docentes.', slack_url),
+        ('libro', 'Consigue el libro', 'Seis estrategias para enseñar y evaluar con IA. Disponible en Librería Española en Ecuador.', enlace_comunidad('comprar', 'email', 'bloque-comunidad')),
+        ('birrete', 'Toma el curso', 'Rediseña una clase propia. 6 módulos, 2 horas y certificado.', enlace_comunidad('curso', 'email', 'bloque-comunidad'))] %}
+      <tr>
+        <td width="58" valign="top" style="padding-bottom:16px;"><a href="{{ u }}" style="text-decoration:none;">{{ ico(i, 42) }}</a></td>
+        <td valign="top" style="padding-bottom:16px;font-size:14px;line-height:21px;color:#DCEAF6;"><a href="{{ u }}" style="{{ T }}font-size:16px;line-height:22px;font-weight:bold;color:#FFFFFF;text-decoration:underline;">{{ t }}</a><br>{{ d }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:4px;{{ T }}font-size:14px;line-height:21px;font-weight:bold;color:#5AD6F5;">Automaticemos lo predecible para humanizar lo excepcional.</div>
   </td></tr>
 
   <!-- Pie -->
-  <tr><td class="px" style="background:#F5F7FA;padding:18px 32px;font-size:12px;line-height:18px;color:#7B8794;">
-    Recibe este boletín porque se suscribió a la Comunidad Docentes Aumentados. Curaduría editorial de Juan Pablo Del Alcázar Ponce con fuentes académicas e institucionales verificadas.<br>
-    <a href="{{ site_url }}hemeroteca.html" style="color:#52606D;">Hemeroteca</a> · <a href="{{ site_url }}feed.xml" style="color:#52606D;">RSS</a> · <a href="{{ enlace_comunidad('movimiento', 'email', 'pie') }}" style="color:#52606D;">El Docente Aumentado</a> · Responda este correo para sugerir fuentes o temas.
+  <tr><td class="px" style="background:#FFFFFF;padding:22px 36px 24px 36px;font-size:12px;line-height:19px;color:#5C6B80;">
+    Recibes este boletín porque te suscribiste a la Comunidad Docentes Aumentados. Curaduría editorial de Juan Pablo Del Alcázar Ponce. Responde este correo para sugerir fuentes o temas.<br>
+    <a href="{{ site_url }}hemeroteca.html" style="color:#1E4A72;font-weight:bold;">Hemeroteca</a> &nbsp;·&nbsp; <a href="{{ site_url }}hemeroteca.html#prompts" style="color:#1E4A72;font-weight:bold;">Biblioteca de prompts</a> &nbsp;·&nbsp; <a href="{{ enlace_comunidad('movimiento', 'email', 'pie') }}" style="color:#1E4A72;font-weight:bold;">El movimiento</a>{% if telegram_url %} &nbsp;·&nbsp; <a href="{{ telegram_url }}" style="color:#1E4A72;font-weight:bold;">Telegram</a>{% endif %}
   </td></tr>
 
 </table>

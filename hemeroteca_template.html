@@ -1,634 +1,131 @@
-<!DOCTYPE html>
+{% import 'componentes.html' as c %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hemeroteca | El Diario del Docente Aumentado</title>
-  <meta name="description" content="Archivo histórico de ediciones diarias de El Diario del Docente Aumentado.">
-  <link rel="alternate" type="application/rss+xml" title="El Diario del Docente Aumentado (RSS)" href="feed.xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --color-navy: #061829;
-      --color-blue: #1E4A72;
-      --color-blue-dark: #163757;
-      --color-cyan: #00B8E6;
-      --color-cyan-dark: #0091B5;
-      --color-cyan-light: #CCF0FB;
-      --color-surface: #F9FAFB;
-      --color-surface-alt: #F0F6FA;
-      --color-white: #FFFFFF;
-      --color-text: #374151;
-      --color-text-secondary: #6B7280;
-      --color-border-light: #DDE3E9;
-      --shadow-card: 0 4px 12px rgba(30, 74, 114, 0.12);
-      --radius-card: 6px;
-      --radius-badge: 3px;
-      --font-heading: 'Montserrat', Arial, sans-serif;
-      --font-body: 'Open Sans', Arial, sans-serif;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.6;
-      color: var(--color-text);
-      background-color: var(--color-surface);
-    }
-
-    a {
-      color: var(--color-blue);
-      text-decoration: none;
-    }
-
-    a:hover {
-      color: var(--color-cyan-dark);
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    .topbar {
-      background-color: var(--color-navy);
-      color: var(--color-white);
-      border-bottom: 2px solid var(--color-cyan);
-      font-size: 13px;
-    }
-
-    .topbar-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-    }
-
-    .topbar-date {
-      font-family: var(--font-heading);
-      font-weight: 600;
-      color: var(--color-cyan-light);
-    }
-
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .topbar-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: var(--radius-card);
-      border: 1px solid var(--color-blue);
-      color: var(--color-white);
-      font-family: var(--font-heading);
-      font-size: 12px;
-      font-weight: 700;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .topbar-link:hover {
-      background-color: var(--color-blue);
-      border-color: var(--color-cyan);
-      color: var(--color-white);
-    }
-
-    .masthead {
-      background-color: var(--color-white);
-      border-bottom: 1px solid var(--color-border-light);
-      padding: 28px 0 24px;
-    }
-
-    .masthead-kicker {
-      display: inline-block;
-      font-family: var(--font-heading);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--color-cyan-dark);
-      margin-bottom: 6px;
-    }
-
-    .masthead-title {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: clamp(26px, 3.4vw, 36px);
-      font-weight: 800;
-      color: var(--color-blue);
-      line-height: 1.15;
-    }
-
-    .masthead-subtitle {
-      margin: 6px 0 0;
-      color: var(--color-text-secondary);
-      font-size: 15px;
-    }
-
-    main {
-      padding: 36px 0 56px;
-    }
-
-    .archive-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 24px;
-      border-bottom: 2px solid var(--color-blue);
-    }
-
-    .archive-heading {
-      margin: 0;
-      font-family: var(--font-heading);
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--color-blue);
-    }
-
-    .archive-count {
-      font-family: var(--font-heading);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--color-text-secondary);
-    }
-
-    .editions-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .edition-card {
-      background-color: var(--color-white);
-      border: 1px solid var(--color-border-light);
-      border-top: 3px solid var(--color-cyan);
-      border-radius: var(--radius-card);
-      box-shadow: var(--shadow-card);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .edition-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 9px;
-      border-radius: var(--radius-badge);
-      font-family: var(--font-heading);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .badge-date {
-      background-color: var(--color-blue);
-      color: var(--color-white);
-    }
-
-    .badge-section {
-      background-color: var(--color-cyan-light);
-      color: var(--color-cyan-dark);
-    }
-
-    .edition-title {
-      margin: 0 0 10px;
-      font-family: var(--font-heading);
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--color-blue);
-    }
-
-    .edition-summary {
-      margin: 0 0 18px;
-      font-size: 14px;
-      color: var(--color-text);
-      line-height: 1.6;
-      flex: 1;
-    }
-
-    .edition-footer {
-      padding-top: 14px;
-      border-top: 1px solid var(--color-border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .edition-date-human {
-      color: var(--color-text-secondary);
-      font-weight: 600;
-    }
-
-    .btn-read {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: var(--radius-card);
-      background-color: var(--color-blue);
-      color: var(--color-white);
-      font-family: var(--font-heading);
-      font-size: 12px;
-      font-weight: 700;
-      transition: background-color 0.15s ease;
-    }
-
-    .btn-read:hover {
-      background-color: var(--color-blue-dark);
-      color: var(--color-white);
-    }
-
-    .empty-state {
-      background-color: var(--color-white);
-      border: 1px solid var(--color-border-light);
-      border-top: 3px solid var(--color-blue);
-      border-radius: var(--radius-card);
-      padding: 32px;
-      text-align: center;
-      color: var(--color-text-secondary);
-    }
-
-    .site-footer {
-      background-color: var(--color-navy);
-      color: var(--color-white);
-      border-top: 3px solid var(--color-cyan);
-      padding: 24px 0;
-      font-size: 13px;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 18px;
-      font-family: var(--font-heading);
-      font-weight: 600;
-    }
-
-    .footer-links a {
-      color: var(--color-cyan-light);
-    }
-
-    @media (max-width: 780px) {
-      .editions-list {
-        grid-template-columns: 1fr;
-      }
-
-      .container {
-        padding: 0 16px;
-      }
-    }
-      .archive-tools { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin: 0 0 20px; }
-    .archive-search { flex:1 1 280px; padding:10px 14px; border:1px solid #D9E2EC; border-radius:8px; font-size:15px; }
-    .archive-cta { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin: 0 0 24px; padding:18px 22px; border-radius:10px; background:#061829; color:#FFFFFF; }
-    .archive-cta strong { display:block; font-size:16px; }
-    .archive-cta span { font-size:14px; color:#C9D6E2; }
-    .archive-cta a { background:#00B8E6; color:#061829; font-weight:700; text-decoration:none; padding:10px 18px; border-radius:6px; white-space:nowrap; }
-    .topbar-book,
-    .topbar-course {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      background-color: #E86A50;
-      color: #FFFFFF !important;
-      font-weight: 700;
-      font-size: 12px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .topbar-book:hover { background-color: #D2583F; }
-    .topbar-course { background-color: #00B8E6; color: #061829 !important; }
-    .topbar-course:hover { background-color: #33C6EB; }
-
-    /* Comunidad El Docente Aumentado: Diario, libro y curso */
-    .strategy-link {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin: 0 0 12px;
-      font-size: 13px;
-      color: #52606D;
-    }
-    .strategy-link strong { color: #C2462E; }
-    .strategy-link:hover strong { text-decoration: underline; }
-    .prompt-course { margin: 6px 0 0; font-size: 13px; }
-    .prompt-course a { color: #00B8E6; font-weight: 700; text-decoration: underline; }
-    .community-path {
-      margin: 8px 0 32px;
-      padding: 28px;
-      border-radius: 12px;
-      background-color: #061829;
-      color: #FFFFFF;
-    }
-    .community-path-head { max-width: 720px; margin-bottom: 20px; }
-    .community-path-kicker {
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #00B8E6;
-    }
-    .community-path-title {
-      margin: 6px 0 8px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 26px;
-      line-height: 1.2;
-      color: #FFFFFF;
-    }
-    .community-path-intro { margin: 0; font-size: 15px; color: #C9D6E2; }
-    .community-path-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .path-step {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 20px;
-      border-radius: 10px;
-      background-color: #0E2A44;
-      border-top: 4px solid #45B5AA;
-    }
-    .path-step.is-book { border-top-color: #E86A50; }
-    .path-step.is-course { border-top-color: #00B8E6; }
-    .path-step-meta {
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #9FB3C8;
-    }
-    .path-step h3 {
-      margin: 0;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 18px;
-      color: #FFFFFF;
-    }
-    .path-step p { margin: 0; flex: 1; font-size: 14px; line-height: 1.55; color: #D9E2EC; }
-    .path-step a.path-btn {
-      align-self: flex-start;
-      margin-top: 6px;
-      padding: 9px 16px;
-      border-radius: 6px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
-      background-color: #45B5AA;
-      color: #061829;
-    }
-    .path-step.is-book a.path-btn { background-color: #E86A50; color: #FFFFFF; }
-    .path-step.is-course a.path-btn { background-color: #00B8E6; color: #061829; }
-    .path-step a.path-btn:hover { filter: brightness(1.08); }
-    .topbar-community {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      background-color: #45B5AA;
-      color: #061829 !important;
-      font-weight: 700;
-      font-size: 12px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .topbar-community:hover { background-color: #5CC6BB; }
-    .community-belong {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: 24px;
-      margin-top: 16px;
-      padding: 24px;
-      border-radius: 10px;
-      background-color: #0B3B3A;
-      border: 1px solid #45B5AA;
-    }
-    .community-belong h3 {
-      margin: 6px 0 8px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 21px;
-      line-height: 1.25;
-      color: #FFFFFF;
-    }
-    .community-belong p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: #D9E2EC; }
-    .community-belong .path-step-meta { color: #7FD3CA; }
-    .community-belong ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #D9E2EC; }
-    .community-belong ol li { margin-bottom: 6px; }
-    .community-belong-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-    .community-belong a.path-btn {
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-family: 'Montserrat', Arial, sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
-      background-color: #45B5AA;
-      color: #061829;
-      white-space: nowrap;
-    }
-    .community-belong a.path-btn:hover { filter: brightness(1.08); }
-    .community-belong .alt-link { font-size: 14px; color: #7FD3CA; font-weight: 700; }
-    .community-motto { margin: 14px 0 0; font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF; }
-    @media (max-width: 900px) {
-      .community-belong { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; }
-    }
-    .community-path-foot { margin: 18px 0 0; font-size: 14px; color: #C9D6E2; }
-    .community-path-foot a { color: #00B8E6; font-weight: 700; }
-    @media (max-width: 900px) {
-      .community-path-grid { grid-template-columns: minmax(0, 1fr); }
-      .community-path { padding: 22px 18px; }
-      .community-path-title { font-size: 22px; }
-    }
-
-  </style>
-</head>
+  <meta name="description" content="Todas las ediciones y prompts del Diario Docente Aumentado, con buscador por tema y fuente.">
+  <meta name="theme-color" content="#002B57">
+  <link rel="canonical" href="{{ site_url }}hemeroteca.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hemeroteca del Diario Docente Aumentado">
+  <meta property="og:description" content="Todas las ediciones y prompts, con buscador por tema y fuente.">
+  <meta property="og:url" content="{{ site_url }}hemeroteca.html">
+  <meta property="og:image" content="{{ site_url }}assets/compartir.png">
+  <meta name="twitter:card" content="summary_large_image">
+{{ c.cabeza('') }}</head>
 <body>
-  <div class="topbar">
-    <div class="container topbar-inner">
-      <span class="topbar-date">Actualizado: {{ fecha_legible }}</span>
-      <div class="topbar-actions">
-        <a class="topbar-community" href="{{ slack_url }}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Comunidad</span></a>
-        <a class="topbar-course" href="{{ enlace_comunidad('curso', 'hemeroteca', 'barra-superior') }}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg><span>Curso</span></a>
-        <a class="topbar-book" href="{{ enlace_comunidad('libro', 'hemeroteca', 'barra-superior') }}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path></svg><span>Libro</span></a>
-        <a class="topbar-link" href="index.html">Edición de hoy</a>
-        <a class="topbar-link" href="feed.xml" type="application/rss+xml">RSS (feed.xml)</a>
-      </div>
-    </div>
-  </div>
-
-  <header class="masthead">
-    <div class="container">
-      <span class="masthead-kicker">Archivo editorial</span>
-      <h1 class="masthead-title">Hemeroteca de El Diario del Docente Aumentado</h1>
-      <p class="masthead-subtitle">
-        Todas las ediciones publicadas ordenadas de la más reciente a la más antigua.
-      </p>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="archive-header">
-      <h2 class="archive-heading">Ediciones publicadas</h2>
-      <span class="archive-count">{{ total_ediciones }} {% if total_ediciones == 1 %}edición archivada{% else %}ediciones archivadas{% endif %}</span>
-    </div>
-
-    <aside class="archive-cta" aria-label="Suscripción al boletín">
+{{ c.barra('', 'hemeroteca', 'hemeroteca', 'index.html#comunidad') }}
+  <main class="marco" id="contenido">
+    <div class="entrada" style="padding-left:0;padding-right:0;">
+      <div><span class="ceja">Diario Docente Aumentado</span><h1>Hemeroteca</h1></div>
       <div>
-        <strong>Reciba cada nueva edición en su correo</strong>
-        <span>Gratis, cada mañana. Se da de baja con un clic.</span>
+        <p>{{ total_ediciones }} {{ 'edición' if total_ediciones == 1 else 'ediciones' }} con {{ total_lecturas }} lecturas y {{ total_prompts }} prompts para tu clase. Busca por tema, fuente o palabra y vuelve a lo que te sirve.</p>
+        <a class="btn btn-celeste" href="index.html#comunidad">Suscribirme gratis</a>
       </div>
-      <a href="index.html#comunidad">Suscribirme gratis</a>
-    </aside>
+    </div>
 
     {% if ediciones %}
-    <div class="archive-tools">
-      <input type="search" id="archive-search" class="archive-search" placeholder="Buscar por tema, fuente o fecha (AAAA-MM-DD)" aria-label="Buscar en la hemeroteca">
-    </div>
-    <div class="editions-list">
-      {% for ed in ediciones %}
-      <article class="edition-card">
-        <div class="edition-meta">
-          <span class="badge badge-date">{{ ed.fecha_iso }}</span>
-          <span class="badge badge-section">{{ ed.seccion }}</span>
-        </div>
-        <h3 class="edition-title">
-          <a href="{{ ed.href }}">{{ ed.titulo }}</a>
-        </h3>
-        {% if ed.resumen %}
-        <p class="edition-summary">{{ ed.resumen }}</p>
-        {% endif %}
-        <div class="edition-footer">
-          <span class="edition-date-human">{{ ed.fecha_legible }}{% if ed.piezas %} · {{ ed.piezas }} piezas{% endif %}</span>
-          <a class="btn-read" href="{{ ed.href }}">Leer edición</a>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-state">
-      <p>Aún no hay ediciones archivadas en la hemeroteca.</p>
-      <p><a class="btn-read" href="index.html">Volver a la portada</a></p>
-    </div>
-    {% endif %}
-    <section id="ruta-docente" class="community-path" style="margin-top:32px;" aria-label="Comunidad El Docente Aumentado">
-      <div class="community-path-head">
-        <span class="community-path-kicker">Comunidad El Docente Aumentado</span>
-        <h2 class="community-path-title">Del archivo a su propia clase, en compañía</h2>
-        <p class="community-path-intro">El Diario forma parte de El Docente Aumentado, un movimiento de docentes que quieren que aprender importe. El Diario trae las ideas, el libro ordena la práctica en seis estrategias, el curso lo acompaña a rediseñar una clase propia y la comunidad reúne a quienes ya lo están haciendo.</p>
+    {% set ult = ediciones[0] %}
+    <article class="panel" aria-label="Edición más reciente">
+      <div class="panel-izq">
+        <span class="marca-agua">{{ c.icono('birrete', 270) }}</span>
+        <span class="pastilla">La más reciente · N.º {{ ult.numero }}</span>
+        <h2><a href="{{ ult.href }}">{{ ult.titulo }}</a></h2>
+        <p>{{ ult.resumen }}</p>
+        <div class="acciones"><a class="btn btn-celeste" href="{{ ult.href }}">Leer la edición {{ c.icono('flecha', 18) }}</a></div>
       </div>
-      <div class="community-path-grid">
-        <article class="path-step">
-          <span class="path-step-meta">Cada mañana · Gratis</span>
-          <h3>El Diario</h3>
-          <p>Fuentes verificadas, una aplicación concreta por nota y un prompt para probar en clase el mismo día.</p>
-          <a class="path-btn" href="index.html#comunidad">Suscribirme gratis</a>
-        </article>
-        <article class="path-step is-book">
-          <span class="path-step-meta">Seis estrategias · Edición física 2026</span>
-          <h3>El libro</h3>
-          <p>Seis estrategias para enseñar y evaluar con IA sin ceder el criterio docente, cada una con una acción observable en el aula.</p>
-          <a class="path-btn" href="{{ enlace_comunidad('comprar', 'hemeroteca', 'ruta-docente') }}" target="_blank" rel="noopener">Dónde comprar el libro</a>
-        </article>
-        <article class="path-step is-course">
-          <span class="path-step-meta">6 módulos · 2 horas · Certificado</span>
-          <h3>El curso</h3>
-          <p>Rediseñe una sesión o unidad propia, defina una regla de uso de IA para su programa y salga con un plan de 30 días con métricas.</p>
-          <a class="path-btn" href="{{ enlace_comunidad('curso', 'hemeroteca', 'ruta-docente') }}" target="_blank" rel="noopener">Ver curso e inscripción</a>
-        </article>
+      <div class="panel-der">
+        {% if ult.titulos %}<div><span class="ceja" style="margin-bottom:14px;">En esta edición</span><ul class="ademas" style="font-size:15px;gap:11px;">{% for t in ult.titulos %}<li>{{ t }}</li>{% endfor %}</ul></div>{% endif %}
+        {% if ult.prompt %}<div class="aula">{{ c.icono('prompt', 26) }}<div><b>Prompt del día</b>{{ ult.prompt.titulo }}</div></div>{% endif %}
       </div>
-      <div class="community-belong">
-        <div>
-          <span class="path-step-meta">La comunidad · Inteligencia Docente en Slack</span>
-          <h3>Enseñar mejor es un trabajo colectivo</h3>
-          <p>En Slack nos conectamos, compartimos recursos, discutimos dilemas del aula, proponemos soluciones y creamos juntos con docentes comprometidos con una enseñanza más relevante. En la economía de la superinteligencia, la conexión y la colaboración marcan la diferencia.</p>
-          <div class="community-belong-actions">
-            <a class="path-btn" href="{{ slack_url }}" target="_blank" rel="noopener">Unirme a la comunidad en Slack</a>
-            {% if telegram_url %}<a class="alt-link" href="{{ telegram_url }}" target="_blank" rel="noopener">También en Telegram</a>{% endif %}
-          </div>
-          <p class="community-motto">Automaticemos lo predecible para humanizar lo excepcional.</p>
-        </div>
-        <div>
-          <span class="path-step-meta">Participe desde su primera visita</span>
-          <ol>
-            <li>Preséntese y cuente qué desafío enfrenta en su aula.</li>
-            <li>Comparta un recurso, una prueba de clase o una pregunta para discutir.</li>
-            <li>Proponga una solución y construya sobre las ideas de otros docentes.</li>
-          </ol>
+    </article>
+
+    <section class="seccion" aria-label="Todas las ediciones">
+      <div class="titulo-sec"><h2>Todas las ediciones</h2><span id="conteo" role="status">{{ total_ediciones }} ediciones</span></div>
+      <div class="filtros">
+        <label class="buscador">{{ c.icono('buscar', 21) }}<input type="search" id="archive-search" placeholder="Buscar por tema, fuente o palabra" aria-label="Buscar en la hemeroteca"></label>
+        <div class="temas" role="group" aria-label="Filtrar por tema">
+          <button type="button" class="tema" data-tema="" aria-pressed="true">Todos</button>
+          {% for s in secciones %}<button type="button" class="tema" data-tema="{{ s }}" aria-pressed="false">{{ s }}</button>{% endfor %}
         </div>
       </div>
-      <p class="community-path-foot">Conozca el movimiento, al autor y las preguntas frecuentes en <a href="{{ enlace_comunidad('movimiento', 'hemeroteca', 'ruta-docente') }}" target="_blank" rel="noopener">docenteaumentado.delalcazarponce.com</a>.</p>
+      <div class="rejilla" id="lista">
+        {% for ed in ediciones %}
+        <article class="tarjeta edicion" data-temas="{{ ed.secciones | join('|') }}" data-buscar="{{ ed.buscar }}">
+          <div class="fecha"><span class="fecha-dia">{{ ed.fecha_iso[8:] | int }}<small>{{ ed.mes_corto }}</small></span><span><b>Edición N.º {{ ed.numero }}</b>{{ ed.fecha_legible.split(',')[0] }}{% if ed.piezas %} · {{ ed.piezas }} lecturas{% endif %}</span></div>
+          <h3><a href="{{ ed.href }}">{{ ed.titulo }}</a></h3>
+          {% if ed.resumen %}<p class="recorte">{{ ed.resumen }}</p>{% endif %}
+          {% if ed.titulos %}<ul class="ademas">{% for t in ed.titulos[:2] %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+          <div class="tarjeta-pie"><span>{{ ed.secciones[:2] | join(', ') }}</span><a href="{{ ed.href }}" tabindex="-1" aria-hidden="true">Leer {{ c.icono('flecha', 16) }}</a></div>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="vacio" id="vacio">No encontramos ediciones con esa búsqueda. Prueba con otra palabra o elige otro tema.</div>
+      <div class="mas" id="mas" hidden><button type="button" class="btn btn-linea">Ver más ediciones</button></div>
     </section>
+
+    {% if prompts %}
+    <section class="seccion" id="prompts" aria-label="Biblioteca de prompts">
+      <div class="titulo-sec"><h2>Biblioteca de prompts</h2><span>Ábrelos, cópialos y ajústalos a tu clase</span></div>
+      <div class="biblio">
+        {% for p in prompts %}
+        <details>
+          <summary>{{ c.icono('prompt', 28) }}<span>{{ p.titulo }}<small>{{ p.categoria }} · Edición N.º {{ p.numero }}</small></span></summary>
+          <div><p>{{ p.instruccion }}</p><button type="button" class="btn btn-chico btn-celeste copiar">{{ c.icono('copiar', 17) }}<span aria-live="polite">Copiar prompt</span></button></div>
+        </details>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    {% else %}
+    <p>Aún no hay ediciones archivadas. <a href="index.html">Volver a la portada</a>.</p>
+    {% endif %}
+
+{{ c.movimiento('hemeroteca', 'index.html#comunidad') }}
   </main>
 
   <script>
     (function () {
-      var input = document.getElementById("archive-search");
-      if (!input) return;
-      var cards = Array.prototype.slice.call(document.querySelectorAll(".edition-card"));
       function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-      input.addEventListener("input", function () {
-        var q = norm(input.value.trim());
-        cards.forEach(function (c) { c.style.display = !q || norm(c.textContent).indexOf(q) !== -1 ? "" : "none"; });
+      var input = document.getElementById("archive-search");
+      if (input) {
+        var cards = [].slice.call(document.querySelectorAll(".edicion"));
+        var temas = [].slice.call(document.querySelectorAll(".tema"));
+        var conteo = document.getElementById("conteo"), vacio = document.getElementById("vacio"), mas = document.getElementById("mas");
+        var tema = "", limite = 18;
+        var textos = cards.map(function (c) { return norm(c.textContent + " " + c.getAttribute("data-buscar")); });
+        function pintar() {
+          var palabras = norm(input.value).split(/\s+/).filter(Boolean), n = 0;
+          cards.forEach(function (c, i) {
+            var ok = (!tema || c.getAttribute("data-temas").split("|").indexOf(tema) !== -1) && palabras.every(function (p) { return textos[i].indexOf(p) !== -1; });
+            if (ok) n++;
+            // La más reciente ya encabeza la página: solo se repite al buscar o filtrar.
+            c.hidden = !ok || n > limite || (i === 0 && !tema && !palabras.length);
+          });
+          conteo.textContent = n + (n === 1 ? " edición" : " ediciones");
+          vacio.style.display = n ? "none" : "block";
+          mas.hidden = n <= limite;
+        }
+        input.addEventListener("input", function () { limite = 18; pintar(); });
+        temas.forEach(function (b) { b.addEventListener("click", function () {
+          tema = b.getAttribute("data-tema"); limite = 18;
+          temas.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          pintar();
+        }); });
+        mas.querySelector("button").addEventListener("click", function () { limite += 18; pintar(); });
+        pintar();
+      }
+      [].forEach.call(document.querySelectorAll(".copiar"), function (b) {
+        b.addEventListener("click", function () {
+          navigator.clipboard.writeText(b.parentNode.querySelector("p").textContent.trim()).then(function () {
+            var s = b.querySelector("span"); s.textContent = "Prompt copiado";
+            setTimeout(function () { s.textContent = "Copiar prompt"; }, 2200);
+          });
+        });
       });
     })();
   </script>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>El Diario del Docente Aumentado · Hemeroteca {{ year }}</span>
-      <div class="footer-links">
-        <a href="index.html">Portada</a>
-        <a href="feed.xml">Feed RSS</a>
-        <a href="{{ enlace_comunidad('movimiento', 'hemeroteca', 'pie') }}" target="_blank" rel="noopener">El movimiento</a>
-        <a href="{{ slack_url }}" target="_blank" rel="noopener">Comunidad en Slack</a>
-        <a href="{{ enlace_comunidad('libro', 'hemeroteca', 'pie') }}" target="_blank" rel="noopener">Libro</a>
-        <a href="{{ enlace_comunidad('curso', 'hemeroteca', 'pie') }}" target="_blank" rel="noopener">Curso</a>
-      </div>
-    </div>
-  </footer>
+{{ c.pie('', 'hemeroteca', year) }}
 </body>
 </html>
