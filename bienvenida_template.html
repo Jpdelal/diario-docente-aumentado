@@ -1,0 +1,101 @@
+{%- macro ico(nombre, tam=44, alt='') -%}<img src="{{ site_url }}assets/correo/{{ nombre }}.png" width="{{ tam }}" height="{{ tam }}" alt="{{ alt }}" style="display:block;border:0;width:{{ tam }}px;height:{{ tam }}px;">{%- endmacro -%}
+{%- set T = "font-family:Montserrat,'Segoe UI',Arial,Helvetica,sans-serif;" -%}
+{%- set C = "font-family:'Open Sans','Segoe UI',Arial,Helvetica,sans-serif;" -%}
+<!DOCTYPE html>
+<html lang="es" xmlns:v="urn:schemas-microsoft-com:vml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Te damos la bienvenida | Diario Docente Aumentado</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap');
+  :root { color-scheme: light only; }
+  @media only screen and (max-width: 620px) {
+    .wrap { width: 100% !important; }
+    .px { padding-left: 22px !important; padding-right: 22px !important; }
+    .cab { padding: 28px 22px 30px 22px !important; background-position: left center !important; }
+    .cab-hueco { display: none !important; width: 0 !important; }
+    .marca { font-size: 30px !important; line-height: 35px !important; }
+    .h1 { font-size: 24px !important; line-height: 31px !important; }
+    .dato { padding: 0 4px !important; }
+    .dato-txt { font-size: 13px !important; }
+    .apila { display: block !important; width: 100% !important; padding: 0 0 10px 0 !important; }
+    .btn a { display: block !important; text-align: center !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#F4F7FA;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F4F7FA;">{{ preheader }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F7FA;">
+<tr><td align="center" style="padding:24px 10px;">
+<table role="presentation" class="wrap" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;background:#FFFFFF;border-radius:18px;overflow:hidden;{{ C }}color:#40536A;">
+
+  <!-- Cabecera -->
+  <tr><td class="cab" bgcolor="#002B57" background="{{ site_url }}assets/correo/cabecera.png" style="background-color:#002B57;background-image:url('{{ site_url }}assets/correo/cabecera.png');background-size:auto 100%;background-position:right center;background-repeat:no-repeat;padding:34px 36px 36px 36px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td valign="middle">
+        <span style="display:inline-block;border:1px solid #00B8E6;border-radius:20px;padding:5px 13px;{{ T }}font-size:12px;line-height:16px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#5AD6F5;">Boletín diario gratuito</span>
+        <div class="marca" style="margin:14px 0 8px 0;{{ T }}font-size:33px;line-height:38px;font-weight:bold;color:#FFFFFF;"><a href="{{ site_url }}" style="color:#FFFFFF;text-decoration:none;">Diario Docente<br>Aumentado</a></div>
+        <div style="font-size:15px;line-height:22px;color:#DCEAF6;">Ideas y estrategias de enseñanza</div>
+      </td>
+      <td class="cab-hueco" width="225" style="width:225px;font-size:0;line-height:0;">&nbsp;</td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Bienvenida -->
+  <tr><td class="px" style="padding:34px 36px 6px 36px;">
+    <h1 class="h1" style="margin:0 0 14px 0;{{ T }}font-size:28px;line-height:36px;color:#07182E;font-weight:bold;">Te damos la bienvenida</h1>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:26px;color:#40536A;">Gracias por suscribirte. Desde la próxima edición recibirás, cada mañana a las 7:00 (hora de Ecuador), una selección de lo que comparten y debaten las comunidades y referentes que están transformando la educación.</p>
+    <p style="margin:0 0 20px 0;font-size:16px;line-height:26px;color:#40536A;">Cada nota trae una aplicación concreta para tu aula. Lo lees en pocos minutos y lo pruebas el mismo día.</p>
+  </td></tr>
+
+  <!-- Dos formas de empezar -->
+  <tr><td class="px" style="padding:0 36px 8px 36px;">
+    {% for i, t, d, b, u in [
+      ('prompt', 'Usa un prompt hoy', 'La biblioteca reúne los prompts publicados. Ábrelos, cópialos y ajústalos a tu asignatura.', 'Abrir la biblioteca', site_url ~ 'hemeroteca.html#prompts'),
+      ('calendario', 'Lee la edición de hoy', 'Mira qué recibirás y busca ediciones anteriores por tema o fuente en la hemeroteca.', 'Leer la edición', site_url)] %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:14px;margin-bottom:14px;"><tr>
+      <td width="62" valign="top" style="width:62px;padding:20px 0 20px 18px;">{{ ico(i, 44) }}</td>
+      <td valign="top" style="padding:20px 20px 20px 14px;font-size:15px;line-height:23px;color:#1E3550;"><strong style="{{ T }}font-size:17px;line-height:24px;color:#07182E;">{{ t }}</strong><br>{{ d }}<br><a href="{{ u }}" style="display:inline-block;margin-top:12px;background:#00B8E6;color:#07182E;{{ T }}font-size:14px;line-height:18px;font-weight:bold;text-decoration:none;padding:11px 18px;border-radius:9px;">{{ b }}</a></td>
+    </tr></table>
+    {% endfor %}
+  </td></tr>
+
+  <!-- Que llegue a la bandeja -->
+  <tr><td class="px" style="padding:10px 36px 32px 36px;font-size:15px;line-height:24px;color:#40536A;">
+    <strong style="{{ T }}font-size:17px;color:#07182E;">Que no se te pierda</strong><br>
+    Responde este correo con una línea: ¿qué desafío enfrentas hoy en tu aula? Nos ayuda a elegir temas y le indica a tu correo que quieres recibirnos. Si una mañana no lo ves, revisa Promociones o Spam.
+  </td></tr>
+
+  <!-- El Docente Aumentado -->
+  <tr><td class="px" bgcolor="#002B57" style="background:#002B57;padding:34px 36px 32px 36px;">
+    <div style="{{ T }}font-size:13px;line-height:18px;font-weight:bold;color:#5AD6F5;">El Docente Aumentado</div>
+    <div style="margin:6px 0 20px 0;{{ T }}font-size:23px;line-height:30px;font-weight:bold;color:#FFFFFF;">Enseñar mejor es un trabajo colectivo</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      {% for i, t, d, u in [
+        ('personas', 'Únete en Slack', 'Comparte recursos y resuelve dilemas del aula con otros docentes.', slack_url),
+        ('libro', 'Consigue el libro', 'Seis estrategias para enseñar y evaluar con IA. Disponible en Librería Española en Ecuador.', enlace_comunidad('comprar', 'email', 'bloque-comunidad')),
+        ('birrete', 'Toma el curso', 'Rediseña una clase propia. 6 módulos, 2 horas y certificado.', enlace_comunidad('curso', 'email', 'bloque-comunidad'))] %}
+      <tr>
+        <td width="58" valign="top" style="padding-bottom:16px;"><a href="{{ u }}" style="text-decoration:none;">{{ ico(i, 42) }}</a></td>
+        <td valign="top" style="padding-bottom:16px;font-size:14px;line-height:21px;color:#DCEAF6;"><a href="{{ u }}" style="{{ T }}font-size:16px;line-height:22px;font-weight:bold;color:#FFFFFF;text-decoration:underline;">{{ t }}</a><br>{{ d }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:4px;{{ T }}font-size:14px;line-height:21px;font-weight:bold;color:#5AD6F5;">Automaticemos lo predecible para humanizar lo excepcional.</div>
+  </td></tr>
+
+  <!-- Pie -->
+  <tr><td class="px" style="background:#FFFFFF;padding:22px 36px 24px 36px;font-size:12px;line-height:19px;color:#5C6B80;">
+    Recibes este boletín porque te suscribiste a la Comunidad Docentes Aumentados. Curaduría editorial de Juan Pablo Del Alcázar Ponce. Te das de baja cuando quieras con el enlace al final.<br>
+    <a href="{{ site_url }}hemeroteca.html" style="color:#1E4A72;font-weight:bold;">Hemeroteca</a> &nbsp;·&nbsp; <a href="{{ site_url }}hemeroteca.html#prompts" style="color:#1E4A72;font-weight:bold;">Biblioteca de prompts</a> &nbsp;·&nbsp; <a href="{{ enlace_comunidad('movimiento', 'email', 'pie') }}" style="color:#1E4A72;font-weight:bold;">El movimiento</a>{% if telegram_url %} &nbsp;·&nbsp; <a href="{{ telegram_url }}" style="color:#1E4A72;font-weight:bold;">Telegram</a>{% endif %}
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

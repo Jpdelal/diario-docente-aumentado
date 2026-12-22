@@ -1162,6 +1162,15 @@ def prompts_recientes(maximo: int = 14) -> list[str]:
         return []
 
 
+def aperturas_recientes(maximo: int = 5) -> list[str]:
+    """Secciones de las últimas aperturas, de la más reciente a la más antigua."""
+    try:
+        return [ed["secciones"][0] for ed in collect_archived_editions()[:maximo] if ed["secciones"]]
+    except Exception as exc:  # nunca debe frenar la edición
+        logger.warning("No se pudieron leer las aperturas recientes: %s", exc)
+        return []
+
+
 def build_llm_prompt(
     items: list[dict[str, Any]], fecha_legible: str, target_cards: int
 ) -> str:
@@ -1196,7 +1205,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
   "apertura": {{
     "item_id": 1,
     "titulo": "Titular editorial concreto en español (sentence case, sin signos de pregunta innecesarios ni guiones largos)",
-    "seccion": "Sección breve en español (ej. Evaluación, Estrategia docente, Política educativa, Didáctica, Investigación)",
+    "seccion": "Didáctica | Evaluación | Estrategia docente | Investigación | Tecnología | Política educativa (ver regla 12)",
     "nivel": "Escolar | Universitario | Transversal",
     "estrategia": "Una de las seis estrategias del libro El Docente Aumentado (ver regla 10) o cadena vacía",
     "resumen": "Resumen de entre 35 y 45 palabras, oración completa y clara, que NUNCA termine en puntos suspensivos (...).",
@@ -1254,7 +1263,15 @@ REGLAS OBLIGATORIAS:
    - "Docente aumentado": integrar lo anterior en una rutina docente propia y medir su efecto.
 
 11. `prompt_del_dia` debe aportar algo distinto a los prompts recientes. No repitas su tema ni su título y alterna la categoría: {json.dumps(prompts_recientes(), ensure_ascii=False)}
-12. Escribe en español correcto, con todas las tildes y eñes, también en los títulos.
+12. `seccion` describe el contenido real de la pieza, no su importancia. Usa una de estas:
+   - "Didáctica": métodos, actividades y recursos para enseñar.
+   - "Evaluación": exámenes, rúbricas, integridad académica y retroalimentación.
+   - "Estrategia docente": rol, planificación, tiempo y desarrollo profesional del profesor.
+   - "Investigación": estudios, datos y hallazgos.
+   - "Tecnología": lanzamientos y funciones de modelos o herramientas.
+   - "Política educativa": SOLO normas, marcos, gobiernos, ministerios u organismos.
+13. Alterna el tema de la apertura. Secciones de las últimas aperturas, de la más reciente a la más antigua: {json.dumps(aperturas_recientes(), ensure_ascii=False)}. Elige una apertura de una sección distinta a las dos más recientes, con preferencia por la que aplica mejor en clase, salvo que la única noticia realmente relevante del día sea de esa sección. No cambies la etiqueta para cumplir esta regla: cambia la pieza.
+14. Escribe en español correcto, con todas las tildes y eñes, también en los títulos.
 
 ÍTEMS VERIFICADOS DE ENTRADA:
 {json.dumps(compact_items, ensure_ascii=False, indent=2)}
