@@ -33,7 +33,7 @@
   <script type="application/json" id="edicion-datos">{{ datos_edicion | tojson }}</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HEQ454R60"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-7HEQ454R60');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date());gtag('config','G-7HEQ454R60');</script>
 </head>
 <body>
 {{ c.barra(asset_prefix, 'web', '' if is_archive_page else 'hoy') }}
