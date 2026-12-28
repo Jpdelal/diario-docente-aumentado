@@ -91,6 +91,13 @@ ESTRATEGIAS_LIBRO = (
 def enlace_comunidad(destino: str, medio: str, contenido: str) -> str:
     """URL del libro, el curso o el movimiento con UTM (medio: web | email | hemeroteca)."""
     base, ancla = DESTINOS_COMUNIDAD[destino]
+    # Desde la web del Diario, el sitio del movimiento comparte propiedad GA4: sin UTM,
+    # porque sobrescribirían el origen real de la visita. Academy es otra propiedad.
+    if medio != "email" and base == SITIO_MOVIMIENTO_URL:
+        return base + (f"#{ancla}" if ancla else "")
+    if medio != "email":
+        contenido = f"{medio}-{contenido}"
+        medio = "referral"
     query = urlencode(
         {
             "utm_source": "diario-docente-aumentado",
