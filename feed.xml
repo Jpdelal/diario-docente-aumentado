@@ -6,18 +6,18 @@
     <description>IA, pedagogía y futuros de la educación para docentes universitarios y escolares en Iberoamérica.</description>
     <language>es</language>
     <ttl>720</ttl>
-    <lastBuildDate>Wed, 30 Dec 2026 05:21:03 -0500</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 05:20:57 -0500</lastBuildDate>
     <atom:link href="https://jpdelal.github.io/diario-docente-aumentado/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>El peligro de asumir toda la carga cognitiva en el aula | Edición Miércoles, 30 de diciembre de 2026</title>
-      <link>https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-30.html</link>
-      <guid isPermaLink="false">edicion-2026-12-30</guid>
-      <pubDate>Wed, 30 Dec 2026 05:21:03 -0500</pubDate>
+      <title>Guía práctica sobre la ley de educación digital en Galicia | Edición Jueves, 31 de diciembre de 2026</title>
+      <link>https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-31.html</link>
+      <guid isPermaLink="false">edicion-2026-12-31</guid>
+      <pubDate>Thu, 31 Dec 2026 05:20:57 -0500</pubDate>
       <category>Didáctica</category>
-      <category>Estrategia docente</category>
       <category>Investigación</category>
+      <category>Política educativa</category>
       <category>Tecnología</category>
-      <description>Facilitar demasiado el trabajo cotidiano a los estudiantes elimina su necesidad de desarrollar autonomía y criterio propio. Los docentes deben transferir gradualmente la responsabilidad del aprendizaje para formar profesionales capaces de resolver problemas reales sin ayuda constante. También hoy: Los avances de la inteligencia artificial en matemáticas; Reflexiones sobre la tecnología doméstica y la carga laboral; Taller interactivo de análisis morfológico para secundaria; Transformación automática de presentaciones en vídeos narrados; Sistema de hojas de estilo para lectura digital e impresión. Prompt del día: Diseño de consignas con restricciones críticas para evitar atajos.</description>
+      <description>Una nueva guía detalla cómo afecta la normativa vigente de educación digital al funcionamiento diario de los centros escolares. Analiza el uso de dispositivos, la inteligencia artificial y la protección de datos personales mediante explicaciones claras. También hoy: Sociograma automatizado para comprender las relaciones de clase; Revistas médicas integran revisiones con inteligencia artificial; Investigación sobre entrenamiento de modelos con respuestas cruzadas; Unidad didáctica interactiva sobre economía para primaria; Compresión extrema de memoria para optimizar modelos locales. Prompt del día: Diseño de consignas con restricciones críticas para evitar atajos.</description>
       <content:encoded><![CDATA[<!DOCTYPE html>
 <html lang="es" xmlns:v="urn:schemas-microsoft-com:vml">
 <head>
@@ -26,7 +26,7 @@
 <meta name="x-apple-disable-message-reformatting">
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light only">
-<title>El peligro de asumir toda la carga cognitiva en el aula | Diario Docente Aumentado</title>
+<title>Guía práctica sobre la ley de educación digital en Galicia | Diario Docente Aumentado</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap');
   :root { color-scheme: light only; }
@@ -45,7 +45,7 @@
 </style>
 </head>
 <body style="margin:0;padding:0;background:#F4F7FA;">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F4F7FA;">Facilitar demasiado el trabajo cotidiano a los estudiantes elimina su necesidad de…</div>
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F4F7FA;">Una nueva guía detalla cómo afecta la normativa vigente de educación digital al…</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F7FA;">
 <tr><td align="center" style="padding:24px 10px;">
 <table role="presentation" class="wrap" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;background:#FFFFFF;border-radius:18px;overflow:hidden;font-family:&#39;Open Sans&#39;,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;color:#40536A;">
@@ -54,9 +54,9 @@
   <tr><td class="cab" bgcolor="#002B57" background="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/cabecera.png" style="background-color:#002B57;background-image:url('https://jpdelal.github.io/diario-docente-aumentado/assets/correo/cabecera.png');background-size:auto 100%;background-position:right center;background-repeat:no-repeat;padding:34px 36px 36px 36px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
       <td valign="middle">
-        <span style="display:inline-block;border:1px solid #00B8E6;border-radius:20px;padding:5px 13px;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#5AD6F5;">Edición N.º 22</span>
+        <span style="display:inline-block;border:1px solid #00B8E6;border-radius:20px;padding:5px 13px;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:#5AD6F5;">Edición N.º 23</span>
         <div class="marca" style="margin:14px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:33px;line-height:38px;font-weight:bold;color:#FFFFFF;"><a href="https://jpdelal.github.io/diario-docente-aumentado/" style="color:#FFFFFF;text-decoration:none;">Diario Docente<br>Aumentado</a></div>
-        <div style="font-size:15px;line-height:22px;color:#DCEAF6;">Miércoles, 30 de diciembre de 2026</div>
+        <div style="font-size:15px;line-height:22px;color:#DCEAF6;">Jueves, 31 de diciembre de 2026</div>
       </td>
       <td class="cab-hueco" width="225" style="width:225px;font-size:0;line-height:0;">&nbsp;</td>
     </tr></table>
@@ -89,16 +89,16 @@
 
   <!-- Apertura -->
   <tr><td class="px" style="padding:32px 36px 8px 36px;">
-    <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Estrategia docente · Transversal</div>
-    <h1 class="h1" style="margin:8px 0 12px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:28px;line-height:36px;color:#07182E;font-weight:bold;"><a href="https://stefanbauschard.substack.com/p/how-much-of-a-students-education" style="color:#07182E;text-decoration:none;">El peligro de asumir toda la carga cognitiva en el aula</a></h1>
-    <p style="margin:0 0 18px 0;font-size:16px;line-height:26px;color:#40536A;">Facilitar demasiado el trabajo cotidiano a los estudiantes elimina su necesidad de desarrollar autonomía y criterio propio. Los docentes deben transferir gradualmente la responsabilidad del aprendizaje para formar profesionales capaces de resolver problemas reales sin ayuda constante.</p>
+    <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Política educativa · Escolar</div>
+    <h1 class="h1" style="margin:8px 0 12px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:28px;line-height:36px;color:#07182E;font-weight:bold;"><a href="https://vibe-coding-educativo.github.io/app_edu/calle/#20261231083504681" style="color:#07182E;text-decoration:none;">Guía práctica sobre la ley de educación digital en Galicia</a></h1>
+    <p style="margin:0 0 18px 0;font-size:16px;line-height:26px;color:#40536A;">Una nueva guía detalla cómo afecta la normativa vigente de educación digital al funcionamiento diario de los centros escolares. Analiza el uso de dispositivos, la inteligencia artificial y la protección de datos personales mediante explicaciones claras.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:14px;"><tr>
       <td width="44" valign="top" style="padding:16px 0 16px 18px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/birrete.png" width="40" height="40" alt="" style="display:block;border:0;width:40px;height:40px;"></td>
-      <td style="padding:16px 18px 16px 14px;font-size:15px;line-height:23px;color:#1E3550;"><strong style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;color:#07182E;">En el aula</strong><br>Pide a tus estudiantes que diseñen su propia rúbrica de evaluación antes de iniciar la tarea.</td>
+      <td style="padding:16px 18px 16px 14px;font-size:15px;line-height:23px;color:#1E3550;"><strong style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;color:#07182E;">En el aula</strong><br>Consulta las dudas frecuentes para revisar los protocolos de tu centro escolar.</td>
     </tr></table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr>
-      <td class="apila btn" width="235" valign="middle"><a href="https://stefanbauschard.substack.com/p/how-much-of-a-students-education" style="display:inline-block;background:#00B8E6;color:#07182E;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;font-weight:bold;text-decoration:none;padding:13px 22px;border-radius:9px;white-space:nowrap;">Leer la fuente original</a></td>
-      <td class="apila" valign="middle" style="padding-left:16px;font-size:13px;line-height:20px;color:#5C6B80;">Stefan Bauschard, Education Disrupted: Teaching and Learning in An AI World<br>Estrategia del libro: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-apertura#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Mentor de lo humano</a></td>
+      <td class="apila btn" width="235" valign="middle"><a href="https://vibe-coding-educativo.github.io/app_edu/calle/#20261231083504681" style="display:inline-block;background:#00B8E6;color:#07182E;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;font-weight:bold;text-decoration:none;padding:13px 22px;border-radius:9px;white-space:nowrap;">Leer la fuente original</a></td>
+      <td class="apila" valign="middle" style="padding-left:16px;font-size:13px;line-height:20px;color:#5C6B80;">Telegram @vceduca</td>
     </tr></table>
   </td></tr>
 
@@ -107,9 +107,9 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#002B57" style="background:#002B57;border-radius:16px;"><tr><td style="padding:26px 26px 24px 26px;">
       <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#5AD6F5;">Prompt del día · Diseño de actividades</div>
       <div style="margin:6px 0 16px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:20px;line-height:27px;font-weight:bold;color:#FFFFFF;">Diseño de consignas con restricciones críticas para evitar atajos</div>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:12px;"><tr><td style="padding:18px 20px;font-size:15px;line-height:24px;color:#07182E;">Actúa como experto en didáctica universitaria. Diseña una consigna de trabajo práctico sobre [Tema] para estudiantes de [Nivel]. La actividad debe exigir obligatoriamente la inclusión de un dilema ético local, la referencia a un debate presencial en clase y una autoevaluación crítica de limitaciones, impidiendo que una inteligencia artificial genérica resuelva la tarea de forma directa.</td></tr></table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:12px;"><tr><td style="padding:18px 20px;font-size:15px;line-height:24px;color:#07182E;">Actúa como experto en pedagogía. Diseña una consigna de trabajo para mis estudiantes universitarios que requiera integrar un dilema ético local y datos observados en campo. Prohíbe explícitamente el uso de resúmenes genéricos de IA y exige la justificación de cada fuente citada.</td></tr></table>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr>
-        <td class="apila btn" width="155" valign="middle"><a href="https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-30.html#prompt" style="display:inline-block;background:#00B8E6;color:#07182E;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:9px;">Abrir y copiar</a></td>
+        <td class="apila btn" width="155" valign="middle"><a href="https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-31.html#prompt" style="display:inline-block;background:#00B8E6;color:#07182E;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:9px;">Abrir y copiar</a></td>
         <td class="apila" valign="middle" style="padding-left:14px;font-size:13px;line-height:20px;color:#DCEAF6;">Ajústalo a tu asignatura. ¿Ya lo probaste? <a href="https://join.slack.com/t/inteligenciadocente/shared_invite/zt-4goww4mo1-VR3thS5RLNHQ66m8KEPEWw" style="color:#5AD6F5;font-weight:bold;text-decoration:none;">Cuéntalo en Slack</a></td>
       </tr></table>
     </td></tr></table>
@@ -123,26 +123,39 @@
   
   <tr><td class="px" style="padding:22px 36px 0 36px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #DFE7EF;"><tr>
-      <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/investigacion.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
+      <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/foco.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
       <td class="apila" valign="top" style="padding-bottom:22px;">
-        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Investigación · Universitario</div>
-        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://therundownai.beehiiv.com/p/ai-s-year-of-math-breakthroughs?_bhlid=4eaa234680798ad3bdb45514b5705f029891f88c&amp;jwt_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWJzY3JpYmVyX2lkIjoiMTIyOGIzNzMtNzRhYS00NjFhLTkxOWUtMDczMjBiZTVjMzM5IiwicHVibGljYXRpb25faWQiOiI0ZDAzMzkwZC0yNDgxLTQyOTktYjk0OS1mZmQ4YjM4YjRjMzgiLCJhY2Nlc3NfdHlwZSI6InJlYWQtb25seSIsImV4cCI6MTc5OTE0NzE1MiwiaXNzIjoiaHR0cHM6Ly9hcHAuYmVlaGlpdi5jb20iLCJpYXQiOjE3OTg1NDIzNTJ9.3rxRc9-aJ-4F07mp6ff2WPH1gLtCblrQBaROl_93QGM" style="color:#07182E;text-decoration:none;">Los avances de la inteligencia artificial en matemáticas</a></div>
-        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Durante este año la inteligencia artificial ha superado barreras complejas en el ámbito matemático. Estos avances transforman la investigación y la enseñanza superior, exigiendo revisar cómo integramos las herramientas computacionales en la resolución de problemas avanzados.</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Compara la demostración de un teorema hecha por una IA con la resolución tradicional en clase.</td></tr></table>
-        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://therundownai.beehiiv.com/p/ai-s-year-of-math-breakthroughs?_bhlid=4eaa234680798ad3bdb45514b5705f029891f88c&amp;jwt_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWJzY3JpYmVyX2lkIjoiMTIyOGIzNzMtNzRhYS00NjFhLTkxOWUtMDczMjBiZTVjMzM5IiwicHVibGljYXRpb25faWQiOiI0ZDAzMzkwZC0yNDgxLTQyOTktYjk0OS1mZmQ4YjM4YjRjMzgiLCJhY2Nlc3NfdHlwZSI6InJlYWQtb25seSIsImV4cCI6MTc5OTE0NzE1MiwiaXNzIjoiaHR0cHM6Ly9hcHAuYmVlaGlpdi5jb20iLCJpYXQiOjE3OTg1NDIzNTJ9.3rxRc9-aJ-4F07mp6ff2WPH1gLtCblrQBaROl_93QGM" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · The Rundown AI<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Escepticismo experto</a></p>
+        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Didáctica · Escolar</div>
+        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://www.youtube.com/watch?v=5cD161PhkKU" style="color:#07182E;text-decoration:none;">Sociograma automatizado para comprender las relaciones de clase</a></div>
+        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Una nueva herramienta digital facilita el análisis de las dinámicas sociales dentro del aula mediante preguntas sencillas al alumnado. La aplicación procesa las respuestas para generar esquemas visuales que ayudan a planificar los grupos de trabajo.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Pide a tus estudiantes que completen el cuestionario para diseñar los próximos equipos.</td></tr></table>
+        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://www.youtube.com/watch?v=5cD161PhkKU" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @vceduca<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Docente aumentado</a></p>
       </td>
     </tr></table>
   </td></tr>
   
   <tr><td class="px" style="padding:22px 36px 0 36px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #DFE7EF;"><tr>
-      <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/estrategia.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
+      <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/investigacion.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
       <td class="apila" valign="top" style="padding-bottom:22px;">
-        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Estrategia docente · Transversal</div>
-        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://aiedusimplified.substack.com/p/review-more-work-for-mother-by-ruth" style="color:#07182E;text-decoration:none;">Reflexiones sobre la tecnología doméstica y la carga laboral</a></div>
-        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">El análisis histórico de la industrialización del hogar demuestra que las innovaciones tecnológicas frecuentemente aumentan las expectativas de trabajo en lugar de reducir el tiempo dedicado a las tareas. Conviene examinar este fenómeno al adoptar nuevas aplicaciones educativas.</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Evalúa si las herramientas digitales realmente simplifican tu labor docente diaria en el centro.</td></tr></table>
-        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://aiedusimplified.substack.com/p/review-more-work-for-mother-by-ruth" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · AI + Education = Simplified, Lance Eaton<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Docente aumentado</a></p>
+        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Investigación · Universitario</div>
+        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://the-decoder.com/medical-journal-nejm-ai-makes-ai-checks-a-standard-part-of-peer-review/" style="color:#07182E;text-decoration:none;">Revistas médicas integran revisiones con inteligencia artificial</a></div>
+        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Una prestigiosa publicación científica incorporará validaciones automatizadas como parte estandarizada de sus procesos editoriales. La medida busca gestionar el volumen de manuscritos recibidos mientras la supervisión final recae estrictamente en editores humanos.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Analiza con tus alumnos los límites de la revisión automatizada en publicaciones científicas.</td></tr></table>
+        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://the-decoder.com/medical-journal-nejm-ai-makes-ai-checks-a-standard-part-of-peer-review/" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @ChatGPTedu<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Escepticismo experto</a></p>
+      </td>
+    </tr></table>
+  </td></tr>
+  
+  <tr><td class="px" style="padding:22px 36px 0 36px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #DFE7EF;"><tr>
+      <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/laptop.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
+      <td class="apila" valign="top" style="padding-bottom:22px;">
+        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Tecnología · Universitario</div>
+        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers/" style="color:#07182E;text-decoration:none;">Investigación sobre entrenamiento de modelos con respuestas cruzadas</a></div>
+        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Informes recientes revelan el uso de contenidos generados por otros asistentes avanzados durante el desarrollo de sistemas tecnológicos. La práctica genera debates complejos sobre los métodos de entrenamiento y las restricciones de uso comercial aplicadas.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Debate sobre la procedencia de los datos utilizados para entrenar modelos lingüísticos.</td></tr></table>
+        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers/" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @ChatGPTedu<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Sintaxis de la IA</a></p>
       </td>
     </tr></table>
   </td></tr>
@@ -152,23 +165,10 @@
       <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/foco.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
       <td class="apila" valign="top" style="padding-bottom:22px;">
         <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Didáctica · Escolar</div>
-        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://github.com/jmesa65/taller-analisis-morfologico" style="color:#07182E;text-decoration:none;">Taller interactivo de análisis morfológico para secundaria</a></div>
-        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Una nueva aplicación web permite al alumnado de bachillerato realizar análisis morfológicos guiados en tres pasos. La herramienta ofrece pistas graduadas y un banco extenso de palabras con soluciones validadas para reforzar el aprendizaje autónomo.</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Utiliza la aplicación web para practicar la identificación de formantes y sufijos en clase.</td></tr></table>
-        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://github.com/jmesa65/taller-analisis-morfologico" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @vceduca<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Sintaxis de la IA</a></p>
-      </td>
-    </tr></table>
-  </td></tr>
-  
-  <tr><td class="px" style="padding:22px 36px 0 36px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #DFE7EF;"><tr>
-      <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/laptop.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
-      <td class="apila" valign="top" style="padding-bottom:22px;">
-        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Tecnología · Transversal</div>
-        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://blog.elhacker.net/2026/12/copilot-y-clipchamp-permitiran-que.html?m=1" style="color:#07182E;text-decoration:none;">Transformación automática de presentaciones en vídeos narrados</a></div>
-        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">La integración entre diferentes herramientas de productividad facilita la conversión de diapositivas estáticas en archivos de vídeo con narración automática. Esta función simplifica la creación de materiales audiovisuales accesibles para el estudio autónomo.</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Genera un resumen en vídeo de tu próxima lección para repasar conceptos clave.</td></tr></table>
-        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://blog.elhacker.net/2026/12/copilot-y-clipchamp-permitiran-que.html?m=1" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @ChatGPTedu</p>
+        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://edumind.es/contenido/htmls/economia_sexto.html" style="color:#07182E;text-decoration:none;">Unidad didáctica interactiva sobre economía para primaria</a></div>
+        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Una completa propuesta digital en gallego acerca los conceptos económicos básicos al alumnado mediante actividades gamificadas y contextualizadas. Incluye herramientas de organización personal y recursos para repasar contenidos de ciencias sociales.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Utiliza los mapas conceptuales interactivos para repasar los sectores económicos.</td></tr></table>
+        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://edumind.es/contenido/htmls/economia_sexto.html" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @vceduca<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Mentor de lo humano</a></p>
       </td>
     </tr></table>
   </td></tr>
@@ -177,11 +177,11 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style=""><tr>
       <td class="apila" width="60" valign="top" style="width:60px;"><img src="https://jpdelal.github.io/diario-docente-aumentado/assets/correo/laptop.png" width="44" height="44" alt="" style="display:block;border:0;width:44px;height:44px;"></td>
       <td class="apila" valign="top" style="padding-bottom:22px;">
-        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Tecnología · Transversal</div>
-        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://github.com/edumind-es/eink-edumind.git" style="color:#07182E;text-decoration:none;">Sistema de hojas de estilo para lectura digital e impresión</a></div>
-        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Un nuevo sistema de diseño basado en CSS optimiza la visualización de documentos y materiales educativos en pantallas de tinta electrónica y papel. Incorpora tipografías de gran legibilidad y diversos modos de contraste para mejorar la accesibilidad.</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Aplica las hojas de estilo optimizadas en los apuntes digitales de tu asignatura.</td></tr></table>
-        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://github.com/edumind-es/eink-edumind.git" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @vceduca</p>
+        <div style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#00769B;">Tecnología · Universitario</div>
+        <div style="margin:4px 0 8px 0;font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;font-weight:bold;"><a href="https://proyectotictac.com/2026/12/30/kvbits-the-2kb-token-compresion-cache-kv-llm-guia-tecnica/" style="color:#07182E;text-decoration:none;">Compresión extrema de memoria para optimizar modelos locales</a></div>
+        <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#40536A;">Un nuevo método de optimización técnica reduce de forma drástica el consumo de memoria en la caché de los modelos lingüísticos. Este avance técnico facilita la ejecución de sesiones avanzadas de inteligencia artificial directamente en equipos locales.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EAF7FC" style="background:#EAF7FC;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:14px;line-height:22px;color:#1E3550;"><strong style="color:#07182E;">En el aula:</strong> Explora las ventajas de ejecutar modelos locales optimizados para la docencia.</td></tr></table>
+        <p style="margin:12px 0 0 0;font-size:13px;line-height:20px;color:#5C6B80;"><a href="https://proyectotictac.com/2026/12/30/kvbits-the-2kb-token-compresion-cache-kv-llm-guia-tecnica/" style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:14px;color:#00769B;font-weight:bold;text-decoration:none;">Leer la fuente</a> · Telegram @ChatGPTedu<br>Estrategia: <a href="https://docenteaumentado.delalcazarponce.com/?utm_source=diario-docente-aumentado&amp;utm_medium=email&amp;utm_campaign=comunidad-docente-aumentado&amp;utm_content=estrategia-tarjeta#libro" style="color:#1E4A72;font-weight:bold;text-decoration:none;">Docente aumentado</a></p>
       </td>
     </tr></table>
   </td></tr>
@@ -193,7 +193,7 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background:#F4F7FA;border-radius:14px;"><tr>
       <td align="center" style="padding:20px 20px;font-size:14px;line-height:24px;color:#40536A;">
         <strong style="font-family:Montserrat,&#39;Segoe UI&#39;,Arial,Helvetica,sans-serif;font-size:16px;color:#07182E;">¿Le sirve a alguien de tu equipo?</strong><br>
-        Compártelo por <a href="https://wa.me/?text=Diario%20Docente%20Aumentado%3A%20El%20peligro%20de%20asumir%20toda%20la%20carga%20cognitiva%20en%20el%20aula.%20https%3A//jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-30.html" style="color:#00769B;font-weight:bold;text-decoration:none;">WhatsApp</a> o <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjpdelal.github.io%2Fdiario-docente-aumentado%2Fediciones%2F2026-12-30.html" style="color:#00769B;font-weight:bold;text-decoration:none;">LinkedIn</a>, o <a href="https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-30.html" style="color:#00769B;font-weight:bold;text-decoration:none;">abre la edición en la web</a>.<br>
+        Compártelo por <a href="https://wa.me/?text=Diario%20Docente%20Aumentado%3A%20Gu%C3%ADa%20pr%C3%A1ctica%20sobre%20la%20ley%20de%20educaci%C3%B3n%20digital%20en%20Galicia.%20https%3A//jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-31.html" style="color:#00769B;font-weight:bold;text-decoration:none;">WhatsApp</a> o <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjpdelal.github.io%2Fdiario-docente-aumentado%2Fediciones%2F2026-12-31.html" style="color:#00769B;font-weight:bold;text-decoration:none;">LinkedIn</a>, o <a href="https://jpdelal.github.io/diario-docente-aumentado/ediciones/2026-12-31.html" style="color:#00769B;font-weight:bold;text-decoration:none;">abre la edición en la web</a>.<br>
         ¿Te lo reenviaron? <a href="https://jpdelal.github.io/diario-docente-aumentado/#comunidad" style="color:#00769B;font-weight:bold;text-decoration:none;">Suscríbete gratis</a>
       </td>
     </tr></table>
