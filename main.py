@@ -213,14 +213,14 @@ NON_ARTICLE_EXTENSIONS = (
 )
 
 TELEGRAM_WINDOW_HOURS = 48
-TELEGRAM_MAX_PER_CHANNEL = 5
+TELEGRAM_MAX_PER_CHANNEL = 10  # con el filtro de novedad, más margen para hallar piezas nuevas
 TELEGRAM_MIN_TEXT_NO_LINK = 400
 RSS_WINDOW_DAYS = 7
 RSS_MAX_ENTRIES_PER_FEED = 3
 MAX_TEXT_CHARS = 1400
 MAX_ITEMS_FOR_LLM = 25
 MIN_ITEMS_TARGET = 6
-SEEN_RETENTION_DAYS = 30
+SEEN_RETENTION_DAYS = 180  # ningún enlace publicado vuelve a salir en 180 días
 
 VALID_SVG_TYPES = ("tres_niveles", "circulo_central", "dos_nodos", "caja_dato")
 
@@ -622,6 +622,9 @@ def fetch_telegram_via_api(
                             "content": truncate_text(text, MAX_TEXT_CHARS),
                         }
                     )
+                # Fuera lo ya publicado antes de recortar, para que el cupo quede para piezas nuevas.
+                ya_publicadas = {canonicalize_url(u) for u in load_seen_urls()}
+                items = [it for it in items if canonicalize_url(it["url"]) not in ya_publicadas]
                 # Prioriza aportes con enlace y más contexto; limita el peso de cada grupo.
                 items.sort(
                     key=lambda it: (len(it["extra_urls"]) > 1, len(it["content"])), reverse=True
@@ -1016,8 +1019,11 @@ def select_diverse_pool(items: list[dict[str, Any]], limit: int) -> list[dict[st
     return selected
 
 
+ULTIMOS_DESCARTES: dict[str, int] = {}
+
+
 def ingest_sources(
-    sources_cfg: dict[str, Any], now_utc: datetime
+    sources_cfg: dict[str, Any], now_utc: datetime, estado: dict[str, Any] | None = None
 ) -> tuple[list[dict[str, Any]], set[str], list[str], list[dict[str, Any]]]:
     raw_items: list[dict[str, Any]] = []
     failed_sources: list[str] = []
@@ -1121,24 +1127,24 @@ def ingest_sources(
         seen_in_run.add(canon)
         unique_items.append(item)
 
-    # Deduplicación contra seen_urls.json (comparación canónica) con relleno si quedan < 6 ítems nuevos
+    # Novedad: sin relleno con piezas ya publicadas. Un día con pocas noticias da una edición
+    # más corta (y el control de calidad retiene el correo si no llega al mínimo).
+    global ULTIMOS_DESCARTES
     seen_history = load_seen_urls()
     seen_history_canon = {canonicalize_url(u) for u in seen_history}
-    fresh_items = [it for it in unique_items if canonicalize_url(it["url"]) not in seen_history_canon]
-    reusable_items = [it for it in unique_items if canonicalize_url(it["url"]) in seen_history_canon]
-
-    if len(fresh_items) < MIN_ITEMS_TARGET and reusable_items:
-        needed = max(MIN_ITEMS_TARGET - len(fresh_items), 0)
-        logger.info(
-            "Solo %d ítems nuevos; rellenando con hasta %d ítems recientes disponibles.",
-            len(fresh_items),
-            needed,
-        )
-        candidate_items = fresh_items + reusable_items[: max(needed, 6)]
-    else:
-        candidate_items = fresh_items
+    hoy_iso = now_utc.astimezone(LOCAL_TZ).date().isoformat()
+    if estado is None:
+        estado = cargar_estado()
+    candidate_items, ULTIMOS_DESCARTES = filtrar_novedad(unique_items, seen_history_canon, hoy_iso, estado)
 
     selected_items = select_diverse_pool(candidate_items, MAX_ITEMS_FOR_LLM)
+
+    # Contenido interno primero: una pieza del ecosistema Docente Aumentado por edición.
+    interno, stats_internos = seleccionar_interno(now_utc, hoy_iso, seen_history_canon, estado)
+    source_stats.extend(stats_internos)
+    if interno:
+        selected_items.append(interno)
+        unique_items.append(interno)
 
     allowed_urls: set[str] = set()
     for item in unique_items:
@@ -1154,6 +1160,435 @@ def ingest_sources(
 # =============================================================================
 # FASE B: CURADURÍA CON GEMINI (ÚNICA LLAMADA) + VALIDACIÓN EN PYTHON
 # =============================================================================
+
+
+
+# =============================================================================
+# FILTROS DE NOVEDAD, CONTENIDO INTERNO, ROTACIÓN DE PROMPTS Y CONTROL DE CALIDAD
+# =============================================================================
+
+HISTORIAL_TITULOS_DIAS = 60      # ventana para descartar noticias casi iguales
+SIMILITUD_TITULO = 0.6           # Jaccard de palabras clave para considerar "la misma noticia"
+PAGINA_FIJA_DIAS = 60            # una página fija solo vuelve si cambió y pasaron 60 días
+INTERNO_REPETICION_DIAS = 45     # una pieza interna fija no se repite antes de 45 días
+PROMPT_HISTORIAL = 30            # prompts recientes contra los que se compara
+PROMPT_SIMILITUD_TITULO = 0.45
+PROMPT_SIMILITUD_TEXTO = 0.5
+BANCO_REPETICION_DIAS = 90
+MIN_PIEZAS_EDICION = 4           # menos de esto: la edición se publica en la web pero no se envía
+ESTADO_FILE = ROOT_DIR / "estado_diario.json"
+INTERNOS_FILE = ROOT_DIR / "internos.json"
+BANCO_PROMPTS_FILE = ROOT_DIR / "banco_prompts.json"
+MARCA_RETENIDA = "retenida-control-calidad"
+
+CATEGORIAS_PROMPT = (
+    "Evaluación",
+    "Planificación",
+    "Retroalimentación",
+    "Diseño de actividades",
+    "Tutoría y acompañamiento",
+    "Verificación y pensamiento crítico",
+    "Productividad docente",
+    "Inclusión y personalización",
+)
+
+_STOPWORDS = set(
+    """
+    para como sobre desde entre hacia hasta segun sin con contra cada esta este estos estas
+    esos esas aquel todo toda todos todas otro otra otros otras mismo misma muy mas menos
+    pero porque cuando donde quien cual cuales puede pueden debe deben hace hacen tiene tienen
+    sera seran ser estan esta fue son han hay una unos unas del las los que por sus tus nuestro
+    nuestra nuevo nueva nuevos nuevas inteligencia artificial docente docentes estudiantes
+    educacion educativa educativo aula clase clases the and for with from that this your into
+    about what how why when their will have been they them
+    """.split()
+)
+
+
+def _sin_tildes(texto: str) -> str:
+    import unicodedata
+
+    return "".join(
+        c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn"
+    )
+
+
+def palabras_clave(texto: str) -> set[str]:
+    base = _sin_tildes((texto or "").lower())
+    return {w for w in re.findall(r"[a-z0-9]{4,}", base) if w not in _STOPWORDS}
+
+
+def similitud(a: str, b: str) -> float:
+    pa, pb = palabras_clave(a), palabras_clave(b)
+    if not pa or not pb:
+        return 0.0
+    return len(pa & pb) / len(pa | pb)
+
+
+def es_modo_prueba() -> bool:
+    return os.getenv("PRUEBA", "").strip().lower() in ("1", "true", "yes", "si")
+
+
+def cargar_estado() -> dict[str, Any]:
+    try:
+        if ESTADO_FILE.exists():
+            data = json.loads(ESTADO_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                data.setdefault("paginas", {})
+                data.setdefault("internos", {})
+                return data
+    except Exception as exc:
+        logger.warning("No se pudo leer %s (%s); se inicia vacío.", ESTADO_FILE.name, exc)
+    return {"paginas": {}, "internos": {}}
+
+
+def guardar_estado(estado: dict[str, Any]) -> None:
+    if es_modo_prueba():
+        return
+    ESTADO_FILE.write_text(json.dumps(estado, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _filas_registro() -> list[dict[str, Any]]:
+    filas: list[dict[str, Any]] = []
+    for path in sorted((ROOT_DIR / "registro").glob("????-??.jsonl")):
+        for linea in path.read_text(encoding="utf-8").splitlines():
+            linea = linea.strip()
+            if not linea:
+                continue
+            try:
+                filas.append(json.loads(linea))
+            except json.JSONDecodeError:
+                continue
+    return filas
+
+
+def titulos_publicados(hoy_iso: str, dias: int = HISTORIAL_TITULOS_DIAS) -> list[str]:
+    """Títulos originales y editoriales publicados en los últimos `dias` (sin contar hoy)."""
+    limite = (datetime.fromisoformat(hoy_iso) - timedelta(days=dias)).date().isoformat()
+    titulos: list[str] = []
+    try:
+        for fila in _filas_registro():
+            fecha = str(fila.get("fecha", ""))
+            if fila.get("seleccionada") and limite <= fecha < hoy_iso:
+                titulos.append(str(fila.get("titulo", "")))
+        for ed in collect_archived_editions():
+            if limite <= ed["fecha_iso"] < hoy_iso:
+                titulos.append(ed["titulo"])
+                titulos.extend(ed["titulos"])
+    except Exception as exc:  # nunca debe frenar la edición
+        logger.warning("No se pudieron leer los títulos publicados: %s", exc)
+    return [t for t in titulos if t]
+
+
+def _se_parece_a(titulo: str, historial: list[str], umbral: float = SIMILITUD_TITULO) -> str | None:
+    for previo in historial:
+        if similitud(titulo, previo) >= umbral:
+            return previo
+    return None
+
+
+def filtrar_novedad(
+    items: list[dict[str, Any]], seen_canon: set[str], hoy_iso: str, estado: dict[str, Any]
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Deja solo piezas nuevas: URL nunca publicada en 180 días, sin noticias casi iguales
+    a lo ya publicado y páginas fijas solo si cambiaron y pasaron 60 días desde su última salida."""
+    import hashlib
+
+    descartes = {"url_publicada": 0, "titulo_parecido": 0, "pagina_sin_cambios": 0, "duplicado_del_dia": 0}
+    historial = titulos_publicados(hoy_iso)
+    limite_pagina = (datetime.fromisoformat(hoy_iso) - timedelta(days=PAGINA_FIJA_DIAS)).date().isoformat()
+    nuevos: list[dict[str, Any]] = []
+    titulos_de_hoy: list[str] = []
+
+    for it in items:
+        canon = canonicalize_url(it["url"])
+        if it.get("source_type") == "web":
+            huella = hashlib.sha256(normalize_whitespace(it.get("content", "")).encode("utf-8")).hexdigest()
+            registro_pag = estado["paginas"].setdefault(canon, {})
+            if canon in seen_canon and not registro_pag.get("publicada"):
+                registro_pag["publicada"] = hoy_iso  # salió antes de este registro: cuenta como reciente
+            if registro_pag.get("huella") and registro_pag["huella"] != huella:
+                registro_pag["cambio_pendiente"] = True
+            registro_pag["huella"] = huella
+            if registro_pag.get("publicada"):
+                cambio = bool(registro_pag.get("cambio_pendiente"))
+                if not cambio or registro_pag["publicada"] >= limite_pagina:
+                    descartes["pagina_sin_cambios"] += 1
+                    continue
+        elif canon in seen_canon:
+            descartes["url_publicada"] += 1
+            continue
+        if _se_parece_a(it.get("title", ""), historial):
+            descartes["titulo_parecido"] += 1
+            continue
+        if _se_parece_a(it.get("title", ""), titulos_de_hoy, 0.7):
+            descartes["duplicado_del_dia"] += 1
+            continue
+        titulos_de_hoy.append(it.get("title", ""))
+        nuevos.append(it)
+
+    logger.info("Filtro de novedad: %d nuevos; descartes %s.", len(nuevos), descartes)
+    return nuevos, descartes
+
+
+def cargar_internos() -> dict[str, Any]:
+    try:
+        if INTERNOS_FILE.exists():
+            return json.loads(INTERNOS_FILE.read_text(encoding="utf-8"))
+    except Exception as exc:
+        logger.warning("No se pudo leer %s: %s", INTERNOS_FILE.name, exc)
+    return {}
+
+
+def seleccionar_interno(
+    now_utc: datetime, hoy_iso: str, seen_canon: set[str], estado: dict[str, Any]
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    """Una pieza del ecosistema por edición: primero lo nuevo de los canales propios
+    (Mentinno Insights y otros), si no, la pieza fija menos usada que no salió en 45 días."""
+    cfg = cargar_internos()
+    stats: list[dict[str, Any]] = []
+    historial = titulos_publicados(hoy_iso)
+
+    for feed in cfg.get("feeds", []):
+        diag: dict[str, Any] = {"source": feed["name"], "type": "Interno", "status": "OK", "items": 0, "note": ""}
+        try:
+            entradas = fetch_rss_feed(feed, now_utc, diag=diag)
+        except Exception as exc:
+            diag["status"] = "ERROR"
+            diag["note"] = truncate_text(str(exc), 120)
+            stats.append(diag)
+            continue
+        claves = [_sin_tildes(k.lower()) for k in feed.get("palabras", [])]
+        utiles = []
+        for e in entradas:
+            texto = _sin_tildes(f"{e['title']} {e['content']}".lower())
+            if claves and not any(k in texto for k in claves):
+                continue
+            if canonicalize_url(e["url"]) in seen_canon or _se_parece_a(e["title"], historial):
+                continue
+            utiles.append(e)
+        diag["items"] = len(utiles)
+        stats.append(diag)
+        if utiles:
+            elegido = dict(utiles[0])
+            elegido.update({"source_type": "interno", "interno": True, "clave_interna": canonicalize_url(elegido["url"])})
+            return elegido, stats
+
+    limite = (datetime.fromisoformat(hoy_iso) - timedelta(days=INTERNO_REPETICION_DIAS)).date().isoformat()
+    disponibles = [
+        p for p in cfg.get("piezas", [])
+        if str(estado["internos"].get(p["clave"], "")) < limite
+    ]
+    diag = {"source": "Piezas fijas del ecosistema", "type": "Interno", "status": "OK", "items": len(disponibles), "note": f"{len(cfg.get('piezas', []))} en total"}
+    stats.append(diag)
+    if not disponibles:
+        return None, stats
+    disponibles.sort(key=lambda p: str(estado["internos"].get(p["clave"], "")))
+    p = disponibles[0]
+    return (
+        {
+            "source_type": "interno",
+            "source_name": p.get("fuente", "El Docente Aumentado"),
+            "title": p["titulo"],
+            "url": p["url"],
+            "extra_urls": [p["url"]],
+            "published_at": now_utc.isoformat(),
+            "content": p["contenido"],
+            "interno": True,
+            "clave_interna": p["clave"],
+        },
+        stats,
+    )
+
+
+def categoria_del_dia(fecha_iso: str) -> str:
+    return CATEGORIAS_PROMPT[datetime.fromisoformat(fecha_iso).toordinal() % len(CATEGORIAS_PROMPT)]
+
+
+def estrategia_del_dia(fecha_iso: str) -> str:
+    return ESTRATEGIAS_LIBRO[(datetime.fromisoformat(fecha_iso).toordinal() // 2) % len(ESTRATEGIAS_LIBRO)]
+
+
+def prompts_historial(hoy_iso: str, maximo: int = PROMPT_HISTORIAL) -> list[dict[str, Any]]:
+    try:
+        return [
+            ed["prompt"] for ed in collect_archived_editions()
+            if ed["fecha_iso"] < hoy_iso and ed["prompt"].get("titulo")
+        ][:maximo]
+    except Exception as exc:
+        logger.warning("No se pudo leer el historial de prompts: %s", exc)
+        return []
+
+
+def palabras_gastadas(prompts: list[dict[str, Any]], maximo: int = 8) -> list[str]:
+    """Palabras que más se repiten en los títulos de los prompts recientes."""
+    from collections import Counter
+
+    conteo: Counter[str] = Counter()
+    for p in prompts[:10]:
+        conteo.update(palabras_clave(p.get("titulo", "")))
+    return [w for w, n in conteo.most_common(maximo) if n >= 2]
+
+
+def prompt_repetido(prompt: dict[str, Any], recientes: list[dict[str, Any]]) -> str | None:
+    titulo = prompt.get("titulo", "")
+    texto = prompt.get("instruccion", "")
+    for previo in recientes:
+        if _sin_tildes(titulo.lower().strip()) == _sin_tildes(str(previo.get("titulo", "")).lower().strip()):
+            return previo.get("titulo", "")
+        if similitud(titulo, previo.get("titulo", "")) >= PROMPT_SIMILITUD_TITULO:
+            return previo.get("titulo", "")
+        if similitud(texto, previo.get("instruccion", "")) >= PROMPT_SIMILITUD_TEXTO:
+            return previo.get("titulo", "")
+    return None
+
+
+def regenerar_prompt(categoria: str, estrategia: str, recientes: list[dict[str, Any]], tema: str) -> dict[str, Any] | None:
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        return None
+    lista = [f"{p.get('titulo')}: {p.get('instruccion', '')[:160]}" for p in recientes[:15]]
+    pedido = f"""
+Eres editor del "Diario Docente Aumentado". Escribe UN prompt del día nuevo para docentes.
+Categoría obligatoria: "{categoria}". Estrategia del libro El Docente Aumentado que trabaja: "{estrategia}".
+Tema de referencia de la edición: "{tema}".
+Debe ser distinto en tema, tarea y formato a TODOS estos prompts recientes, y no puede usar sus palabras principales:
+{json.dumps(lista, ensure_ascii=False)}
+Palabras prohibidas en el título: {json.dumps(palabras_gastadas(recientes), ensure_ascii=False)}.
+Reglas: título concreto en sentence case; instrucción lista para copiar de máximo 65 palabras, con [corchetes] para lo que el docente completa; español correcto con tildes; sin guiones largos ni emojis.
+Devuelve solo JSON: {{"titulo": "...", "categoria": "{categoria}", "instruccion": "..."}}
+""".strip()
+    try:
+        client = genai.Client(api_key=api_key)
+        resp = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=pedido,
+            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.9),
+        )
+        raw = (resp.text or "").strip()
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
+        data = json.loads(raw)
+        if isinstance(data, dict) and data.get("titulo") and data.get("instruccion"):
+            return data
+    except Exception as exc:
+        logger.warning("No se pudo regenerar el prompt del día: %s", exc)
+    return None
+
+
+def prompt_del_banco(categoria: str, estrategia: str, recientes_todos: list[dict[str, Any]]) -> dict[str, Any] | None:
+    try:
+        banco = json.loads(BANCO_PROMPTS_FILE.read_text(encoding="utf-8")).get("prompts", [])
+    except Exception as exc:
+        logger.warning("No se pudo leer el banco de prompts: %s", exc)
+        return None
+    usados = {_sin_tildes(str(p.get("titulo", "")).lower().strip()) for p in recientes_todos}
+    libres = [
+        p for p in banco
+        if _sin_tildes(p["titulo"].lower().strip()) not in usados and not prompt_repetido(p, recientes_todos[:PROMPT_HISTORIAL])
+    ]
+    if not libres:
+        return None
+    libres.sort(key=lambda p: (p.get("categoria") != categoria, p.get("estrategia") != estrategia))
+    return dict(libres[0])
+
+
+def asegurar_prompt_novedoso(edition: dict[str, Any], fecha_iso: str) -> None:
+    """Valida en código lo que antes solo se pedía a Gemini: el prompt del día no repite los recientes."""
+    categoria = categoria_del_dia(fecha_iso)
+    estrategia = estrategia_del_dia(fecha_iso)
+    recientes = prompts_historial(fecha_iso)
+    prompt = edition["prompt_del_dia"]
+    prompt["origen"] = "editor"
+    parecido = prompt_repetido(prompt, recientes)
+    if not parecido:
+        return
+    logger.warning("Prompt del día parecido a '%s'; se pide uno nuevo.", parecido)
+    nuevo = regenerar_prompt(categoria, estrategia, recientes, edition["apertura"]["titulo"])
+    if nuevo:
+        candidato = {
+            "titulo": corregir_tildes(normalize_whitespace(str(nuevo["titulo"])).replace("—", ":")),
+            "categoria": categoria,
+            "instruccion": _sanitize_max_words(str(nuevo["instruccion"]), 65),
+        }
+        if not prompt_repetido(candidato, recientes):
+            candidato["origen"] = "editor-reintento"
+            edition["prompt_del_dia"] = candidato
+            return
+    banco = prompt_del_banco(categoria, estrategia, prompts_historial(fecha_iso, maximo=BANCO_REPETICION_DIAS))
+    if banco:
+        edition["prompt_del_dia"] = {
+            "titulo": banco["titulo"],
+            "categoria": banco.get("categoria", categoria),
+            "instruccion": banco["instruccion"],
+            "origen": "banco",
+        }
+        logger.info("Prompt del día tomado del banco: %s", banco["titulo"])
+    else:
+        prompt["origen"] = "editor-repetido"
+
+
+def control_calidad(
+    edition: dict[str, Any], items: list[dict[str, Any]], seen_canon: set[str], fecha_iso: str
+) -> tuple[list[str], list[str]]:
+    """Devuelve (problemas, avisos). Un problema retiene el envío por correo."""
+    problemas: list[str] = []
+    avisos: list[str] = []
+    piezas = [edition["apertura"]] + edition["tarjetas"]
+    internos = {canonicalize_url(it["url"]) for it in items if it.get("interno")}
+
+    if len(piezas) < MIN_PIEZAS_EDICION:
+        problemas.append(f"La edición tiene {len(piezas)} piezas y el mínimo es {MIN_PIEZAS_EDICION}.")
+    historial = titulos_publicados(fecha_iso)
+    for p in piezas:
+        canon = canonicalize_url(p["url_verificada"])
+        if canon in internos:
+            continue
+        if canon in seen_canon:
+            problemas.append(f"Pieza ya publicada antes: {p['titulo']}.")
+        previo = _se_parece_a(p["titulo"], historial, 0.7)
+        if previo:
+            problemas.append(f"Título casi igual a uno publicado: {p['titulo']} (antes: {previo}).")
+    if edition["prompt_del_dia"].get("origen") == "editor-repetido":
+        problemas.append(f"El prompt del día se parece a uno reciente: {edition['prompt_del_dia']['titulo']}.")
+    if internos and not any(canonicalize_url(p["url_verificada"]) in internos for p in piezas):
+        avisos.append("La pieza del ecosistema Docente Aumentado no quedó en la edición.")
+    if not internos:
+        avisos.append("Hoy no hubo pieza interna disponible (todas salieron en los últimos 45 días).")
+    return problemas, avisos
+
+
+def registrar_control_calidad(fecha_iso: str, problemas: list[str], avisos: list[str], edition: dict[str, Any], descartes: dict[str, int]) -> None:
+    if es_modo_prueba():
+        return
+    try:
+        destino = ROOT_DIR / "registro" / f"calidad-{fecha_iso[:7]}.jsonl"
+        previos = destino.read_text(encoding="utf-8").splitlines() if destino.exists() else []
+        previos = [l for l in previos if f'"fecha": "{fecha_iso}"' not in l]
+        fila = {
+            "fecha": fecha_iso,
+            "aprobada": not problemas,
+            "problemas": problemas,
+            "avisos": avisos,
+            "piezas": 1 + len(edition["tarjetas"]),
+            "prompt": edition["prompt_del_dia"].get("titulo", ""),
+            "prompt_categoria": edition["prompt_del_dia"].get("categoria", ""),
+            "prompt_origen": edition["prompt_del_dia"].get("origen", ""),
+            "descartes_novedad": descartes,
+        }
+        destino.write_text("\n".join(previos + [json.dumps(fila, ensure_ascii=False)]) + "\n", encoding="utf-8")
+    except Exception as exc:
+        logger.warning("No se pudo registrar el control de calidad: %s", exc)
+
+
+def marcar_uso_interno(edition: dict[str, Any], items: list[dict[str, Any]], estado: dict[str, Any], fecha_iso: str) -> None:
+    publicadas = {canonicalize_url(p["url_verificada"]) for p in [edition["apertura"]] + edition["tarjetas"]}
+    for it in items:
+        if it.get("interno") and canonicalize_url(it["url"]) in publicadas:
+            estado["internos"][it["clave_interna"]] = fecha_iso
+        if it.get("source_type") == "web" and canonicalize_url(it["url"]) in publicadas:
+            pag = estado["paginas"].setdefault(canonicalize_url(it["url"]), {})
+            pag["publicada"] = fecha_iso
+            pag.pop("cambio_pendiente", None)
 
 
 def prompts_recientes(maximo: int = 14) -> list[str]:
@@ -1193,9 +1628,13 @@ def build_llm_prompt(
                 "url": item["url"],
                 "extra_urls": item.get("extra_urls", [])[:3],
                 "extracto": item["content"],
+                **({"prioridad": "interna"} if item.get("interno") else {}),
             }
         )
 
+    fecha_hoy = datetime.now(LOCAL_TZ).date().isoformat()
+    categoria_hoy = categoria_del_dia(fecha_hoy)
+    estrategia_hoy = estrategia_del_dia(fecha_hoy)
     schema_instructions = f"""
 Eres el Editor Jefe de "Diario Docente Aumentado", una publicación diaria en español para docentes universitarios y escolares en Iberoamérica.
 Tu criterio editorial prioriza: criterio humano sobre automatización ciega, evaluación auténtica, pensamiento crítico y aplicabilidad real en el aula.
@@ -1239,7 +1678,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
   ],
   "prompt_del_dia": {{
     "titulo": "Título concreto del prompt para uso docente",
-    "categoria": "Evaluación | Planificación | Retroalimentación | Diseño de actividades",
+    "categoria": "{categoria_hoy}",
     "instruccion": "Prompt listo para copiar y usar por un docente, máximo 65 palabras."
   }},
   "slack_resumen": [
@@ -1269,7 +1708,7 @@ REGLAS OBLIGATORIAS:
    - "Equipos profesionales": coordinar personas y herramientas de IA con roles y puntos de revisión.
    - "Docente aumentado": integrar lo anterior en una rutina docente propia y medir su efecto.
 
-11. `prompt_del_dia` debe aportar algo distinto a los prompts recientes. No repitas su tema ni su título y alterna la categoría: {json.dumps(prompts_recientes(), ensure_ascii=False)}
+11. `prompt_del_dia` de hoy es OBLIGATORIAMENTE de la categoría "{categoria_hoy}" y trabaja la estrategia del libro "{estrategia_hoy}". Debe ser distinto en tema, tarea y formato a estos prompts recientes, sin reutilizar sus títulos ni su estructura: {json.dumps(prompts_recientes(PROMPT_HISTORIAL), ensure_ascii=False)}. No uses en el título estas palabras gastadas: {json.dumps(palabras_gastadas(prompts_historial(fecha_hoy)), ensure_ascii=False)}.
 12. `seccion` describe el contenido real de la pieza, no su importancia. Usa una de estas:
    - "Didáctica": métodos, actividades y recursos para enseñar.
    - "Evaluación": exámenes, rúbricas, integridad académica y retroalimentación.
@@ -1279,6 +1718,8 @@ REGLAS OBLIGATORIAS:
    - "Política educativa": SOLO normas, marcos, gobiernos, ministerios u organismos.
 13. Alterna el tema de la apertura. Secciones de las últimas aperturas, de la más reciente a la más antigua: {json.dumps(aperturas_recientes(), ensure_ascii=False)}. Elige una apertura de una sección distinta a las dos más recientes, con preferencia por la que aplica mejor en clase, salvo que la única noticia realmente relevante del día sea de esa sección. No cambies la etiqueta para cumplir esta regla: cambia la pieza.
 14. Escribe en español correcto, con todas las tildes y eñes, también en los títulos.
+15. Si un ítem trae "prioridad": "interna", úsalo en UNA de las tarjetas (no en la apertura): es la pieza del ecosistema El Docente Aumentado (libro, curso, comunidad o Mentinno Insights). Redáctala como recurso útil para el docente, con una acción concreta para el aula, sin tono publicitario y sin inventar datos que no estén en su extracto.
+16. Nunca repitas una noticia ya publicada: si dos ítems cuentan lo mismo, usa solo uno.
 
 ÍTEMS VERIFICADOS DE ENTRADA:
 {json.dumps(compact_items, ensure_ascii=False, indent=2)}
@@ -1947,8 +2388,47 @@ def _doppler_find_list_id(account_path: str, api_key: str, list_name: str) -> in
     raise RuntimeError(f"No existe en Doppler una lista llamada '{list_name}'.")
 
 
+def _doppler_lista_interna(account_path: str, api_key: str) -> int:
+    """Lista privada de un solo contacto (el editor) para pruebas y reportes.
+    El correo viene del secreto REPORTE_EMAIL: nunca se escribe en el repositorio, que es público."""
+    nombre = os.getenv("DOPPLER_LISTA_INTERNA", "Interno Diario Docente (solo editor)")
+    correo = os.getenv("REPORTE_EMAIL", "").strip()
+    if not correo:
+        raise RuntimeError("Falta el secreto REPORTE_EMAIL con el correo del editor.")
+    try:
+        list_id = _doppler_find_list_id(account_path, api_key, nombre)
+    except RuntimeError:
+        list_id = 0
+        for cuerpo in ({"name": nombre}, {"list": {"name": nombre}}):
+            try:
+                creada = _doppler_request("POST", f"{account_path}/lists", api_key, json=cuerpo).json()
+                list_id = int(creada.get("createdResourceId") or 0)
+                if list_id:
+                    break
+            except RuntimeError as exc:
+                logger.warning("Crear lista interna con %s falló: %s", list(cuerpo), str(exc)[:200])
+        if not list_id:
+            list_id = _doppler_find_list_id(account_path, api_key, nombre)
+    for cuerpo in ({"email": correo, "fields": []}, {"subscriber": {"email": correo, "fields": []}}):
+        try:
+            _doppler_request("POST", f"{account_path}/lists/{list_id}/subscribers", api_key, json=cuerpo)
+            break
+        except RuntimeError as exc:
+            texto = str(exc).lower()
+            if "already" in texto or "exist" in texto or "ya " in texto:
+                break
+            logger.warning("Agregar el contacto a la lista interna falló: %s", str(exc)[:200])
+    return list_id
+
+
 def send_doppler_campaign(
-    edition_ctx: dict[str, Any], email_html: str, fecha_iso: str, now_local: datetime
+    edition_ctx: dict[str, Any],
+    email_html: str,
+    fecha_iso: str,
+    now_local: datetime,
+    list_id: int | None = None,
+    guardar: bool = True,
+    nombre: str | None = None,
 ) -> str | None:
     """Crea y programa la campaña del día con el contenido completo.
     Solo actúa si existen DOPPLER_API_KEY y DOPPLER_ACCOUNT; es idempotente por fecha."""
@@ -1966,7 +2446,7 @@ def send_doppler_campaign(
             state = json.loads(DOPPLER_STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
             state = {}
-    if fecha_iso in state:
+    if guardar and fecha_iso in state:
         logger.info("La campaña de %s ya fue creada en Doppler (%s).", fecha_iso, state[fecha_iso])
         return None
 
@@ -1976,14 +2456,15 @@ def send_doppler_campaign(
     from_name = os.getenv("DOPPLER_FROM_NAME", "Docente Aumentado")
     reply_to = os.getenv("DOPPLER_REPLY_TO", from_email)
 
-    list_id = _doppler_find_list_id(account_path, api_key, list_name)
+    if list_id is None:
+        list_id = _doppler_find_list_id(account_path, api_key, list_name)
 
     created = _doppler_request(
         "POST",
         f"{account_path}/campaigns",
         api_key,
         json={
-            "name": f"Diario Docente Aumentado {fecha_iso}",
+            "name": nombre or f"Diario Docente Aumentado {fecha_iso}",
             "fromName": from_name,
             "fromEmail": from_email,
             "replyTo": reply_to,
@@ -2021,12 +2502,13 @@ def send_doppler_campaign(
         shipping = {"type": "immediate"}
     _doppler_request("POST", f"{campaign_path}/shippings", api_key, json=shipping)
 
-    state[fecha_iso] = campaign_id
-    keep = sorted(state)[-60:]
-    DOPPLER_STATE_FILE.write_text(
-        json.dumps({k: state[k] for k in keep}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    if guardar:
+        state[fecha_iso] = campaign_id
+        keep = sorted(state)[-800:]  # el reporte mensual compara meses: se guarda el historial
+        DOPPLER_STATE_FILE.write_text(
+            json.dumps({k: state[k] for k in keep}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
     logger.info("Campaña Doppler %s creada y enviada como %s.", campaign_id, shipping["type"])
     return campaign_id
 
@@ -2296,6 +2778,78 @@ def _alert_slack(text: str) -> None:
         logger.warning("No se pudo enviar la alerta a Slack: %s", exc)
 
 
+def enviar_prueba(
+    edition: dict[str, Any],
+    email_html: str,
+    email_ctx: dict[str, Any],
+    fecha_iso: str,
+    now_local: datetime,
+    problemas: list[str],
+    avisos: list[str],
+) -> int:
+    """Prueba: la edición real de hoy, con el resultado del control de calidad arriba,
+    enviada solo a la lista interna del editor. No toca historial, web publicada ni Slack."""
+    from urllib.parse import quote
+
+    prompt = edition["prompt_del_dia"]
+    filas = "".join(f"<li>{html.escape(x)}</li>" for x in problemas) or "<li>Sin problemas: se enviaría a la comunidad.</li>"
+    filas_avisos = "".join(f"<li>{html.escape(x)}</li>" for x in avisos)
+    descartes = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in ULTIMOS_DESCARTES.items())
+    banner = (
+        '<div style="background:#fff6d6;border:2px solid #e0b100;padding:16px;margin:12px;font-family:Arial,sans-serif;font-size:14px;color:#222">'
+        "<b>Prueba del Diario con los filtros nuevos (no se envió a la comunidad)</b>"
+        f"<p>Control de calidad: {'retendría el envío' if problemas else 'aprobada'}.</p><ul>{filas}</ul>"
+        + (f"<p>Avisos:</p><ul>{filas_avisos}</ul>" if filas_avisos else "")
+        + f"<p>Prompt del día: {html.escape(prompt['titulo'])} ({html.escape(prompt.get('categoria', ''))}, origen: {html.escape(prompt.get('origen', ''))}). "
+        f"Categoría asignada hoy: {html.escape(categoria_del_dia(fecha_iso))}; estrategia: {html.escape(estrategia_del_dia(fecha_iso))}.</p>"
+        f"<p>Piezas descartadas por el filtro de novedad: {html.escape(descartes)}.</p></div>"
+    )
+    cuerpo = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + banner, email_html, count=1)
+    if cuerpo == email_html:
+        cuerpo = banner + email_html
+    api_key = os.getenv("DOPPLER_API_KEY", "").strip()
+    account = os.getenv("DOPPLER_ACCOUNT", "").strip()
+    if not api_key or not account:
+        logger.error("Prueba: faltan DOPPLER_API_KEY o DOPPLER_ACCOUNT.")
+        return 1
+    campaign_id = None
+    if not os.getenv("REPORTE_EMAIL", "").strip():
+        logger.warning("Prueba: falta el secreto REPORTE_EMAIL; se genera la edición sin enviar el correo.")
+    else:
+        list_id = _doppler_lista_interna(f"/accounts/{quote(account, safe='@')}", api_key)
+        ctx = dict(email_ctx)
+        ctx["subject"] = "[Prueba] " + _truncate_subject(email_ctx["subject"], 80)
+        campaign_id = send_doppler_campaign(
+            ctx,
+            cuerpo,
+            fecha_iso,
+            now_local.replace(hour=23, minute=59),  # fuerza envío inmediato
+            list_id=list_id,
+            guardar=False,
+            nombre=f"Prueba Diario {fecha_iso} {now_local:%H%M%S}",
+        )
+    (ROOT_DIR / "prueba_resultado.json").write_text(
+        json.dumps(
+            {
+                "fecha": fecha_iso,
+                "correo_enviado": bool(campaign_id),
+                "problemas": problemas,
+                "avisos": avisos,
+                "apertura": edition["apertura"]["titulo"],
+                "tarjetas": [t["titulo"] for t in edition["tarjetas"]],
+                "fuentes": [p["fuente_nombre"] for p in [edition["apertura"]] + edition["tarjetas"]],
+                "prompt": prompt,
+                "descartes": ULTIMOS_DESCARTES,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    logger.info("Prueba terminada; correo enviado a la lista interna: %s.", bool(campaign_id))
+    return 0
+
+
 def main() -> int:
     now_utc = datetime.now(timezone.utc)
     now_local = now_utc.astimezone(LOCAL_TZ)
@@ -2308,8 +2862,18 @@ def main() -> int:
 
     # Idempotencia: el workflow corre varias veces cada mañana como respaldo.
     forzar = os.getenv("FORZAR_REGENERACION", "").strip().lower() in ("1", "true", "yes", "si")
+    prueba = es_modo_prueba()
+    if prueba:
+        logger.info("MODO PRUEBA: no se guarda historial, no se publica en Slack y el correo va solo a la lista interna.")
     edition_file = EDICIONES_DIR / f"{fecha_iso}.html"
-    if edition_file.exists() and not forzar:
+    if os.getenv("ENVIAR_RETENIDA", "").strip().lower() in ("1", "true", "yes", "si") and not prueba:
+        estado_envios = json.loads(DOPPLER_STATE_FILE.read_text(encoding="utf-8")) if DOPPLER_STATE_FILE.exists() else {}
+        if estado_envios.get(fecha_iso) == MARCA_RETENIDA:
+            estado_envios.pop(fecha_iso)
+            DOPPLER_STATE_FILE.write_text(json.dumps(estado_envios, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            logger.info("Envío manual de la edición retenida de %s.", fecha_iso)
+            return recover_doppler_send(fecha_iso, now_local)
+    if edition_file.exists() and not forzar and not prueba:
         if _doppler_configured() and not _doppler_already_sent(fecha_iso):
             logger.info("La edición %s ya existe; falta su campaña: modo recuperación.", fecha_iso)
             return recover_doppler_send(fecha_iso, now_local)
@@ -2323,8 +2887,10 @@ def main() -> int:
     sources_cfg = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
 
     # FASE A
+    estado = cargar_estado()
+    seen_antes = {canonicalize_url(u) for u in load_seen_urls()}
     items, allowed_urls, failed_sources, source_stats = ingest_sources(
-        sources_cfg, now_utc
+        sources_cfg, now_utc, estado
     )
     logger.info(
         "Fase A completada: %d ítems seleccionados, %d URLs permitidas, %d fuentes con error.",
@@ -2342,6 +2908,9 @@ def main() -> int:
     edition = validate_and_normalize_edition(
         raw_edition, items, allowed_urls, fecha_legible
     )
+    asegurar_prompt_novedoso(edition, fecha_iso)
+    problemas, avisos = control_calidad(edition, items, seen_antes, fecha_iso)
+    logger.info("Control de calidad: %d problemas, %d avisos.", len(problemas), len(avisos))
     logger.info(
         "Fase B completada: apertura='%s', tarjetas=%d.",
         edition["apertura"]["titulo"],
@@ -2353,20 +2922,38 @@ def main() -> int:
     published_urls = [edition["apertura"]["url_verificada"]] + [
         card["url_verificada"] for card in edition["tarjetas"]
     ]
+
+    if prueba:
+        return enviar_prueba(edition, email_html, email_ctx, fecha_iso, now_local, problemas, avisos)
+
     save_seen_urls(load_seen_urls(), published_urls, fecha_iso)
     registrar_edicion(fecha_iso, numero_edicion(fecha_iso), items, edition)
     registrar_salud_fuentes(fecha_iso, source_stats, items, published_urls)
+    marcar_uso_interno(edition, items, estado, fecha_iso)
+    guardar_estado(estado)
+    registrar_control_calidad(fecha_iso, problemas, avisos, edition, ULTIMOS_DESCARTES)
     logger.info(
         "Fases C y D completadas: index.html, ediciones/%s.html, hemeroteca.html, es/index.html, feed.xml y seen_urls.json actualizados.",
         fecha_iso,
     )
 
     # FASE F (antes de Slack para que un fallo de Slack no bloquee el boletín)
-    try:
-        send_doppler_campaign(email_ctx, email_html, fecha_iso, now_local)
-    except Exception as exc:
-        logger.error("No se pudo crear la campaña en Doppler: %s", exc)
-        failed_sources.append(f"Doppler API: {exc}")
+    if problemas:
+        estado_envios = json.loads(DOPPLER_STATE_FILE.read_text(encoding="utf-8")) if DOPPLER_STATE_FILE.exists() else {}
+        estado_envios[fecha_iso] = MARCA_RETENIDA  # evita que el respaldo de las 05:47 la envíe
+        DOPPLER_STATE_FILE.write_text(json.dumps(dict(sorted(estado_envios.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _alert_slack(
+            f"Control de calidad: el boletín de {fecha_iso} NO se envió por correo. "
+            + " ".join(problemas)
+            + f" La edición quedó en la web: {SITE_URL}ediciones/{fecha_iso}.html. "
+            "Para enviarla igual, ejecuta la edición diaria con la opción 'Enviar la edición retenida'."
+        )
+    else:
+        try:
+            send_doppler_campaign(email_ctx, email_html, fecha_iso, now_local)
+        except Exception as exc:
+            logger.error("No se pudo crear la campaña en Doppler: %s", exc)
+            failed_sources.append(f"Doppler API: {exc}")
 
     # FASE E
     publish_to_slack(edition, failed_sources)

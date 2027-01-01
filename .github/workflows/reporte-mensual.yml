@@ -1,0 +1,65 @@
+name: Reporte mensual de Doppler (solo al editor)
+
+# El día 1 de cada mes, cerca de las 08:17 de Ecuador, envía al editor el resumen del mes
+# anterior: suscriptores, altas, bajas, entregas, aperturas, clics y mejores ediciones.
+# El repositorio es público: el script no imprime cifras en el registro ni guarda el reporte.
+on:
+  schedule:
+    - cron: '17 13 1 * *'
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mes a reportar (AAAA-MM). Vacío = mes anterior"
+        required: false
+        default: ""
+  push:
+    branches:
+      - 'prueba/reporte*'
+
+permissions:
+  contents: write
+
+jobs:
+  reporte:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Enviar el reporte
+        env:
+          DOPPLER_API_KEY: ${{ secrets.DOPPLER_API_KEY }}
+          DOPPLER_ACCOUNT: ${{ secrets.DOPPLER_ACCOUNT }}
+          REPORTE_EMAIL: ${{ secrets.REPORTE_EMAIL }}
+          REPORTE_MES: ${{ inputs.mes }}
+          REPORTE_ESTADO_ARCHIVO: reporte_estado.json
+        run: python reporte_doppler.py
+
+      - name: Guardar si la prueba se envió (sin cifras)
+        if: ${{ always() && startsWith(github.ref_name, 'prueba/') }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f reporte_estado.json ] || echo '{"enviado": false}' > reporte_estado.json
+          git add reporte_estado.json
+          git commit -m "Estado de la prueba del reporte $(date +%F)" && git push || true
+
+      - name: Alertar en Slack si falló
+        if: ${{ failure() && github.event_name == 'schedule' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          curl -sS -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"ALERTA: el reporte mensual de Doppler del Diario no se pudo enviar. Revisar: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}" \
+            "$SLACK_WEBHOOK_URL" || true
