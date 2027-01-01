@@ -122,6 +122,19 @@ TILDES = {
     "pedagogicas": "pedagógicas", "academico": "académico", "academica": "académica", "practicas": "prácticas",
     "tecnologia": "tecnología", "tecnologias": "tecnologías", "metodologia": "metodología", "autentica": "auténtica",
     "unesco": "UNESCO", "ocde": "OCDE",
+    "cientifica": "científica", "cientifico": "científico", "cientificas": "científicas", "cientificos": "científicos", "practico": "práctico", "practica": "práctica",
+    "practicos": "prácticos", "monografico": "monográfico", "automatico": "automático", "automatica": "automática", "automaticos": "automáticos", "automaticas": "automáticas",
+    "actua": "actúa", "limites": "límites", "calculo": "cálculo", "calculos": "cálculos", "metodo": "método", "metodos": "métodos",
+    "basico": "básico", "basica": "básica", "rapido": "rápido", "rapida": "rápida", "tecnica": "técnica", "tecnicas": "técnicas",
+    "tecnico": "técnico", "estadistica": "estadística", "politica": "política", "politicas": "políticas", "economia": "economía", "diagnostico": "diagnóstico",
+    "logico": "lógico", "logicos": "lógicos", "logica": "lógica", "etico": "ético", "etica": "ética", "eticos": "éticos",
+    "eticas": "éticas", "historico": "histórico", "area": "área", "areas": "áreas", "facil": "fácil", "dificil": "difícil",
+    "util": "útil", "utiles": "útiles", "ademas": "además", "tambien": "también", "proposito": "propósito", "numero": "número",
+    "rubrica": "rúbrica", "rubricas": "rúbricas", "modulo": "módulo", "modulos": "módulos", "hipotesis": "hipótesis", "sintesis": "síntesis",
+    "exito": "éxito", "ultimo": "último", "ultima": "última", "ultimos": "últimos", "ultimas": "últimas", "minimo": "mínimo",
+    "maximo": "máximo", "graficos": "gráficos", "grafico": "gráfico", "criticos": "críticos", "criticas": "críticas", "academicos": "académicos",
+    "academicas": "académicas", "didacticas": "didácticas", "didacticos": "didácticos", "autenticas": "auténticas", "autentico": "auténtico", "autenticos": "auténticos",
+    "energia": "energía", "despues": "después", "segun": "según", "asi": "así",
 }
 
 
@@ -1509,7 +1522,7 @@ def asegurar_prompt_novedoso(edition: dict[str, Any], fecha_iso: str) -> None:
         candidato = {
             "titulo": corregir_tildes(normalize_whitespace(str(nuevo["titulo"])).replace("—", ":")),
             "categoria": categoria,
-            "instruccion": _sanitize_max_words(str(nuevo["instruccion"]), 65),
+            "instruccion": corregir_tildes(_sanitize_max_words(str(nuevo["instruccion"]), 65)),
         }
         if not prompt_repetido(candidato, recientes):
             candidato["origen"] = "editor-reintento"
@@ -1639,6 +1652,7 @@ def build_llm_prompt(
     schema_instructions = f"""
 Eres el Editor Jefe de "Diario Docente Aumentado", una publicación diaria en español para docentes universitarios y escolares en Iberoamérica.
 Tu criterio editorial prioriza: criterio humano sobre automatización ciega, evaluación auténtica, pensamiento crítico y aplicabilidad real en el aula.
+El diario existe para crear valor, impulsar el cambio en la enseñanza y sostener la motivación docente y profesional: prefiere piezas que un docente pueda usar esta semana, que muestren calidad y validación (evidencia, verificación, rigor) y que den continuidad a su desarrollo profesional.
 
 Fecha de la edición de hoy: "{fecha_legible}"
 Enlace oficial del diario: "{SITE_URL}"
@@ -1721,6 +1735,7 @@ REGLAS OBLIGATORIAS:
 14. Escribe en español correcto, con todas las tildes y eñes, también en los títulos.
 15. Si un ítem trae "prioridad": "interna", úsalo en UNA de las tarjetas (no en la apertura): es la pieza del ecosistema El Docente Aumentado (libro, curso, comunidad o Mentinno Insights). Redáctala como recurso útil para el docente, con una acción concreta para el aula, sin tono publicitario y sin inventar datos que no estén en su extracto.
 16. Nunca repitas una noticia ya publicada: si dos ítems cuentan lo mismo, usa solo uno.
+17. Descarta ítems que no sirvan a un docente en su práctica: tutoriales de programación o configuración técnica, avisos comerciales y noticias de empresas sin aplicación en el aula. Es mejor una edición más corta que una pieza de relleno.
 
 ÍTEMS VERIFICADOS DE ENTRADA:
 {json.dumps(compact_items, ensure_ascii=False, indent=2)}
@@ -1955,19 +1970,19 @@ def validate_and_normalize_edition(
     if not isinstance(raw_prompt, dict):
         raw_prompt = {}
     prompt_del_dia = {
-        "titulo": normalize_whitespace(
+        "titulo": corregir_tildes(normalize_whitespace(
             str(raw_prompt.get("titulo") or "Diseño de evaluación con criterio humano")
-        ).replace("—", ":"),
+        ).replace("—", ":")),
         "categoria": normalize_whitespace(
             str(raw_prompt.get("categoria") or "Evaluación")
         ),
-        "instruccion": _sanitize_max_words(
+        "instruccion": corregir_tildes(_sanitize_max_words(
             str(
                 raw_prompt.get("instruccion")
                 or "Actúa como diseñador instruccional. Propón una rúbrica de tres criterios para evaluar el razonamiento propio de los estudiantes frente a una tarea asistida con IA."
             ),
             65,
-        ),
+        )),
     }
 
     raw_slack = raw_edition.get("slack_resumen") or []
