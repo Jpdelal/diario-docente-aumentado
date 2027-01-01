@@ -1,0 +1,190 @@
+{
+  "fecha": "2027-01-01",
+  "correo_enviado": true,
+  "problemas": [],
+  "avisos": [],
+  "apertura": "El reto de la atención a la diversidad desde la orientación educativa",
+  "tarjetas": [
+    "Limites de autenticación en aplicaciones escolares con Firebase",
+    "El mito de la excelencia cientifica y los errores de calculo",
+    "Monografico sobre inteligencia artificial y educación inclusiva",
+    "Extensión Traces disponible para navegadores Firefox",
+    "Curso practico para rediseñar la docencia con criterios pedagógicos"
+  ],
+  "fuentes": [
+    "Aula Magna 2.0",
+    "Telegram @vceduca",
+    "Universídad (Studia XXI)",
+    "Aula Magna 2.0",
+    "Telegram @vceduca",
+    "Mentinno Academy"
+  ],
+  "prompt": {
+    "titulo": "Analisis de alucinaciones y sesgos automaticos",
+    "categoria": "Productividad docente",
+    "instruccion": "Actua como revisor experto. Analiza el siguiente texto generado por inteligencia artificial, identifica tres errores conceptuales o fuentes inventadas, explica por que son incorrectas y propone la correccion fundamentada para asegurar su rigor pedagogico.",
+    "origen": "editor"
+  },
+  "descartes": {
+    "url_publicada": 1,
+    "titulo_parecido": 0,
+    "pagina_sin_cambios": 5,
+    "duplicado_del_dia": 3
+  },
+  "salud_fuentes": [
+    {
+      "source": "Telegram @ChatGPTedu",
+      "type": "Telegram",
+      "status": "OK",
+      "items": 5,
+      "note": "API: en 48h=27, útiles=5, último=2027-01-01 11:15 UTC"
+    },
+    {
+      "source": "Telegram @vceduca",
+      "type": "Telegram",
+      "status": "OK",
+      "items": 10,
+      "note": "API: en 48h=44, útiles=10, último=2027-01-01 19:57 UTC"
+    },
+    {
+      "source": "One Useful Thing (Ethan Mollick)",
+      "type": "RSS",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=20, en 7d=0"
+    },
+    {
+      "source": "Observatorio IFE (Tec de Monterrey)",
+      "type": "RSS",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=10, en 7d=0"
+    },
+    {
+      "source": "INTEF",
+      "type": "RSS",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=4, en 7d=0"
+    },
+    {
+      "source": "The Conversation (Educación)",
+      "type": "RSS",
+      "status": "ERROR",
+      "items": 0,
+      "note": "404 Client Error: Not Found for url: https://theconversation.com/es/education/articles.atom"
+    },
+    {
+      "source": "Faculty Focus",
+      "type": "RSS",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=10, en 7d=0"
+    },
+    {
+      "source": "Rhetorica (Marc Watkins)",
+      "type": "RSS",
+      "status": "ERROR",
+      "items": 0,
+      "note": "403 Client Error: Forbidden for url: https://marcwatkins.substack.com/api/v1/posts?limit=5"
+    },
+    {
+      "source": "UNESCO IESALC",
+      "type": "RSS",
+      "status": "ERROR",
+      "items": 0,
+      "note": "404 Client Error: Not Found for url: https://www.iesalc.unesco.org/feed/"
+    },
+    {
+      "source": "Aula Magna 2.0",
+      "type": "RSS",
+      "status": "OK",
+      "items": 2,
+      "note": "entradas=5, en 7d=2"
+    },
+    {
+      "source": "Universídad (Studia XXI)",
+      "type": "RSS",
+      "status": "OK",
+      "items": 1,
+      "note": "entradas=10, en 7d=1"
+    },
+    {
+      "source": "Edutopia",
+      "type": "RSS",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=0, en 7d=0"
+    },
+    {
+      "source": "Cult of Pedagogy",
+      "type": "RSS",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=15, en 7d=0"
+    },
+    {
+      "source": "EdSurge",
+      "type": "RSS",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=50, en 7d=0"
+    },
+    {
+      "source": "Stanford CTL (AIMES)",
+      "type": "Web",
+      "status": "OK",
+      "items": 1,
+      "note": ""
+    },
+    {
+      "source": "Stanford Accelerator for Learning",
+      "type": "Web",
+      "status": "OK",
+      "items": 1,
+      "note": ""
+    },
+    {
+      "source": "Harvard Project Zero",
+      "type": "Web",
+      "status": "OK",
+      "items": 1,
+      "note": ""
+    },
+    {
+      "source": "ASU Provost AI",
+      "type": "Web",
+      "status": "OK",
+      "items": 1,
+      "note": ""
+    },
+    {
+      "source": "UNESCO AI in Education",
+      "type": "Web",
+      "status": "OK",
+      "items": 1,
+      "note": ""
+    },
+    {
+      "source": "Gmail JSON",
+      "type": "Gmail",
+      "status": "OK",
+      "items": 2,
+      "note": "crudos=2, sin_url=0"
+    },
+    {
+      "source": "Mentinno Insights",
+      "type": "Interno",
+      "status": "OK",
+      "items": 0,
+      "note": "entradas=10, en 7d=2"
+    },
+    {
+      "source": "Piezas fijas del ecosistema",
+      "type": "Interno",
+      "status": "OK",
+      "items": 15,
+      "note": "15 en total"
+    }
+  ]
+}
