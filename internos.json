@@ -1,0 +1,117 @@
+{
+  "descripcion": "Contenido interno del ecosistema El Docente Aumentado. Cada edición lleva una pieza: primero lo nuevo de los feeds propios y, si no hay, la pieza fija menos usada que no haya salido en 45 días. Para sumar piezas, agrega objetos a 'piezas' con una clave única.",
+  "feeds": [
+    {
+      "name": "Mentinno Insights",
+      "url": "https://blog.formaciongerencial.com/feed/",
+      "palabras": ["docente", "docencia", "educacion", "enseñanza", "ensenanza", "aprendizaje", "evaluacion", "universidad", "estudiantes", "aula", "pedagog", "academ"]
+    }
+  ],
+  "piezas": [
+    {
+      "clave": "curso-entregables",
+      "fuente": "Mentinno Academy",
+      "titulo": "Curso El docente aumentado: cómo ser el mejor docente",
+      "url": "https://academy.mentinno.com/curso/el-docente-aumentado-como-ser-el-mejor-docente",
+      "contenido": "Curso práctico de Mentinno Academy, en 6 módulos y unas 2 horas, para rediseñar una clase o unidad con IA y criterio pedagógico, con certificado verificable. Al terminar, el docente se lleva tres entregables para su aula: una sesión o unidad rediseñada, una regla de uso de IA para su programa y un plan de 30 días con métricas."
+    },
+    {
+      "clave": "autodiagnostico",
+      "fuente": "El Docente Aumentado",
+      "titulo": "Autodiagnóstico: dónde puede amplificar su impacto docente",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Test gratuito de seis preguntas que entrega un Score de impacto y las áreas prioritarias de mejora. Mide seis dimensiones: acompañamiento humano, verificación de lo que produce la IA, evaluaciones auténticas, instrucciones claras a la IA, coordinación entre personas y herramientas, y una rutina docente medible. Según el sitio, no comparte datos ni usa una IA externa."
+    },
+    {
+      "clave": "estrategia-mentor",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Estrategia Mentor de lo humano",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Primera de las seis estrategias del libro El Docente Aumentado de Juan Pablo Del Alcázar Ponce. Pone en el centro la conversación, la retroalimentación y el acompañamiento que la IA no reemplaza, y propone reinvertir el tiempo que la IA libera en interacciones de alto valor con cada estudiante."
+    },
+    {
+      "clave": "estrategia-escepticismo",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Estrategia Escepticismo experto",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Estrategia del libro El Docente Aumentado para contrastar, cuestionar y corregir lo que produce la IA. El docente modela en vivo cómo un experto valida una respuesta: detecta errores sutiles, datos inventados y generalizaciones sesgadas, y enseña a sus estudiantes a verificar antes de confiar."
+    },
+    {
+      "clave": "estrategia-evaluaciones",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Estrategia Evaluaciones auténticas",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Estrategia del libro El Docente Aumentado para diseñar tareas donde el estudiante explica sus decisiones, aplica criterios y defiende su trabajo. Propone evaluar el proceso además del producto: borradores con cambios, reflexión sobre lo aprendido y registro honesto de cómo se usó la IA."
+    },
+    {
+      "clave": "estrategia-sintaxis",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Estrategia Sintaxis de la IA",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Estrategia del libro El Docente Aumentado para dar instrucciones claras a la IA: contexto, objetivo, restricciones y criterios de calidad. Un docente que domina esta sintaxis obtiene materiales útiles en menos tiempo y puede enseñar a sus estudiantes a pedir, revisar y mejorar lo que la IA entrega."
+    },
+    {
+      "clave": "estrategia-equipos",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Estrategia Equipos profesionales",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Estrategia del libro El Docente Aumentado para coordinar personas y herramientas de IA con roles claros y puntos de revisión. Aplica a equipos docentes que comparten un curso y a equipos de estudiantes que trabajan con IA: quién decide, quién revisa y en qué momento interviene el criterio humano."
+    },
+    {
+      "clave": "estrategia-docente-aumentado",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Estrategia Docente aumentado",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Sexta estrategia del libro El Docente Aumentado: integrar las cinco anteriores en una rutina docente propia y medir su efecto. El libro recorre cuatro capítulos, desde el miedo inicial a la IA hasta el liderazgo, y cierra con una práctica que el docente sostiene y evalúa en su propia clase."
+    },
+    {
+      "clave": "evaluar-proceso",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Evaluar el proceso, no solo el producto final",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Cuando el producto final puede hacerse con IA, el libro El Docente Aumentado propone dar más peso al proceso documentado: la evolución del pensamiento entre borradores, la reflexión metacognitiva del estudiante y el uso crítico de las herramientas, con los prompts usados, los errores detectados y lo que se corrigió."
+    },
+    {
+      "clave": "deconstruccion-en-vivo",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Deconstrucción en vivo de una respuesta de IA",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "Práctica de la estrategia Escepticismo experto del libro El Docente Aumentado: el docente proyecta una respuesta de IA que suena convincente pero tiene errores sutiles y guía a la clase, con preguntas, para encontrarlos y contrastarlos con fuentes. El objetivo no es atrapar a la IA sino modelar cómo valida un experto."
+    },
+    {
+      "clave": "defensa-oral",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Preguntas imprevistas en la defensa oral",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "El libro El Docente Aumentado presenta la evaluación oral como una modalidad difícil de automatizar. Propone preguntas que no se responden con el documento escrito: presionar un supuesto, presentar un contraargumento, aplicar la idea a otro contexto y explorar consecuencias no previstas, para ver si el estudiante entiende lo que entregó."
+    },
+    {
+      "clave": "feedback-oral",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Retroalimentación oral breve y de alto impacto",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "El libro El Docente Aumentado propone retroalimentación oral grabada de 5 a 7 minutos: reconocer una fortaleza concreta, abordar el patrón principal de mejora, mostrar cómo se vería el trabajo bien hecho, cerrar con una pregunta reflexiva y una acción concreta. Los errores comunes del grupo se trabajan en clase."
+    },
+    {
+      "clave": "casos-contextualizados",
+      "fuente": "El Docente Aumentado (libro)",
+      "titulo": "Casos con contexto local que la IA genérica no resuelve",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "El libro El Docente Aumentado sugiere diseñar casos y tareas donde la clave es el contexto del aula: discusiones previas, proyectos en curso, datos locales y dilemas sin una única respuesta correcta. Así la tarea exige razonamiento propio y la IA queda como apoyo, no como atajo."
+    },
+    {
+      "clave": "lanzamiento-quito",
+      "fuente": "Mentinno Insights",
+      "titulo": "Crónica del lanzamiento de El Docente Aumentado en Quito",
+      "url": "https://blog.formaciongerencial.com/el-docente-aumentado-lanzamiento-libro-quito/",
+      "contenido": "Crónica del lanzamiento del libro El Docente Aumentado en Librería Rayuela, en Quito, a sala llena. La conversación giró en torno al liderazgo académico, la presencialidad con sentido y el criterio humano frente a la IA. Frase destacada: La tecnología aumenta lo que tenemos y lo que somos."
+    },
+    {
+      "clave": "comunidad-docente",
+      "fuente": "Comunidad Docente Aumentado",
+      "titulo": "Comunidad Inteligencia Docente en Slack y Telegram",
+      "url": "https://docenteaumentado.delalcazarponce.com/",
+      "contenido": "La comunidad del movimiento El Docente Aumentado reúne a docentes en Slack y Telegram para compartir recursos y resolver dilemas del aula. Propone participar desde la primera visita: presentarse, compartir un recurso que haya funcionado en clase y proponer soluciones a los dilemas de otros colegas."
+    }
+  ]
+}

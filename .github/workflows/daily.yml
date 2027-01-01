@@ -14,6 +14,14 @@ on:
         description: "Regenerar la edición de hoy aunque ya exista"
         type: boolean
         default: false
+      enviar_retenida:
+        description: "Enviar por correo la edición de hoy que el control de calidad retuvo"
+        type: boolean
+        default: false
+      prueba:
+        description: "Prueba: genera la edición de hoy y la envía solo a la lista interna del editor, sin publicar ni guardar nada"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -51,10 +59,14 @@ jobs:
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
           DOPPLER_API_KEY: ${{ secrets.DOPPLER_API_KEY }}
           DOPPLER_ACCOUNT: ${{ secrets.DOPPLER_ACCOUNT }}
+          REPORTE_EMAIL: ${{ secrets.REPORTE_EMAIL }}
           FORZAR_REGENERACION: ${{ inputs.forzar_regeneracion }}
+          ENVIAR_RETENIDA: ${{ inputs.enviar_retenida }}
+          PRUEBA: ${{ inputs.prueba }}
         run: python main.py
 
       - name: Commit and push daily edition
+        if: ${{ !inputs.prueba }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
