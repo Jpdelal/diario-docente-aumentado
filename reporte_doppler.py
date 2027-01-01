@@ -170,9 +170,12 @@ def recomendaciones(filas: list[dict], res: dict, prev: dict) -> list[str]:
 def construir_html(mes: str, filas: list[dict], res: dict, prev: dict, total_lista: int | None) -> str:
     neto = res["destinatarios_fin"] - res["destinatarios_inicio"]
     altas = max(neto + res["bajas"] + res["rebotes_duros"], 0)
-    top_ape = sorted(filas, key=lambda f: pct(f["aperturas"], f["entregados"]), reverse=True)[:5]
-    top_cli = sorted(filas, key=lambda f: pct(f["clics"], f["entregados"]), reverse=True)[:5]
-    bajos = sorted(filas, key=lambda f: pct(f["aperturas"], f["entregados"]))[:3]
+    # Los rankings ignoran envíos muy chicos (por ejemplo, las primeras pruebas con 2 destinatarios).
+    minimo = max(10, int(0.2 * max((f["entregados"] for f in filas), default=0)))
+    comparables = [f for f in filas if f["entregados"] >= minimo] or filas
+    top_ape = sorted(comparables, key=lambda f: pct(f["aperturas"], f["entregados"]), reverse=True)[:5]
+    top_cli = sorted(comparables, key=lambda f: pct(f["clics"], f["entregados"]), reverse=True)[:5]
+    bajos = sorted(comparables, key=lambda f: pct(f["aperturas"], f["entregados"]))[:3]
 
     def tabla(lista, metrica):
         filas_html = "".join(
