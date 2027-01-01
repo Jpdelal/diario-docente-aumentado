@@ -1,15 +1,40 @@
 {
   "telegram_channels": [
     "ChatGPTedu",
-    "vceduca",
-    "HerrTIC",
-    "exploratorIA",
-    "sermaestros"
+    "vceduca"
   ],
   "rss_feeds": [
     {
       "name": "One Useful Thing (Ethan Mollick)",
       "url": "https://www.oneusefulthing.org/feed"
+    },
+    {
+      "name": "Observatorio IFE (Tec de Monterrey)",
+      "url": "https://observatorio.tec.mx/feed/"
+    },
+    {
+      "name": "INTEF",
+      "url": "https://intef.es/feed/"
+    },
+    {
+      "name": "Faculty Focus",
+      "url": "https://www.facultyfocus.com/feed/"
+    },
+    {
+      "name": "Aula Magna 2.0",
+      "url": "https://cuedespyd.hypotheses.org/feed"
+    },
+    {
+      "name": "Universídad (Studia XXI)",
+      "url": "https://www.universidadsi.es/feed/"
+    },
+    {
+      "name": "Cult of Pedagogy",
+      "url": "https://www.cultofpedagogy.com/feed/"
+    },
+    {
+      "name": "EdSurge",
+      "url": "https://www.edsurge.com/articles_rss"
     }
   ],
   "web_pages": [
