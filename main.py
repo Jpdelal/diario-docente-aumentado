@@ -1020,6 +1020,7 @@ def select_diverse_pool(items: list[dict[str, Any]], limit: int) -> list[dict[st
 
 
 ULTIMOS_DESCARTES: dict[str, int] = {}
+ULTIMAS_FUENTES: list[dict[str, Any]] = []
 
 
 def ingest_sources(
@@ -2840,6 +2841,9 @@ def enviar_prueba(
                 "fuentes": [p["fuente_nombre"] for p in [edition["apertura"]] + edition["tarjetas"]],
                 "prompt": prompt,
                 "descartes": ULTIMOS_DESCARTES,
+                "salud_fuentes": [
+                    {k: st.get(k) for k in ("source", "type", "status", "items", "note")} for st in ULTIMAS_FUENTES
+                ],
             },
             ensure_ascii=False,
             indent=2,
@@ -2892,6 +2896,8 @@ def main() -> int:
     items, allowed_urls, failed_sources, source_stats = ingest_sources(
         sources_cfg, now_utc, estado
     )
+    global ULTIMAS_FUENTES
+    ULTIMAS_FUENTES = source_stats
     logger.info(
         "Fase A completada: %d ítems seleccionados, %d URLs permitidas, %d fuentes con error.",
         len(items),

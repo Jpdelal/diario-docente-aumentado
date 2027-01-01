@@ -1,15 +1,56 @@
 {
   "telegram_channels": [
     "ChatGPTedu",
-    "vceduca",
-    "HerrTIC",
-    "exploratorIA",
-    "sermaestros"
+    "vceduca"
   ],
   "rss_feeds": [
     {
       "name": "One Useful Thing (Ethan Mollick)",
       "url": "https://www.oneusefulthing.org/feed"
+    },
+    {
+      "name": "Observatorio IFE (Tec de Monterrey)",
+      "url": "https://observatorio.tec.mx/feed/"
+    },
+    {
+      "name": "INTEF",
+      "url": "https://intef.es/feed/"
+    },
+    {
+      "name": "The Conversation (Educación)",
+      "url": "https://theconversation.com/es/education/articles.atom"
+    },
+    {
+      "name": "Faculty Focus",
+      "url": "https://www.facultyfocus.com/feed/"
+    },
+    {
+      "name": "Rhetorica (Marc Watkins)",
+      "url": "https://marcwatkins.substack.com/feed"
+    },
+    {
+      "name": "UNESCO IESALC",
+      "url": "https://www.iesalc.unesco.org/feed/"
+    },
+    {
+      "name": "Aula Magna 2.0",
+      "url": "https://cuedespyd.hypotheses.org/feed"
+    },
+    {
+      "name": "Universídad (Studia XXI)",
+      "url": "https://www.universidadsi.es/feed/"
+    },
+    {
+      "name": "Edutopia",
+      "url": "https://www.edutopia.org/rss.xml"
+    },
+    {
+      "name": "Cult of Pedagogy",
+      "url": "https://www.cultofpedagogy.com/feed/"
+    },
+    {
+      "name": "EdSurge",
+      "url": "https://www.edsurge.com/articles_rss"
     }
   ],
   "web_pages": [
