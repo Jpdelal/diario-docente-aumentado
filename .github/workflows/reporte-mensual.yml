@@ -1,15 +1,16 @@
-name: Reporte mensual de Doppler (solo al editor)
+name: Reporte quincenal de Doppler (solo al editor)
 
-# El día 1 de cada mes, cerca de las 08:17 de Ecuador, envía al editor el resumen del mes
-# anterior: suscriptores, altas, bajas, entregas, aperturas, clics y mejores ediciones.
+# Los días 1 y 16, cerca de las 08:17 de Ecuador, envía al editor el resumen de la quincena
+# anterior (el día 1 agrega el cierre del mes): suscriptores, altas, bajas, entregas,
+# aperturas, clics y mejores ediciones. A mano, con "mes", envía el reporte de un mes completo.
 # El repositorio es público: el script no imprime cifras en el registro ni guarda el reporte.
 on:
   schedule:
-    - cron: '17 13 1 * *'
+    - cron: '17 13 1,16 * *'
   workflow_dispatch:
     inputs:
       mes:
-        description: "Mes a reportar (AAAA-MM). Vacío = mes anterior"
+        description: "Mes completo a reportar (AAAA-MM). Vacío = la quincena anterior"
         required: false
         default: ""
   push:
@@ -61,5 +62,5 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           curl -sS -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"ALERTA: el reporte mensual de Doppler del Diario no se pudo enviar. Revisar: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}" \
+            --data "{\"text\":\"ALERTA: el reporte quincenal de Doppler del Diario no se pudo enviar. Revisar: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}" \
             "$SLACK_WEBHOOK_URL" || true

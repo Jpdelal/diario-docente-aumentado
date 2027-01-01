@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Reporte mensual de suscriptores y boletines del Diario Docente Aumentado.
+"""Reporte quincenal (y cierre mensual) de suscriptores y boletines del Diario Docente Aumentado.
 
-Lee en Doppler los resultados de cada campaña del mes (ids en doppler_envios.json) y el
+El día 16 reporta del 1 al 15 del mes; el día 1 reporta del 16 al fin del mes anterior y
+agrega el cierre del mes completo. Con REPORTE_MES=AAAA-MM reporta ese mes completo.
+Lee en Doppler los resultados de cada campaña del periodo (ids en doppler_envios.json) y el
 total de suscriptores de la lista de la comunidad, arma un resumen en HTML y lo envía
 solo al editor, por la lista interna de un contacto (correo en el secreto REPORTE_EMAIL).
 
 El repositorio es público: este script no imprime cifras en los registros ni guarda el
 reporte en el repositorio. Solo informa si se envió.
-Uso: REPORTE_MES=AAAA-MM python reporte_doppler.py  (vacío = mes anterior)
+Uso: python reporte_doppler.py  (quincena según la fecha) o REPORTE_MES=AAAA-MM (mes completo)
 """
 
 from __future__ import annotations
@@ -64,9 +66,13 @@ def entero(d: dict, *claves: str) -> int:
 
 
 def resultados_mes(mes: str, envios: dict, account_path: str, api_key: str) -> list[dict]:
+    return resultados_rango(f"{mes}-01", f"{mes}-31", envios, account_path, api_key)
+
+
+def resultados_rango(inicio: str, fin: str, envios: dict, account_path: str, api_key: str) -> list[dict]:
     filas = []
     for fecha, cid in sorted(envios.items()):
-        if not fecha.startswith(mes) or not str(cid).isdigit():
+        if not (inicio <= fecha <= fin) or not str(cid).isdigit():
             continue
         try:
             r = main._doppler_request("GET", f"{account_path}/campaigns/{cid}/results-summary", api_key).json()
@@ -167,7 +173,41 @@ def recomendaciones(filas: list[dict], res: dict, prev: dict) -> list[str]:
     return recs
 
 
-def construir_html(mes: str, filas: list[dict], res: dict, prev: dict, total_lista: int | None) -> str:
+def periodo_quincenal(hoy) -> tuple[str, str, str, str, str, str | None]:
+    """(inicio, fin, inicio_prev, fin_prev, etiqueta, mes_cerrado)."""
+    if hoy.day >= 16:
+        inicio = hoy.replace(day=1)
+        fin = hoy.replace(day=15)
+        fin_prev = inicio - timedelta(days=1)
+        inicio_prev = fin_prev.replace(day=16)
+        mes_cerrado = None
+    else:
+        fin = hoy.replace(day=1) - timedelta(days=1)
+        inicio = fin.replace(day=16)
+        inicio_prev = fin.replace(day=1)
+        fin_prev = fin.replace(day=15)
+        mes_cerrado = fin.strftime("%Y-%m")
+    mes_txt = main.SPANISH_MONTHS[inicio.month]
+    etiqueta = f"del {inicio.day} al {fin.day} de {mes_txt} de {inicio.year}"
+    return inicio.isoformat(), fin.isoformat(), inicio_prev.isoformat(), fin_prev.isoformat(), etiqueta, mes_cerrado
+
+
+def bloque_cierre(mes: str, res_mes: dict) -> str:
+    filas = [
+        ("Boletines enviados", fmt(res_mes["envios"])),
+        ("Destinatarios del primer y último envío", f"{fmt(res_mes['destinatarios_inicio'])} y {fmt(res_mes['destinatarios_fin'])}"),
+        ("Bajas", fmt(res_mes["bajas"])),
+        ("Apertura única", f"{fmt(res_mes['tasa_apertura'], 1)} %"),
+        ("Clic único sobre entregados", f"{fmt(res_mes['tasa_clic'], 2)} %"),
+    ]
+    celdas = "".join(
+        f"<tr><td style='padding:6px 8px;border-bottom:1px solid #e5e7eb'>{k}</td><td style='padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right'><b>{v}</b></td></tr>"
+        for k, v in filas
+    )
+    return f"<h3>Cierre de {nombre_mes(mes)}</h3><table style='border-collapse:collapse;width:100%;font-size:14px'>{celdas}</table>"
+
+
+def construir_html(mes: str, filas: list[dict], res: dict, prev: dict, total_lista: int | None, titulo_periodo: str | None = None, extra: str = "", tipo: str = "mensual") -> str:
     neto = res["destinatarios_fin"] - res["destinatarios_inicio"]
     altas = max(neto + res["bajas"] + res["rebotes_duros"], 0)
     # Los rankings ignoran envíos muy chicos (por ejemplo, las primeras pruebas con 2 destinatarios).
@@ -194,8 +234,8 @@ def construir_html(mes: str, filas: list[dict], res: dict, prev: dict, total_lis
         ("Rebotes duros y suaves", f"{fmt(res['rebotes_duros'])} y {fmt(res['rebotes_suaves'])}"),
         ("Boletines enviados", fmt(res["envios"])),
         ("Tasa de entrega", f"{fmt(res['tasa_entrega'], 1)} %"),
-        ("Apertura única", f"{fmt(res['tasa_apertura'], 1)} %" + variacion(res["tasa_apertura"], prev.get("tasa_apertura", 0), True)),
-        ("Clic único sobre entregados", f"{fmt(res['tasa_clic'], 2)} %" + variacion(res["tasa_clic"], prev.get("tasa_clic", 0), True)),
+        ("Apertura única", f"{fmt(res['tasa_apertura'], 1)} %" + variacion(res["tasa_apertura"], prev.get("tasa_apertura", 0), True).replace("mes anterior", "periodo anterior")),
+        ("Clic único sobre entregados", f"{fmt(res['tasa_clic'], 2)} %" + variacion(res["tasa_clic"], prev.get("tasa_clic", 0), True).replace("mes anterior", "periodo anterior")),
         ("Clics sobre aperturas", f"{fmt(res['clic_sobre_apertura'], 1)} %"),
     ]
     filas_datos = "".join(
@@ -203,15 +243,16 @@ def construir_html(mes: str, filas: list[dict], res: dict, prev: dict, total_lis
         for k, v in datos
     )
     recs = "".join(f"<li>{html.escape(r)}</li>" for r in recomendaciones(filas, res, prev))
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte mensual del Diario, {nombre_mes(mes)}</title></head>
+    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte {tipo} del Diario, {titulo_periodo or nombre_mes(mes)}</title></head>
 <body><div style="{estilo}">
-<h2 style="margin:0 0 4px">Reporte mensual del Diario Docente Aumentado</h2>
-<p style="margin:0 0 16px;color:#6b7280">{nombre_mes(mes).capitalize()} · datos de Doppler · enviado solo al editor</p>
+<h2 style="margin:0 0 4px">Reporte {tipo} del Diario Docente Aumentado</h2>
+<p style="margin:0 0 16px;color:#6b7280">{(titulo_periodo or nombre_mes(mes)).capitalize()} · datos de Doppler · enviado solo al editor</p>
 <table style="border-collapse:collapse;width:100%;font-size:14px">{filas_datos}</table>
 <h3>Ediciones con mejor apertura</h3>{tabla(top_ape, 'aperturas')}
 <h3>Ediciones con más clics</h3>{tabla(top_cli, 'clics')}
 <h3>Ediciones con menor apertura</h3>{tabla(bajos, 'aperturas')}
-<h3>Lectura del mes</h3><ul>{recs}</ul>
+<h3>Lectura del periodo</h3><ul>{recs}</ul>
+{extra}
 <p style="font-size:12px;color:#6b7280">Las altas se estiman con la diferencia de destinatarios entre el primer y el último envío, más bajas y rebotes duros. Los clics y aperturas son únicos por campaña.</p>
 </div></body></html>"""
 
@@ -224,30 +265,52 @@ def run() -> int:
         return 1
     account_path = f"/accounts/{quote(account, safe='@')}"
     envios = json.loads(main.DOPPLER_STATE_FILE.read_text(encoding="utf-8")) if main.DOPPLER_STATE_FILE.exists() else {}
-    mes = mes_objetivo()
-    filas = resultados_mes(mes, envios, account_path, api_key)
-    if not filas:
-        print(f"No hay campañas con resultados para {mes}.")
-        return 1
-    res = resumen(filas)
-    prev_filas = resultados_mes(mes_anterior(mes), envios, account_path, api_key)
-    prev = resumen(prev_filas) if prev_filas else {}
-    cuerpo = construir_html(mes, filas, res, prev, suscriptores_lista(account_path, api_key))
-    list_id = main._doppler_lista_interna(account_path, api_key)
     ahora = datetime.now(main.LOCAL_TZ)
+    total_lista = suscriptores_lista(account_path, api_key)
+    if os.getenv("REPORTE_MES", "").strip():
+        mes = mes_objetivo()
+        filas = resultados_mes(mes, envios, account_path, api_key)
+        if not filas:
+            print(f"No hay campañas con resultados para {mes}.")
+            return 1
+        res = resumen(filas)
+        prev_filas = resultados_mes(mes_anterior(mes), envios, account_path, api_key)
+        prev = resumen(prev_filas) if prev_filas else {}
+        cuerpo = construir_html(mes, filas, res, prev, total_lista)
+        asunto = f"Reporte mensual del Diario Docente Aumentado, {nombre_mes(mes)}"
+        clave = mes
+    else:
+        inicio, fin, inicio_prev, fin_prev, etiqueta, mes_cerrado = periodo_quincenal(ahora.date())
+        filas = resultados_rango(inicio, fin, envios, account_path, api_key)
+        if not filas:
+            print("No hay campañas con resultados en la quincena.")
+            return 1
+        res = resumen(filas)
+        prev_filas = resultados_rango(inicio_prev, fin_prev, envios, account_path, api_key)
+        prev = resumen(prev_filas) if prev_filas else {}
+        extra = ""
+        if mes_cerrado:
+            filas_mes = resultados_mes(mes_cerrado, envios, account_path, api_key)
+            if filas_mes:
+                extra = bloque_cierre(mes_cerrado, resumen(filas_mes))
+        mes = inicio[:7]
+        cuerpo = construir_html(mes, filas, res, prev, total_lista, etiqueta, extra, "quincenal")
+        asunto = f"Reporte quincenal del Diario Docente Aumentado, {etiqueta}"
+        clave = f"{inicio}_{fin}"
+    list_id = main._doppler_lista_interna(account_path, api_key)
     ctx = {
-        "subject": f"Reporte mensual del Diario Docente Aumentado, {nombre_mes(mes)}",
-        "preheader": "Suscriptores, aperturas, clics y mejores ediciones del mes",
+        "subject": asunto,
+        "preheader": "Suscriptores, aperturas, clics y mejores ediciones del periodo",
     }
     campana = main.send_doppler_campaign(
-        ctx, cuerpo, f"reporte-{mes}", ahora.replace(hour=23, minute=59),
-        list_id=list_id, guardar=False, nombre=f"Reporte mensual Diario {mes} {ahora:%H%M%S}",
+        ctx, cuerpo, f"reporte-{clave}", ahora.replace(hour=23, minute=59),
+        list_id=list_id, guardar=False, nombre=f"Reporte Diario {clave} {ahora:%H%M%S}",
     )
-    print(f"Reporte de {mes} enviado a la lista interna." if campana else "No se creó la campaña del reporte.")
+    print(f"Reporte {clave} enviado a la lista interna." if campana else "No se creó la campaña del reporte.")
     estado = os.getenv("REPORTE_ESTADO_ARCHIVO", "").strip()
     if estado:
         with open(estado, "w", encoding="utf-8") as fh:
-            json.dump({"mes": mes, "enviado": bool(campana), "campanas_leidas": len(filas)}, fh)
+            json.dump({"periodo": clave, "enviado": bool(campana), "campanas_leidas": len(filas)}, fh)
     return 0 if campana else 1
 
 
