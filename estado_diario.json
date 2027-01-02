@@ -1,0 +1,27 @@
+{
+  "internos": {
+    "curso-entregables": "2027-01-02"
+  },
+  "paginas": {
+    "https://acceleratelearning.stanford.edu/how-we-work/ai-in-teaching-and-learning-at-stanford": {
+      "huella": "1d9cd81ff0e63d80aa8109e5e762c0600865b6275cc802ad4d460e1bbfdad9e5",
+      "publicada": "2027-01-02"
+    },
+    "https://ctl.stanford.edu/aimes/ai-teaching-strategies": {
+      "huella": "0ac7ab743ae44df5472f3a6e1a9dd9f1e888b40421959b6767e893de681548aa",
+      "publicada": "2027-01-02"
+    },
+    "https://provost.asu.edu/generative-ai": {
+      "huella": "659151aef9ac5b4637002b2f27a3bfe1273cf3275a68e84eb30949a707f93056",
+      "publicada": "2027-01-02"
+    },
+    "https://pz.harvard.edu/projects/making-learning-visible": {
+      "huella": "0e8f766b951480637046f622b298701bd6d770da95867b5e76d39027005035d7",
+      "publicada": "2027-01-02"
+    },
+    "https://www.unesco.org/en/articles/ai-competency-framework-teachers": {
+      "huella": "d4949e14053043e344ba0f6efaaa7923c36e74eae7418afd844d0dc992c117df",
+      "publicada": "2027-01-02"
+    }
+  }
+}
